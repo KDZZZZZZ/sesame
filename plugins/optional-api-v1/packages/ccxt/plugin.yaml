@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/ccxt
 title: CCXT optional backend
 description: 信息获取能力：Kraken/Coinbase/OKX公开现货目录与K线，经统一行情入口冻结证据供方法/工作流复用；无账户、交易或API Key。
-version: 2.0.10
+version: 2.0.11
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame contributors
   url: https://github.com/KDZZZZZZ/sesame

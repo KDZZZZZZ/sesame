@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/strategy-development
 title: 策略开发 · Strategy Development
 description: 从投资委托构建可执行的策略模块或 SVL 图。对同一固定 Python 策略接入数值、语义与模型时间线，做原生回测、独立确认和订单接口测试。提供产物依赖工作流 strategy.development。
-version: 1.3.1
+version: 1.3.2
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.2 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

@@ -96,7 +96,7 @@ generate('plugin.yaml', {
   description: '唯一交易执行入口：将规则限价单与量化策略统一为 trade_plan，全局禁止市价单，由聊天框自动交易开关与账户 IPS 红线双重护航。',
   version: '1.0.0',
   license: 'MIT',
-  engines: { sesame: '>=0.3.0-dev.2 <0.4.0' },
+  engines: { sesame: '>=0.4.0 <0.5.0' },
   entry: 'index.js',
   'x-sesame': {
     catalog: {

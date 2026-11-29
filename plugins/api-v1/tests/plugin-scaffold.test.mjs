@@ -115,7 +115,7 @@ test('CLI exposes each functional template and documents the actual install oper
 test('legacy template aliases remain explicit without changing their original example contracts', () => {
   assert.equal(TEMPLATE_DETAILS.native.aliasFor, 'function');
   assert.equal(TEMPLATE_DETAILS.skill.aliasFor, 'knowledge');
-  assert.equal(readProtocolPackage(scaffold(input).files).manifest.engines.sesame, '>=0.3.0-dev.1 <0.4.0');
+  assert.equal(readProtocolPackage(scaffold(input).files).manifest.engines.sesame, '>=0.4.0 <0.5.0');
   assert.equal(readProtocolPackage(scaffold({ ...input, min_host: '1.0.0' }).files).manifest.engines.sesame, '>=1.0.0', 'explicit author overrides retain their original minimum-only semantics');
   for (const template of templates) {
     const recipe = scaffold({ ...input, template });

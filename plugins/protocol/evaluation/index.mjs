@@ -109,7 +109,7 @@ export async function perform(command,input={},env={}) {
         const root=draft(input.draft);
         assert(!existsSync(root),'Draft already exists');
         assert(/^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/.test(input.id) && typeof input.goal==='string' && input.goal.trim(),'Package identity and goal required');
-        const manifest={id:input.id,version:'0.1.0',title:input.title||input.id,description:input.goal,license:'UNLICENSED',engines:{sesame:'>=0.3.0-dev.1 <0.4.0'},default_state:'discoverable',skills:[],prompts:['instructions.md']};
+        const manifest={id:input.id,version:'0.1.0',title:input.title||input.id,description:input.goal,license:'UNLICENSED',engines:{sesame:'>=0.4.0 <0.5.0'},default_state:'discoverable',skills:[],prompts:['instructions.md']};
         const files=createProtocolFiles(manifest,{capabilities:[],configSchema:{type:'object'},knowledge:[],sources:[],views:[],hooks:[],services:[],artifactSchemas:[],stateCollections:[]},{'instructions.md':input.goal+'\n','package.json':JSON.stringify({name:input.id.split('/')[1],version:'0.1.0',type:'module',license:'UNLICENSED'},null,2)+'\n','LICENSE':'All rights reserved.\n'});
         mkdirSync(root);for(const [path,bytes] of Object.entries(files)) atomic(inside(root,path),bytes);
         result={id:input.id,draft:input.draft,surface:snap(input.draft).surface.digest};break;

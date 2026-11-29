@@ -13,7 +13,7 @@ expect:
     equals: sesame/workspace
   - step: 0
     pointer: /serverInfo/version
-    equals: 4.0.0
+    equals: 4.0.1
   - step: 1
     pointer: /tools/length
     equals: 6

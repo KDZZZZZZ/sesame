@@ -1,1 +1,7 @@
-{"name":"@sesame/active-trading","version":"1.0.0","type":"module","private":true,"license":"MIT"}
+{
+  "name": "@sesame/active-trading",
+  "version": "1.0.1",
+  "type": "module",
+  "private": true,
+  "license": "MIT"
+}

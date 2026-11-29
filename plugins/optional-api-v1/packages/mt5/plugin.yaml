@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/mt5
 title: MetaTrader 5
 description: MT5 行情、账户、原生 MQL5 工程、编译、Tester、交易与持久运行观察。
-version: 2.3.2
+version: 2.3.3
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

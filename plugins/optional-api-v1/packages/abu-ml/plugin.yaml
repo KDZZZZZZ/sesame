@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/abu-ml
 title: ABU 特征与机器学习
 description: 按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。 每项计算独立接受固定输入，保存原始证据与研究基线。
-version: 1.0.0
+version: 1.0.1
 license: GPL-3.0-only
 engines:
-  sesame: ">=0.2.3"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame contributors; ABU reference by bbfamily / 阿布
 entry: index.js
