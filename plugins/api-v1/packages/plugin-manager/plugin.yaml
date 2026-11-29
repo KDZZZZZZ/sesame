@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/plugin-manager
 title: 插件管理
 description: 发现、检查安装和管理显式声明的 API 2 插件，生成可独立开发的完整草稿。
-version: 3.1.10
+version: 3.1.11
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/data-access
 title: 数据与研究证据
 description: 发现提供方、查询与冻结数据、读取输入和登记可追溯代码计算结果。
-version: 3.0.8
+version: 3.0.9
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 dependencies:
   - name: sesame/workspace

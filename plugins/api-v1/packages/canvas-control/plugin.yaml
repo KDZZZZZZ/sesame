@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/canvas-control
 title: 工作台与图表编排
 description: 主 Agent 编排水平工作台窗口，以及图表区内部的行情图、实时指标和研究曲线。
-version: 4.0.2
+version: 4.0.3
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

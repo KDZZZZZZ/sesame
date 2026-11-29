@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/dow-theory
 title: Dow Theory 趋势确认
 description: 可组合的分析方法：预先定义的主要/次级趋势是否得到两个指数各自收盘的共同确认；消费已有证据，返回各指数确认时间线、已声明极值规则、confirmed/non-confirmation/insufficient-data 状态及撤销条件。
-version: 2.0.2
+version: 2.0.3
 license: MIT
 engines:
-  sesame: ">=0.2.3"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame contributors
 entry: index.js

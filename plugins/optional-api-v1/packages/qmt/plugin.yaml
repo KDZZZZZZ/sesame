@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/qmt
 title: QMT 行情与股票账户
 description: 可选 Windows MiniQMT：A股日线、报价、股票账户、当日委托成交，以及显式授权的限价下单和撤单。既有配置优先；缺失依赖按需准备。
-version: 2.2.2
+version: 2.2.3
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

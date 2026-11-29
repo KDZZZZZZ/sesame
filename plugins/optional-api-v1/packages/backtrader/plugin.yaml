@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/backtrader
 title: BACKTRADER optional backend
 description: 计算验证能力：消费固定数据与已编写策略运行Cerebro回测或有界optstrategy原生优化，保留各次实际结果与引用；参数选择由工作流负责，不连接实盘。
-version: 2.2.3
+version: 2.2.4
 license: GPL-3.0-or-later
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame contributors
   url: https://github.com/KDZZZZZZ/sesame

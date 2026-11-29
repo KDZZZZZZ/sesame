@@ -8,7 +8,7 @@
     "sesame/plugin-manager:resource/references/host-api.md": "9c2ef38e1481e88cc21858d2cc7828995a0539446bbf4f697f618044c9d2c52f",
     "sesame/plugin-manager:resource/references/operations.md": "355585e7077823769251e1aca9f2000d9de325decb449847a1dddc246b484c7c",
     "sesame/plugin-manager:resource/references/recovery.md": "8c40cbd274ef7802ad9daae595f1bbc34310e5eb50ddb675c687b54f1fc3651e",
-    "sesame/plugin-manager:resource/scaffold.js": "c95339c4f27f4724815343fb91b23d38197f14f401240ef1d7b4d92670888e58",
+    "sesame/plugin-manager:resource/scaffold.js": "3772401320ded0a87de45019d2f1bbe84e58feb1771c046768186be3893614f8",
     "sesame/plugin-manager:resource/scripts/create-plugin.mjs": "ab6cbb170864e08c5f11a3d99bee7b2bf6f74d1d980780d991a9e7582815d56b",
     "sesame/plugin-manager:skill/develop-plugins.body": "797d6b8799206dbe4aa812f8cd0566e39d35259d3ef9301d11a71ca2e26c9e75",
     "sesame/plugin-manager:skill/develop-plugins.description": "ec506260364a56634e1a18656355bd3d02391d80e3a09cc79f654e16baf813be",
@@ -59,5 +59,5 @@
     "sesame/plugin-manager:tool/plugin_update.input": "955ecd3e804da4ff26255f09f5b6a9d8e7b521d9e4919453cd1b3ddf1a9fd5a7",
     "sesame/plugin-manager:tool/plugin_update.output": "47fb26a83800940533b7afe12bb6f9476ae7dc016f1581500f773179e73ce7a4"
   },
-  "digest": "83f68ca8e060a869c22aaafdc340d1cfd27ce46692ed360cdbe081a8900bb9df"
+  "digest": "fc18946b79339567e04cb675a2d462a4a4708d96b3ebb28f8b64ecb5107debe7"
 }

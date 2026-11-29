@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/historical-evidence
 title: 历史同类情景与概率校准
 description: 固定输入的历史匹配、条件频率与isotonic时间分割校准；真实预测日志和明确标记的历史回放分开，保留条件、反例、缺失与适用边界。
-version: 1.1.3
+version: 1.1.4
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame contributors
 entry: index.js

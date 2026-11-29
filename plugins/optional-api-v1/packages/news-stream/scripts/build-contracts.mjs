@@ -69,7 +69,7 @@ const hooks=['activate','dispose'].map(action=>({id:'news-'+action,contract:'ses
 const catalog={category:'backend',functionalCategory:'integration',implementationKinds:['workflow','adapter'],implementationReason:'A finite collection workflow and a queryable, subscribable host data source are both public interfaces.',title:{en:'News Stream',zh:'消息流'},
   summary:{en:'Retain versioned news with as-of queries and resumable subscriptions.',zh:'持久采集消息，按可得时间查询修订并交付可恢复订阅。'},
   dependencies:{en:'Requires the Sesame host and Node SQLite. Some optional news sources need a configured credential or contact.',zh:'依赖 Sesame 宿主与 Node SQLite。可选消息源的凭据和联系信息见 source-options.yaml。'}};
-generated('plugin.yaml',{formatVersion:1,protocolVersion:'2026-07-28',id:'sesame/news-stream',title:'消息流 · News Stream',description:catalog.summary.zh,version:JSON.parse(read('package.json')).version,license:'MIT',engines:{sesame:'>=0.3.0-dev.2 <0.4.0'},entry:'index.js','x-sesame':{
+generated('plugin.yaml',{formatVersion:1,protocolVersion:'2026-07-28',id:'sesame/news-stream',title:'消息流 · News Stream',description:catalog.summary.zh,version:JSON.parse(read('package.json')).version,license:'MIT',engines:{sesame:'>=0.4.0 <0.5.0'},entry:'index.js','x-sesame':{
   catalog,default_state:'discoverable',agent_scope:'all',main_tool_names:['news_collect'],prompts:['instructions.md'],resources:['README.md','PROVENANCE.md','source-options.yaml'],
   permissions:{scopes:[],calls:[]},contributions:{capabilities:[...ids.map(id=>'tool/'+id),...caps],configSchema:empty,
     configuration:{title:'可选消息源凭据与联系方式',fields:configurationFields()},
