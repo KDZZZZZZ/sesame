@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "dev.12",
+  "sourceCommit": "1d22510ae9997b2017e5a87cec652fadce803b47",
+  "pullRequest": 136,
+  "title": "Sesame plugin release dev.12",
+  "profiles": [
+    {
+      "profile": "core",
+      "sourceRoot": "plugins/api-v1",
+      "packages": [
+        "sesame/canvas-control",
+        "sesame/configuration",
+        "sesame/data-access",
+        "sesame/memory",
+        "sesame/orchestration",
+        "sesame/plugin-manager",
+        "sesame/reports",
+        "sesame/research",
+        "sesame/strategy-authoring",
+        "sesame/ultra",
+        "sesame/user-guide",
+        "sesame/workspace"
+      ],
+      "archiveSha256": "2e0491c33eb207e3a65a770ac1cc2fcb787df0002ee9118051b101c881555c2f",
+      "lockSha256": "683a77f87e058334f3756b6237da83aea124c9662552b39921faf214fb5225c2"
+    },
+    {
+      "profile": "optional",
+      "sourceRoot": "plugins/optional-api-v1",
+      "packages": [
+        "sesame/abu-market",
+        "sesame/abu-ml",
+        "sesame/abu-risk-eval",
+        "sesame/abu-signals",
+        "sesame/active-trading",
+        "sesame/akshare",
+        "sesame/auto-factor-mining",
+        "sesame/backtrader",
+        "sesame/behavioral-finance",
+        "sesame/binance",
+        "sesame/ccxt",
+        "sesame/deep-reasoning",
+        "sesame/dow-theory",
+        "sesame/elliott-wave",
+        "sesame/historical-evidence",
+        "sesame/ict",
+        "sesame/institutional-analysis",
+        "sesame/investment-research",
+        "sesame/judgment-evolution",
+        "sesame/mt5",
+        "sesame/narrative-analysis",
+        "sesame/news-stream",
+        "sesame/plugin-optimizer",
+        "sesame/price-action",
+        "sesame/qmt",
+        "sesame/quantskills-catalog",
+        "sesame/strategy-development",
+        "sesame/vnpy",
+        "sesame/web-sources",
+        "sesame/wyckoff"
+      ],
+      "archiveSha256": "bf050b44c1d725ba0a080f7561c026dabd3cb2af7fbc9c3494d556dc8d455489",
+      "lockSha256": "54c957e7ae36b6622cd9e3fe60e32b04c8cc6a3d03dd422626dc6a42d2d116e3"
+    }
+  ]
+}
