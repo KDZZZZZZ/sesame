@@ -20,9 +20,9 @@ For the first rollout, merge the workflow and validator changes into trusted `ma
 
 1. Merge the tested packages and their distribution locks into `dev`. Open a PR from this repository’s `dev` to `main`. Run the release command at the committed source revision, using the **actual number of that open PR** in place of `123`.
 2. The command generates `.github/plugin-r2-api2/dev.N.json` and prints the source commit, package counts and SHA-256 values for the selected archives and locks. By default it carries forward the most recent committed release plan’s IDs that still exist in the current source locks. This preserves prior exclusions such as `sesame/kurumi-replay`. To admit new packages, add one `--include <publisher/slug>` per ID on the same command. Inspect both package lists, then commit and push the plan to the open PR.
-3. Wait for `Plugin CI` to pass `plugin-static-review` on the final PR commit. Resolve outstanding review discussions and change requests. A maintainer with GitHub `maintain` or `admin` access, distinct from the PR author, must submit GitHub’s **Approve** review on that commit. Pushing another commit requires a fresh approval.
-4. Before merging, confirm that a successful **Plugin release approval** run on `main` has uploaded `plugin-semantic-review-<PR number>` for the current head. The run starts automatically after the CI or review event. To retry while the PR is open, use **Run workflow** on `main` with its PR number.
-5. Merge the reviewed PR into `main`. **Publish plugins to Sesame R2** verifies the saved approval, source and plan, writes immutable objects and checks public downloads before promoting the catalog.
+3. Wait for `Plugin CI` to pass `plugin-static-review` on the final PR commit. Resolve any outstanding review discussions or change requests.
+4. A repository maintainer with GitHub `maintain` or `admin` access reviews and merges the PR into `main` (an independent maintainer Approve review is recorded when present, or the maintainer's own merge authorizes publication in a single-maintainer repository).
+5. **Publish plugins to Sesame R2** verifies the merged `dev -> main` PR, passing `Plugin CI` check on the exact head commit, source lock and plan digests, writes immutable objects and verifies public downloads before promoting `catalog.json`.
 
 For a release that retains the existing selection, run
 

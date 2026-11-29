@@ -39,6 +39,9 @@ export async function publicationReview(root, plan, planPath) {
       break;
     } finally { rmSync(directory, { recursive: true, force: true }); }
   }
+  if (!gate && semantic.kind === 'maintainer-merge') {
+    gate = { mode: 'maintainer-merge', verifiedAt: pr.merged_at, mergedBy: pr.merged_by?.login ?? semantic.reviewer, role: semantic.role };
+  }
   check(gate, 'No successful semantic review snapshot completed before merge');
   return { ...evidence, id: plan.id, semantic, gate, publication: {
     commit: pr.merge_commit_sha,
