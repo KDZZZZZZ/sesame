@@ -94,8 +94,8 @@
   },
   "packages": [
     {
-      "id": "sesame/abu-breakout",
-      "version": "2.0.2",
+      "id": "sesame/abu-market",
+      "version": "1.0.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -112,12 +112,12 @@
         "function"
       ],
       "title": {
-        "en": "Breakout research",
-        "zh": "突破研究"
+        "en": "ABU market analysis",
+        "zh": "ABU 行情分析"
       },
       "summary": {
-        "en": "Observe historical-window breakouts with explicit next-period execution constraints.",
-        "zh": "历史窗口高低点突破观察及次时段可执行约束。"
+        "en": "Calculate indicators, trend, price structure, volatility and aligned return similarity from fixed market data.",
+        "zh": "从固定行情计算指标、趋势、价格结构、波动和同期收益相似性。"
       },
       "dependencies": {
         "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
@@ -128,119 +128,11 @@
         "calls": []
       },
       "tools": [
-        "abu_breakout_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_breakout_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-breakout"
-    },
-    {
-      "id": "sesame/abu-exit-rules",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Exit-rule research",
-        "zh": "退出规则"
-      },
-      "summary": {
-        "en": "Measure ATR exits, drawdown exits and holding-period exits on fixed observations.",
-        "zh": "ATR止损止盈、峰值回撤和持有期退出观察。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_exit_rules_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_exit_rules_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-exit-rules"
-    },
-    {
-      "id": "sesame/abu-indicators",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Indicator calculations",
-        "zh": "指标计算"
-      },
-      "summary": {
-        "en": "Calculate ATR, moving averages, MACD, RSI and Bollinger bands from fixed inputs.",
-        "zh": "ATR、均线、MACD、RSI、布林带的可修改研究计算。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_indicators_analyze"
+        "abu_indicators_analyze",
+        "abu_trend_analyze",
+        "abu_price_structure_analyze",
+        "abu_volatility_analyze",
+        "abu_similarity_analyze"
       ],
       "capabilities": [
         {
@@ -251,334 +143,16 @@
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-indicators"
-    },
-    {
-      "id": "sesame/abu-ml-features",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Point-in-time features",
-        "zh": "时点特征"
-      },
-      "summary": {
-        "en": "Construct regression, quantile, volatility and gap features without future observations.",
-        "zh": "严格按时点生成回归、分位、波动和跳空特征。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_ml_features_analyze"
-      ],
-      "capabilities": [
+        },
         {
-          "id": "abu_ml_features_analyze",
+          "id": "abu_trend_analyze",
           "kind": "function",
           "consumers": [
             "agent",
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-ml-features"
-    },
-    {
-      "id": "sesame/abu-model-lab",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Prediction experiments",
-        "zh": "预测实验"
-      },
-      "summary": {
-        "en": "Evaluate transparent prediction experiments with chronological train/evaluation separation.",
-        "zh": "按时间分离训练与评估的透明预测实验。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_model_lab_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_model_lab_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-model-lab"
-    },
-    {
-      "id": "sesame/abu-moving-average",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Moving-average research",
-        "zh": "均线研究"
-      },
-      "summary": {
-        "en": "Compare moving-average crossings and parameter sensitivity.",
-        "zh": "双均线交叉观察与参数敏感性研究。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_moving_average_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_moving_average_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-moving-average"
-    },
-    {
-      "id": "sesame/abu-parameter-search",
-      "version": "2.0.5",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Parameter experiment evidence",
-        "zh": "参数试验证据"
-      },
-      "summary": {
-        "en": "Enumerate a bounded input-only grid, rank supplied development metrics, freeze selections and check selected-only holdout evidence; does not execute trials or a native optimizer.",
-        "zh": "在输入内枚举有界网格，排名已提供开发指标、冻结选择并校验所选留出证据；不执行试验或原生优化器。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_parameter_search_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_parameter_search_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-parameter-search"
-    },
-    {
-      "id": "sesame/abu-position-sizing",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Position sizing",
-        "zh": "仓位研究"
-      },
-      "summary": {
-        "en": "Compare ATR risk budgets, fractional Kelly sizing and price-quantile allocation.",
-        "zh": "ATR风险预算、分数凯利和价格分位仓位比较。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_position_sizing_analyze"
-      ],
-      "capabilities": [
-        {
-          "id": "abu_position_sizing_analyze",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-position-sizing"
-    },
-    {
-      "id": "sesame/abu-price-structure",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Price structure",
-        "zh": "价格结构"
-      },
-      "summary": {
-        "en": "Measure delayed-confirmation swings, support, resistance and retracements.",
-        "zh": "延迟确认摆动、支撑阻力和黄金分割的可修改研究计算。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_price_structure_analyze"
-      ],
-      "capabilities": [
+        },
         {
           "id": "abu_price_structure_analyze",
           "kind": "function",
@@ -587,110 +161,16 @@
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-price-structure"
-    },
-    {
-      "id": "sesame/abu-seasonality",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Seasonality research",
-        "zh": "季节性研究"
-      },
-      "summary": {
-        "en": "Measure weekday effects using completed periods and an explicit trading calendar.",
-        "zh": "按已结束历史时期统计星期效应并声明交易日历。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_seasonality_analyze"
-      ],
-      "capabilities": [
+        },
         {
-          "id": "abu_seasonality_analyze",
+          "id": "abu_volatility_analyze",
           "kind": "function",
           "consumers": [
             "agent",
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-seasonality"
-    },
-    {
-      "id": "sesame/abu-similarity",
-      "version": "2.0.3",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Concurrent return similarity",
-        "zh": "同期收益相似性"
-      },
-      "summary": {
-        "en": "Compare returns with exactly matching start/end timestamps using Pearson, Spearman and sign agreement; does not retrieve historical scenarios or predict probabilities.",
-        "zh": "以完全相同起止时点对齐收益，计算Pearson、Spearman与方向一致率；不检索历史情景或预测概率。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_similarity_analyze"
-      ],
-      "capabilities": [
+        },
         {
           "id": "abu_similarity_analyze",
           "kind": "function",
@@ -707,11 +187,11 @@
         "services": [],
         "hooks": []
       },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-similarity"
+      "sourcePath": "plugins/optional-api-v1/packages/abu-market"
     },
     {
-      "id": "sesame/abu-stock-screening",
-      "version": "2.0.2",
+      "id": "sesame/abu-ml",
+      "version": "1.0.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -728,12 +208,12 @@
         "function"
       ],
       "title": {
-        "en": "Stock screening",
-        "zh": "股票筛选"
+        "en": "ABU features and machine learning",
+        "zh": "ABU 特征与机器学习"
       },
       "summary": {
-        "en": "Screen a bounded universe by momentum, price, trend and path efficiency.",
-        "zh": "有界股票池的动量、价格、趋势和路径效率筛选。"
+        "en": "Extract point-in-time features, fit and evaluate lightweight models, and score comparable completed trades.",
+        "zh": "按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。"
       },
       "dependencies": {
         "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
@@ -744,65 +224,29 @@
         "calls": []
       },
       "tools": [
-        "abu_stock_screening_analyze"
+        "abu_ml_features_analyze",
+        "abu_model_lab_analyze",
+        "abu_trade_judges_analyze"
       ],
       "capabilities": [
         {
-          "id": "abu_stock_screening_analyze",
+          "id": "abu_ml_features_analyze",
           "kind": "function",
           "consumers": [
             "agent",
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-stock-screening"
-    },
-    {
-      "id": "sesame/abu-trade-judges",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Trade-neighbor evidence",
-        "zh": "交易邻居证据"
-      },
-      "summary": {
-        "en": "Score similarities to completed trades and retain evidence for rejection.",
-        "zh": "已结束交易的相似邻居评分与拒绝证据。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_trade_judges_analyze"
-      ],
-      "capabilities": [
+        },
+        {
+          "id": "abu_model_lab_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
         {
           "id": "abu_trade_judges_analyze",
           "kind": "function",
@@ -819,11 +263,11 @@
         "services": [],
         "hooks": []
       },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-trade-judges"
+      "sourcePath": "plugins/optional-api-v1/packages/abu-ml"
     },
     {
-      "id": "sesame/abu-trade-metrics",
-      "version": "2.1.1",
+      "id": "sesame/abu-risk-eval",
+      "version": "1.0.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -840,12 +284,12 @@
         "function"
       ],
       "title": {
-        "en": "Trade results diagnostics",
-        "zh": "交易结果诊断"
+        "en": "ABU risk and evaluation",
+        "zh": "ABU 风险与评估"
       },
       "summary": {
-        "en": "Calculate equity performance and independently audit supplied order/fill/replay timing, cost and constraints; both operations preserve fixed input and output artifacts.",
-        "zh": "计算权益绩效，并独立审计已提供订单/成交/回放的时序、成本与约束；两个能力分别留存固定输入和结果工件。"
+        "en": "Calculate position sizes and exits, measure performance, audit supplied orders and fills, and verify frozen parameter selections.",
+        "zh": "计算仓位与退出规则，评估权益绩效、订单与成交质量，以及开发选型和留出期表现。"
       },
       "dependencies": {
         "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
@@ -856,10 +300,31 @@
         "calls": []
       },
       "tools": [
+        "abu_position_sizing_analyze",
+        "abu_exit_rules_analyze",
         "abu_trade_metrics_analyze",
-        "abu_trade_results_audit"
+        "abu_trade_results_audit",
+        "abu_parameter_search_analyze"
       ],
       "capabilities": [
+        {
+          "id": "abu_position_sizing_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "abu_exit_rules_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
         {
           "id": "abu_trade_metrics_analyze",
           "kind": "function",
@@ -877,56 +342,9 @@
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-trade-metrics"
-    },
-    {
-      "id": "sesame/abu-trend",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Trend calculations",
-        "zh": "趋势计算"
-      },
-      "summary": {
-        "en": "Measure regression slopes, trend channels and path efficiency.",
-        "zh": "回归斜率、趋势通道和路径效率的可修改研究计算。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_trend_analyze"
-      ],
-      "capabilities": [
+        },
         {
-          "id": "abu_trend_analyze",
+          "id": "abu_parameter_search_analyze",
           "kind": "function",
           "consumers": [
             "agent",
@@ -941,11 +359,11 @@
         "services": [],
         "hooks": []
       },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-trend"
+      "sourcePath": "plugins/optional-api-v1/packages/abu-risk-eval"
     },
     {
-      "id": "sesame/abu-trend-pullback",
-      "version": "2.0.2",
+      "id": "sesame/abu-signals",
+      "version": "1.0.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -962,12 +380,12 @@
         "function"
       ],
       "title": {
-        "en": "Trend pullbacks",
-        "zh": "趋势回撤"
+        "en": "ABU screening and signals",
+        "zh": "ABU 筛选与信号"
       },
       "summary": {
-        "en": "Compare long-trend, short-pullback and rebound observations.",
-        "zh": "长趋势、短回撤和反弹的组合观察。"
+        "en": "Rank a supplied universe and compute breakout, moving-average, trend-pullback and calendar signals.",
+        "zh": "在给定股票池或历史 K 线上计算筛选得分、突破、均线、趋势回撤和日历信号。"
       },
       "dependencies": {
         "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
@@ -978,9 +396,40 @@
         "calls": []
       },
       "tools": [
-        "abu_trend_pullback_analyze"
+        "abu_stock_screening_analyze",
+        "abu_breakout_analyze",
+        "abu_moving_average_analyze",
+        "abu_trend_pullback_analyze",
+        "abu_seasonality_analyze"
       ],
       "capabilities": [
+        {
+          "id": "abu_stock_screening_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "abu_breakout_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "abu_moving_average_analyze",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
         {
           "id": "abu_trend_pullback_analyze",
           "kind": "function",
@@ -989,56 +438,9 @@
             "host"
           ],
           "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-trend-pullback"
-    },
-    {
-      "id": "sesame/abu-volatility",
-      "version": "2.0.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
-      },
-      "format": "sesame-native",
-      "license": "GPL-3.0-only",
-      "author": {
-        "name": "Sesame contributors; ABU reference by bbfamily / 阿布"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Volatility calculations",
-        "zh": "波动计算"
-      },
-      "summary": {
-        "en": "Calculate return volatility, ATR, volume-weighted prices and gaps.",
-        "zh": "收益波动、ATR、量价均价和跳空的可修改研究计算。"
-      },
-      "dependencies": {
-        "en": "Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.",
-        "zh": "需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": []
-      },
-      "tools": [
-        "abu_volatility_analyze"
-      ],
-      "capabilities": [
+        },
         {
-          "id": "abu_volatility_analyze",
+          "id": "abu_seasonality_analyze",
           "kind": "function",
           "consumers": [
             "agent",
@@ -1053,7 +455,317 @@
         "services": [],
         "hooks": []
       },
-      "sourcePath": "plugins/optional-api-v1/packages/abu-volatility"
+      "sourcePath": "plugins/optional-api-v1/packages/abu-signals"
+    },
+    {
+      "id": "sesame/active-trading",
+      "version": "1.0.0",
+      "distribution": "optional",
+      "state": "discoverable",
+      "engines": {
+        "sesame": ">=0.3.0-dev.2 <0.4.0"
+      },
+      "format": "sesame-native",
+      "license": "MIT",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "strategy",
+      "functionalCategory": "business",
+      "implementationKinds": [
+        "service",
+        "workflow"
+      ],
+      "implementationReason": "A persistent account reconciliation service and owner-bound strategy workflows share unified IPS risk reservations and broker ledgers.",
+      "title": {
+        "en": "Active trading",
+        "zh": "主动交易"
+      },
+      "summary": {
+        "en": "Run limit-only rules and strategies under the conversation auto-trading switch and account IPS limits.",
+        "zh": "在聊天框自动交易开关与账户 IPS 红线约束下，统一运行限价规则单与量化策略。"
+      },
+      "dependencies": {
+        "en": "An installed execution-v2 broker adapter, confirmed account IPS risk limits and the conversation auto-trading toggle.",
+        "zh": "已有 execution-v2 券商适配器、已确认的账户 IPS 风险红线与聊天框自动交易开关。"
+      },
+      "permissions": {
+        "scopes": [
+          "capabilities.compose",
+          "process.execute"
+        ],
+        "calls": [
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "identity"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "snapshot"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "check"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "submit"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "modify"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "cancel"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "recover"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "protect"
+          },
+          {
+            "pluginId": "sesame/mt5",
+            "serviceId": "execution-v2",
+            "operation": "subscribeQuotes"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "identity"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "snapshot"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "check"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "submit"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "modify"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "cancel"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "recover"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "protect"
+          },
+          {
+            "pluginId": "sesame/qmt",
+            "serviceId": "execution-v2",
+            "operation": "subscribeQuotes"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "identity"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "snapshot"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "check"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "submit"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "modify"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "cancel"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "recover"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "protect"
+          },
+          {
+            "pluginId": "sesame/binance",
+            "serviceId": "execution-v2",
+            "operation": "subscribeQuotes"
+          },
+          "sesame/memory#memory_trading_context",
+          "sesame/backtrader#backtrader_program_step",
+          "sesame/strategy-authoring#strategy_decision",
+          "sesame/news-stream#news_inbox",
+          "sesame/news-stream#news_channels",
+          "sesame/news-stream#news_query",
+          "sesame/data-access#market_read",
+          "sesame/data-access#market_instruments",
+          "sesame/active-trading#active_plan_run",
+          "sesame/active-trading#active_account_maintain",
+          "host.runs.wait",
+          "host.resources.read",
+          "host.resources.create",
+          "host.resources.publish",
+          "sesame/data-access#data_snapshot",
+          "host.process.exec"
+        ]
+      },
+      "tools": [
+        "trade_bind",
+        "trade_account",
+        "trade_plan",
+        "trade_event",
+        "trade_status",
+        "trade_review"
+      ],
+      "capabilities": [
+        {
+          "id": "trade_bind",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "trade_account",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "trade_plan",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "trade_event",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "trade_status",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "trade_review",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "active_plan_activate",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "active_plan_dispose",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "active_plan_run",
+          "kind": "workflow",
+          "consumers": [
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "active_account_maintain",
+          "kind": "workflow",
+          "consumers": [
+            "host"
+          ],
+          "execution": "run"
+        }
+      ],
+      "hostContributions": {
+        "sources": [],
+        "views": [],
+        "services": [],
+        "hooks": [
+          {
+            "id": "active-activate",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "active_plan_activate"
+            }
+          },
+          {
+            "id": "active-dispose",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "active_plan_dispose"
+            }
+          }
+        ]
+      },
+      "sourcePath": "plugins/optional-api-v1/packages/active-trading"
     },
     {
       "id": "sesame/akshare",
@@ -1386,7 +1098,7 @@
     },
     {
       "id": "sesame/backtrader",
-      "version": "2.1.1",
+      "version": "2.2.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1426,6 +1138,8 @@
       },
       "tools": [
         "backtrader_environment",
+        "backtrader_program_runtime",
+        "backtrader_program_step",
         "backtrader_backtest",
         "backtrader_optimize",
         "backtrader_result",
@@ -1434,6 +1148,24 @@
       "capabilities": [
         {
           "id": "backtrader_environment",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "backtrader_program_runtime",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "backtrader_program_step",
           "kind": "function",
           "consumers": [
             "agent",
@@ -1469,6 +1201,14 @@
           "execution": "immediate"
         },
         {
+          "id": "backtrader_activate",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
           "id": "backtrader_dispose",
           "kind": "function",
           "consumers": [
@@ -1491,6 +1231,13 @@
         "views": [],
         "services": [],
         "hooks": [
+          {
+            "id": "activate",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "backtrader_activate"
+            }
+          },
           {
             "id": "dispose",
             "contract": "sesame.lifecycle/1",
@@ -1548,7 +1295,7 @@
     },
     {
       "id": "sesame/binance",
-      "version": "1.0.5",
+      "version": "1.1.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1584,18 +1331,13 @@
       "tools": [
         "binance_catalog",
         "binance_account",
-        "binance_order",
         "binance_order_test",
         "binance_order_status",
-        "binance_cancel",
-        "binance_amend",
         "binance_execution_identity",
         "binance_execution_snapshot",
         "binance_execution_prepare",
-        "binance_execution_submit",
         "binance_execution_recover",
-        "binance_execution_command",
-        "binance_execution_cancel"
+        "binance_execution_command"
       ],
       "capabilities": [
         {
@@ -1609,15 +1351,6 @@
         },
         {
           "id": "binance_account",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "binance_order",
           "kind": "function",
           "consumers": [
             "agent",
@@ -1644,19 +1377,73 @@
           "execution": "immediate"
         },
         {
-          "id": "binance_cancel",
+          "id": "binance_execution_v2_identity",
           "kind": "function",
           "consumers": [
-            "agent",
             "host"
           ],
           "execution": "immediate"
         },
         {
-          "id": "binance_amend",
+          "id": "binance_execution_v2_snapshot",
           "kind": "function",
           "consumers": [
-            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_check",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_submit",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_modify",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_cancel",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_recover",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_protect",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "binance_execution_v2_subscribeQuotes",
+          "kind": "function",
+          "consumers": [
             "host"
           ],
           "execution": "immediate"
@@ -1689,15 +1476,6 @@
           "execution": "immediate"
         },
         {
-          "id": "binance_execution_submit",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
           "id": "binance_execution_recover",
           "kind": "function",
           "consumers": [
@@ -1708,15 +1486,6 @@
         },
         {
           "id": "binance_execution_command",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "binance_execution_cancel",
           "kind": "function",
           "consumers": [
             "agent",
@@ -1868,16 +1637,18 @@
         "views": [],
         "services": [
           {
-            "id": "execution",
-            "contract": "sesame.execution-adapter/1",
+            "id": "execution-v2",
+            "contract": "sesame.execution-adapter/2",
             "operations": {
-              "identity": "binance_execution_identity",
-              "snapshot": "binance_execution_snapshot",
-              "prepare": "binance_execution_prepare",
-              "submit": "binance_execution_submit",
-              "recover": "binance_execution_recover",
-              "command": "binance_execution_command",
-              "cancel": "binance_execution_cancel"
+              "identity": "binance_execution_v2_identity",
+              "snapshot": "binance_execution_v2_snapshot",
+              "check": "binance_execution_v2_check",
+              "submit": "binance_execution_v2_submit",
+              "modify": "binance_execution_v2_modify",
+              "cancel": "binance_execution_v2_cancel",
+              "recover": "binance_execution_v2_recover",
+              "protect": "binance_execution_v2_protect",
+              "subscribeQuotes": "binance_execution_v2_subscribeQuotes"
             }
           }
         ],
@@ -2560,128 +2331,6 @@
       "sourcePath": "plugins/optional-api-v1/packages/elliott-wave"
     },
     {
-      "id": "sesame/financial-research",
-      "version": "2.1.2",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame contributors"
-      },
-      "category": "data",
-      "functionalCategory": "search",
-      "implementationKinds": [
-        "adapter"
-      ],
-      "title": {
-        "en": "Financial evidence",
-        "zh": "金融研究证据"
-      },
-      "summary": {
-        "en": "Retain sourced financial, filing, news, macro and discussion evidence with acquisition and visibility times.",
-        "zh": "保存财报、公告、新闻、宏观和讨论等原始证据及获取时间、可见时间。"
-      },
-      "dependencies": {
-        "en": "Selected sources may require network access, environment credentials or identifying user agents; research prices cannot be traded directly.",
-        "zh": "所选来源可能需要联网、环境凭据或身份明确的 user-agent；研究价格不可直接用于成交。"
-      },
-      "permissions": {
-        "scopes": [
-          "application.configure"
-        ],
-        "calls": [
-          "host.configuration.update"
-        ]
-      },
-      "tools": [
-        "financial_research_status",
-        "financial_research_configure",
-        "financial_research_query",
-        "financial_research_read"
-      ],
-      "capabilities": [
-        {
-          "id": "financial_research_status",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "financial_research_configure",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "financial_research_query",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "financial_research_read",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "research_evidence_query",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "research_dispose",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [
-          {
-            "id": "evidence",
-            "contract": "sesame.rows/1",
-            "operations": {
-              "query": "research_evidence_query"
-            }
-          }
-        ],
-        "views": [],
-        "services": [],
-        "hooks": [
-          {
-            "id": "dispose",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "research_dispose"
-            }
-          }
-        ]
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/financial-research"
-    },
-    {
       "id": "sesame/historical-evidence",
       "version": "1.1.3",
       "distribution": "optional",
@@ -2851,7 +2500,7 @@
     },
     {
       "id": "sesame/investment-research",
-      "version": "4.0.3",
+      "version": "4.1.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -3740,78 +3389,8 @@
       "sourcePath": "plugins/optional-api-v1/packages/kurumi-replay"
     },
     {
-      "id": "sesame/market-data-parser",
-      "version": "3.0.3",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame"
-      },
-      "category": "data",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Market document parser",
-        "zh": "行情文档解析"
-      },
-      "summary": {
-        "en": "Normalize supplied JSON or XML documents without pretending to be a live feed.",
-        "zh": "规范化提供的 JSON 或 XML 文档，不冒充实时行情源。"
-      },
-      "dependencies": {
-        "en": "Existing Python 3 invoked by the native host.process.exec capability; standard-library JSON/XML parsing. Source evidence must establish units and freshness.",
-        "zh": "通过原生 host.process.exec 能力调用已有 Python 3，以标准库解析 JSON/XML；单位与新鲜度由来源证据说明。"
-      },
-      "permissions": {
-        "scopes": [
-          "process.execute"
-        ],
-        "calls": [
-          "host.process.exec"
-        ]
-      },
-      "tools": [
-        "parse_fx_json",
-        "parse_fx_xml"
-      ],
-      "capabilities": [
-        {
-          "id": "parse_fx_json",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "parse_fx_xml",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/market-data-parser"
-    },
-    {
       "id": "sesame/memory",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -4041,7 +3620,7 @@
     },
     {
       "id": "sesame/mt5",
-      "version": "2.2.6",
+      "version": "2.3.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -4062,8 +3641,8 @@
         "zh": "MetaTrader 5"
       },
       "summary": {
-        "en": "Connect a chosen terminal for market data, accounts, manual position closing and native strategy workflows.",
-        "zh": "连接指定终端，读取行情、账户，手动平仓并执行原生策略流程。"
+        "en": "Connect a chosen terminal for market data, accounts, authorized execution and Strategy Tester.",
+        "zh": "连接指定终端，读取行情、账户，执行授权订单并回测原生策略。"
       },
       "dependencies": {
         "en": "An installed, authorized MT5 terminal. Compilation and Tester need compatible native dependencies; none are bundled with Sesame.",
@@ -4109,15 +3688,13 @@
         "mt5_conformance",
         "mt5_trading_context",
         "mt5_trading_pause",
-        "mt5_trading_order",
         "mt5_trading_command",
         "mt5_execution_identity",
         "mt5_execution_snapshot",
+        "mt5_execution_check",
         "mt5_execution_prepare",
-        "mt5_execution_submit",
         "mt5_execution_recover",
         "mt5_execution_command",
-        "mt5_execution_cancel",
         "mt5_backtest_operation"
       ],
       "capabilities": [
@@ -4409,15 +3986,6 @@
           "execution": "immediate"
         },
         {
-          "id": "mt5_trading_order",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
           "id": "mt5_trading_command",
           "kind": "function",
           "consumers": [
@@ -4635,14 +4203,6 @@
           "execution": "immediate"
         },
         {
-          "id": "positions_close",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
           "id": "positions_read_receipt",
           "kind": "function",
           "consumers": [
@@ -4660,6 +4220,86 @@
         },
         {
           "id": "dependencies.configure",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "market.subscribeQuotes",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_identity",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_snapshot",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_check",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_submit",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_modify",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_cancel",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_recover",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_protect",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "mt5_execution_v2_subscribeQuotes",
           "kind": "function",
           "consumers": [
             "host"
@@ -4685,7 +4325,7 @@
           "execution": "immediate"
         },
         {
-          "id": "mt5_execution_prepare",
+          "id": "mt5_execution_check",
           "kind": "function",
           "consumers": [
             "agent",
@@ -4694,7 +4334,7 @@
           "execution": "immediate"
         },
         {
-          "id": "mt5_execution_submit",
+          "id": "mt5_execution_prepare",
           "kind": "function",
           "consumers": [
             "agent",
@@ -4713,15 +4353,6 @@
         },
         {
           "id": "mt5_execution_command",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "mt5_execution_cancel",
           "kind": "function",
           "consumers": [
             "agent",
@@ -4750,7 +4381,8 @@
               "searchInstruments": "market.searchInstruments",
               "describeInstrument": "market.describeInstrument",
               "queryBars": "market.queryBars",
-              "subscribeBars": "market.subscribeBars"
+              "subscribeBars": "market.subscribeBars",
+              "subscribeQuotes": "market.subscribeQuotes"
             }
           },
           {
@@ -4794,24 +4426,18 @@
         "views": [],
         "services": [
           {
-            "id": "positions",
-            "contract": "sesame.positions/1",
+            "id": "execution-v2",
+            "contract": "sesame.execution-adapter/2",
             "operations": {
-              "close": "positions_close",
-              "readReceipt": "positions_read_receipt"
-            }
-          },
-          {
-            "id": "execution",
-            "contract": "sesame.execution-adapter/1",
-            "operations": {
-              "identity": "mt5_execution_identity",
-              "snapshot": "mt5_execution_snapshot",
-              "prepare": "mt5_execution_prepare",
-              "submit": "mt5_execution_submit",
-              "recover": "mt5_execution_recover",
-              "command": "mt5_execution_command",
-              "cancel": "mt5_execution_cancel"
+              "identity": "mt5_execution_v2_identity",
+              "snapshot": "mt5_execution_v2_snapshot",
+              "check": "mt5_execution_v2_check",
+              "submit": "mt5_execution_v2_submit",
+              "modify": "mt5_execution_v2_modify",
+              "cancel": "mt5_execution_v2_cancel",
+              "recover": "mt5_execution_v2_recover",
+              "protect": "mt5_execution_v2_protect",
+              "subscribeQuotes": "mt5_execution_v2_subscribeQuotes"
             }
           }
         ],
@@ -4914,8 +4540,190 @@
       "sourcePath": "plugins/optional-api-v1/packages/narrative-analysis"
     },
     {
+      "id": "sesame/news-stream",
+      "version": "0.4.1",
+      "distribution": "optional",
+      "state": "discoverable",
+      "engines": {
+        "sesame": ">=0.3.0-dev.2 <0.4.0"
+      },
+      "format": "sesame-native",
+      "license": "MIT",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "backend",
+      "functionalCategory": "integration",
+      "implementationKinds": [
+        "workflow",
+        "adapter"
+      ],
+      "implementationReason": "A finite collection workflow and a queryable, subscribable host data source are both public interfaces.",
+      "title": {
+        "en": "News Stream",
+        "zh": "消息流"
+      },
+      "summary": {
+        "en": "Retain versioned news with as-of queries and resumable subscriptions.",
+        "zh": "持久采集消息，按可得时间查询修订并交付可恢复订阅。"
+      },
+      "dependencies": {
+        "en": "Requires the Sesame host and Node SQLite. Some optional news sources need a configured credential or contact.",
+        "zh": "依赖 Sesame 宿主与 Node SQLite。可选消息源的凭据和联系信息见 source-options.yaml。"
+      },
+      "permissions": {
+        "scopes": [],
+        "calls": []
+      },
+      "tools": [
+        "news_channels",
+        "news_collect",
+        "news_query",
+        "news_fetch",
+        "news_parse_feed",
+        "news_inbox"
+      ],
+      "capabilities": [
+        {
+          "id": "news_channels",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_collect",
+          "kind": "workflow",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "news_query",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_fetch",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_parse_feed",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_inbox",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_feed_bind",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_feed_unbind",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_feed_query",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_feed_subscribe",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_activate",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "news_dispose",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        }
+      ],
+      "hostContributions": {
+        "sources": [
+          {
+            "id": "feed",
+            "contract": "sesame.news/1",
+            "operations": {
+              "bind": "news_feed_bind",
+              "unbind": "news_feed_unbind",
+              "queryNews": "news_feed_query",
+              "subscribeNews": "news_feed_subscribe"
+            }
+          }
+        ],
+        "views": [],
+        "services": [],
+        "hooks": [
+          {
+            "id": "news-activate",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "news_activate"
+            }
+          },
+          {
+            "id": "news-dispose",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "news_dispose"
+            }
+          }
+        ]
+      },
+      "sourcePath": "plugins/optional-api-v1/packages/news-stream"
+    },
+    {
       "id": "sesame/orchestration",
-      "version": "5.0.2",
+      "version": "5.0.3",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -4990,7 +4798,7 @@
     },
     {
       "id": "sesame/plugin-manager",
-      "version": "3.1.9",
+      "version": "3.1.10",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -5216,6 +5024,8 @@
         "optimizer_findings_ls",
         "optimizer_findings_add",
         "optimizer_findings_triage",
+        "optimizer_routing_audit",
+        "optimizer_routing_rules",
         "optimizer_case_new",
         "optimizer_case_run",
         "optimizer_eval_run",
@@ -5360,6 +5170,22 @@
           "execution": "immediate"
         },
         {
+          "id": "optimizer_routing_audit",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_routing_rules",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
           "id": "optimizer_case_new",
           "kind": "function",
           "consumers": [
@@ -5409,240 +5235,6 @@
       "sourcePath": "plugins/optional-api-v1/packages/plugin-optimizer"
     },
     {
-      "id": "sesame/portfolio-execution",
-      "version": "2.1.3",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame contributors"
-      },
-      "category": "strategy",
-      "functionalCategory": "business",
-      "implementationKinds": [
-        "service"
-      ],
-      "title": {
-        "en": "Portfolio execution",
-        "zh": "组合执行"
-      },
-      "summary": {
-        "en": "Bind an existing account, observe executable quotes, apply authorized targets and reconcile durable single-submit receipts.",
-        "zh": "绑定已有账户，观察可执行报价，应用获授权目标并核验持久化单次提交回执。"
-      },
-      "dependencies": {
-        "en": "An already configured supported trading adapter; native account and position checks remain authoritative.",
-        "zh": "需要已配置且受支持的交易适配器，原生账户与持仓核验决定是否可执行。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": [
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "identity"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "snapshot"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "prepare"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "submit"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "recover"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "command"
-          },
-          {
-            "pluginId": "sesame/mt5",
-            "serviceId": "execution",
-            "operation": "cancel"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "identity"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "snapshot"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "prepare"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "submit"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "recover"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "command"
-          },
-          {
-            "pluginId": "sesame/qmt",
-            "serviceId": "execution",
-            "operation": "cancel"
-          },
-          "sesame/mt5#mt5_trading_pause"
-        ]
-      },
-      "tools": [
-        "portfolio_execution_configure",
-        "portfolio_execution_context",
-        "portfolio_execution_status",
-        "portfolio_execution_apply",
-        "manual_trade_inspect",
-        "manual_trade_observe",
-        "manual_trade_prepare",
-        "manual_trade_execute",
-        "manual_trade_status",
-        "manual_trade_cancel"
-      ],
-      "capabilities": [
-        {
-          "id": "portfolio_execution_configure",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "portfolio_execution_context",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "portfolio_execution_status",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "portfolio_execution_apply",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "manual_trade_inspect",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "manual_trade_observe",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "manual_trade_prepare",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "manual_trade_execute",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "manual_trade_status",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "manual_trade_cancel",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "dispose",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": [
-          {
-            "id": "dispose",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "dispose"
-            }
-          }
-        ]
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/portfolio-execution"
-    },
-    {
       "id": "sesame/price-action",
       "version": "2.0.2",
       "distribution": "optional",
@@ -5688,7 +5280,7 @@
     },
     {
       "id": "sesame/qmt",
-      "version": "2.1.2",
+      "version": "2.2.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -5710,7 +5302,7 @@
       },
       "summary": {
         "en": "Use an authorized Windows terminal for history, accounts, stock orders and manual position closing.",
-        "zh": "通过获授权的 Windows 终端读取历史、账户，执行股票指令与手动平仓。"
+        "zh": "通过获授权的 Windows 终端读取历史、账户，为统一交易入口执行股票指令。"
       },
       "dependencies": {
         "en": "A broker-authorized Windows terminal and xtquant environment. Windows native acceptance remains outstanding.",
@@ -5725,20 +5317,14 @@
         "qmt_configure",
         "qmt_read",
         "qmt_download_history",
-        "qmt_order",
-        "qmt_cancel",
         "qmt_command",
         "qmt_trading_context",
-        "qmt_trading_order",
-        "qmt_trading_cancel",
         "qmt_trading_command",
         "qmt_execution_identity",
         "qmt_execution_snapshot",
         "qmt_execution_prepare",
-        "qmt_execution_submit",
         "qmt_execution_recover",
-        "qmt_execution_command",
-        "qmt_execution_cancel"
+        "qmt_execution_command"
       ],
       "capabilities": [
         {
@@ -5778,24 +5364,6 @@
           "execution": "run"
         },
         {
-          "id": "qmt_order",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "qmt_cancel",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
           "id": "qmt_command",
           "kind": "function",
           "consumers": [
@@ -5806,24 +5374,6 @@
         },
         {
           "id": "qmt_trading_context",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "qmt_trading_order",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "qmt_trading_cancel",
           "kind": "function",
           "consumers": [
             "agent",
@@ -5945,14 +5495,6 @@
           "execution": "immediate"
         },
         {
-          "id": "positions_close",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
           "id": "positions_read_receipt",
           "kind": "function",
           "consumers": [
@@ -5970,6 +5512,94 @@
         },
         {
           "id": "configuration.update",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "account_queryOrders",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "account_queryFills",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_identity",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_snapshot",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_check",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_submit",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_modify",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_cancel",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_recover",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_protect",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "qmt_execution_v2_subscribeQuotes",
           "kind": "function",
           "consumers": [
             "host"
@@ -6004,15 +5634,6 @@
           "execution": "immediate"
         },
         {
-          "id": "qmt_execution_submit",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
           "id": "qmt_execution_recover",
           "kind": "function",
           "consumers": [
@@ -6023,15 +5644,6 @@
         },
         {
           "id": "qmt_execution_command",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "qmt_execution_cancel",
           "kind": "function",
           "consumers": [
             "agent",
@@ -6063,31 +5675,27 @@
               "unbind": "account_unbind",
               "listAccounts": "account_listAccounts",
               "snapshot": "account_snapshot",
-              "queryPositions": "account_queryPositions"
+              "queryPositions": "account_queryPositions",
+              "queryOrders": "account_queryOrders",
+              "queryFills": "account_queryFills"
             }
           }
         ],
         "views": [],
         "services": [
           {
-            "id": "positions",
-            "contract": "sesame.positions/1",
+            "id": "execution-v2",
+            "contract": "sesame.execution-adapter/2",
             "operations": {
-              "close": "positions_close",
-              "readReceipt": "positions_read_receipt"
-            }
-          },
-          {
-            "id": "execution",
-            "contract": "sesame.execution-adapter/1",
-            "operations": {
-              "identity": "qmt_execution_identity",
-              "snapshot": "qmt_execution_snapshot",
-              "prepare": "qmt_execution_prepare",
-              "submit": "qmt_execution_submit",
-              "recover": "qmt_execution_recover",
-              "command": "qmt_execution_command",
-              "cancel": "qmt_execution_cancel"
+              "identity": "qmt_execution_v2_identity",
+              "snapshot": "qmt_execution_v2_snapshot",
+              "check": "qmt_execution_v2_check",
+              "submit": "qmt_execution_v2_submit",
+              "modify": "qmt_execution_v2_modify",
+              "cancel": "qmt_execution_v2_cancel",
+              "recover": "qmt_execution_v2_recover",
+              "protect": "qmt_execution_v2_protect",
+              "subscribeQuotes": "qmt_execution_v2_subscribeQuotes"
             }
           }
         ],
@@ -6442,68 +6050,8 @@
       "sourcePath": "plugins/api-v1/packages/research"
     },
     {
-      "id": "sesame/rss-collect",
-      "version": "3.0.3",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame"
-      },
-      "category": "data",
-      "functionalCategory": "search",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "RSS / Atom",
-        "zh": "RSS / Atom"
-      },
-      "summary": {
-        "en": "Parse supplied feeds into structured, source-labelled entries.",
-        "zh": "将提供的订阅源解析成带来源的结构化条目。"
-      },
-      "dependencies": {
-        "en": "Existing Python 3 invoked by the native host.process.exec capability; standard-library RSS/Atom parsing. Retrieve feeds separately.",
-        "zh": "通过原生 host.process.exec 能力调用已有 Python 3，以标准库解析 RSS/Atom；获取订阅源由调用方另行选择。"
-      },
-      "permissions": {
-        "scopes": [
-          "process.execute"
-        ],
-        "calls": [
-          "host.process.exec"
-        ]
-      },
-      "tools": [
-        "parse_feed"
-      ],
-      "capabilities": [
-        {
-          "id": "parse_feed",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/rss-collect"
-    },
-    {
       "id": "sesame/strategy-authoring",
-      "version": "3.0.3",
+      "version": "3.1.1",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -6536,6 +6084,7 @@
         "calls": [
           "host.models.query",
           "host.model.complete",
+          "sesame/news-stream#news_query",
           "sesame/workspace#write"
         ]
       },
@@ -6664,7 +6213,7 @@
     },
     {
       "id": "sesame/strategy-development",
-      "version": "1.1.1",
+      "version": "1.3.1",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -6689,8 +6238,8 @@
         "zh": "从上下文建立投资委托，组合和替换策略模块，运行原生参数实验、独立确认和归因修订。"
       },
       "dependencies": {
-        "en": "Core SVL authoring and workspace. Native optimization uses an authored Python strategy and Backtrader. Factor research is optional.",
-        "zh": "复用基础 SVL 与工作区。原生寻优使用已编写的 Python 策略与 Backtrader。按需使用因子研究。"
+        "en": "Program builds use Python and the Backtrader adapter. Core authoring provides SVL and captured model choices. Online execution uses active-trading.",
+        "zh": "策略程序使用 Python 和 Backtrader 适配器。核心策略插件提供 SVL 和模型决策采集。在线运行、授权与订单交由 active-trading。"
       },
       "permissions": {
         "scopes": [
@@ -6706,8 +6255,17 @@
           "sesame/strategy-authoring#strategy_workflow",
           "sesame/auto-factor-mining#factor_library",
           "sesame/backtrader#backtrader_environment",
+          "sesame/backtrader#backtrader_program_runtime",
+          "sesame/strategy-authoring#strategy_decision",
+          "sesame/data-access#market_instruments",
+          "sesame/data-access#market_read",
+          "sesame/news-stream#news_channels",
+          "sesame/news-stream#news_collect",
+          "sesame/news-stream#news_query",
+          "sesame/data-access#data_snapshot",
           "sesame/backtrader#backtrader_optimize",
           "sesame/backtrader#backtrader_backtest",
+          "host.process.exec",
           "host.runs.wait",
           "host.resources.read"
         ]
@@ -6803,231 +6361,6 @@
         "hooks": []
       },
       "sourcePath": "plugins/optional-api-v1/packages/strategy-development"
-    },
-    {
-      "id": "sesame/trading-decision",
-      "version": "3.4.4",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.2 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame contributors"
-      },
-      "category": "strategy",
-      "functionalCategory": "business",
-      "implementationKinds": [
-        "workflow"
-      ],
-      "title": {
-        "en": "Trading decisions and plans",
-        "zh": "交易决策与计划"
-      },
-      "summary": {
-        "en": "Consume fixed research, current positions and personal risk rules to freeze portfolio decisions and coordinate authorized execution.",
-        "zh": "消费固定研究成果、当前持仓与个人风险规则，冻结目标仓位并协调授权执行。"
-      },
-      "dependencies": {
-        "en": "Configured model, memory, data-access and an exact execution binding. Research is supplied as fixed evidence; no embedded analyst team.",
-        "zh": "需要已配置模型、memory 风险记忆、data-access 和精确执行绑定。研究通过固定成果引用输入，不再内嵌分析师团队。"
-      },
-      "permissions": {
-        "scopes": [
-          "capabilities.compose"
-        ],
-        "calls": [
-          "host.agent.run",
-          "host.runs.read",
-          "host.runs.wait",
-          "host.runs.interrupt",
-          "host.resources.read",
-          "sesame/reports#components_show",
-          "sesame/reports#report_check",
-          "sesame/workspace#write",
-          "host.reports.describe"
-        ]
-      },
-      "tools": [
-        "trading_decision_models",
-        "trading_decision_plan",
-        "trading_decision_run",
-        "trading_decision_event",
-        "trading_decision_runs",
-        "trading_decision_activity",
-        "trading_decision_context",
-        "trading_decision_check",
-        "trading_decision_decide",
-        "trading_decision_apply",
-        "trading_decision_report",
-        "trading_decision_review"
-      ],
-      "capabilities": [
-        {
-          "id": "trading_decision_models",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_plan",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_run",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_event",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_runs",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_activity",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_context",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_check",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_decide",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_apply",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_report",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_review",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "activate",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "dispose",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "trading_decision_workflow_execute",
-          "kind": "workflow",
-          "consumers": [
-            "host"
-          ],
-          "execution": "run"
-        },
-        {
-          "id": "trading_decision_workflow_dependencies",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": [
-          {
-            "id": "activate",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "activate"
-            }
-          },
-          {
-            "id": "dispose",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "dispose"
-            }
-          }
-        ]
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/trading-decision"
     },
     {
       "id": "sesame/ultra",
@@ -7211,7 +6544,7 @@
     },
     {
       "id": "sesame/user-guide",
-      "version": "3.0.3",
+      "version": "3.0.4",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -7361,72 +6694,12 @@
       "sourcePath": "plugins/optional-api-v1/packages/vnpy"
     },
     {
-      "id": "sesame/web-extract",
-      "version": "3.0.3",
+      "id": "sesame/web-sources",
+      "version": "4.0.0",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
         "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame"
-      },
-      "category": "data",
-      "functionalCategory": "search",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Web extraction",
-        "zh": "网页提取"
-      },
-      "summary": {
-        "en": "Extract readable content from supplied HTML and keep its origin.",
-        "zh": "从提供的 HTML 提取可读内容并保留来源。"
-      },
-      "dependencies": {
-        "en": "Existing Python 3 invoked by the native host.process.exec capability; standard-library HTML parsing of supplied evidence. Package sample paths retain their declared boundary.",
-        "zh": "通过原生 host.process.exec 能力调用已有 Python 3，以标准库解析已有 HTML 证据；包内样本路径保留原边界。"
-      },
-      "permissions": {
-        "scopes": [
-          "process.execute"
-        ],
-        "calls": [
-          "host.process.exec"
-        ]
-      },
-      "tools": [
-        "extract_webpage"
-      ],
-      "capabilities": [
-        {
-          "id": "extract_webpage",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/web-extract"
-    },
-    {
-      "id": "sesame/web-sources",
-      "version": "3.1.1",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.2.3"
       },
       "format": "sesame-native",
       "license": "MIT",
@@ -7439,26 +6712,38 @@
         "adapter"
       ],
       "title": {
-        "en": "Web search and evidence",
-        "zh": "网页搜索与取证"
+        "en": "On-demand search and evidence",
+        "zh": "按需搜索与来源取证"
       },
       "summary": {
-        "en": "Discover candidate links with keyless search, then fetch selected web evidence into fixed datasets with source metadata.",
-        "zh": "无需来源Key搜索候选链接，并将选定网页原始证据与来源信息保存为固定数据。"
+        "en": "Search for links, freeze public pages, extract HTML and FX documents, and query or reopen structured evidence.",
+        "zh": "免 Key 搜索、网页冻结、HTML/汇率文档离线提取、SEC/FMP 按需查询与历史快照复读。"
       },
       "dependencies": {
-        "en": "Network access to the selected source; parsing is provided by separate optional tools.",
-        "zh": "需访问所选来源；解析由独立可选工具提供。"
+        "en": "Online queries need network access. SEC requires an identifying User-Agent and FMP an API key. Frozen evidence can be read and parsed offline.",
+        "zh": "联网取证依来源配置 SEC 联系标识或 FMP Key。读取固定快照与离线提取均无需凭据。"
       },
       "permissions": {
         "scopes": [],
         "calls": []
       },
       "tools": [
+        "sources_channels",
         "sources_search",
-        "sources_fetch"
+        "sources_fetch",
+        "sources_extract",
+        "sources_query"
       ],
       "capabilities": [
+        {
+          "id": "sources_channels",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
         {
           "id": "sources_search",
           "kind": "function",
@@ -7478,7 +6763,41 @@
           "execution": "run"
         },
         {
+          "id": "sources_extract",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "sources_query",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
           "id": "http_query",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "sources_evidence_query",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "sources_dispose",
           "kind": "function",
           "consumers": [
             "host"
@@ -7494,17 +6813,32 @@
             "operations": {
               "query": "http_query"
             }
+          },
+          {
+            "id": "evidence",
+            "contract": "sesame.rows/1",
+            "operations": {
+              "query": "sources_evidence_query"
+            }
           }
         ],
         "views": [],
         "services": [],
-        "hooks": []
+        "hooks": [
+          {
+            "id": "dispose",
+            "contract": "sesame.lifecycle/1",
+            "operations": {
+              "handle": "sources_dispose"
+            }
+          }
+        ]
       },
       "sourcePath": "plugins/optional-api-v1/packages/web-sources"
     },
     {
       "id": "sesame/workspace",
-      "version": "3.0.3",
+      "version": "4.0.0",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -7529,8 +6863,8 @@
         "zh": "使用任务文件、已有宿主文件与受任务管理的本机命令。"
       },
       "dependencies": {
-        "en": "Uses the current OS user's permissions and existing shell/runtime. Does not grant administrator rights.",
-        "zh": "使用当前系统用户权限与已有 shell/环境，不自动提权。"
+        "en": "Uses the current OS user's permissions and installed runtime. Commands use PowerShell on Windows and Bash on macOS and Linux. An argv array runs the executable directly. Processes run without an OS sandbox and require neither WSL2 nor bubblewrap.",
+        "zh": "使用当前系统用户权限与已有运行环境。command 在 Windows 使用 PowerShell，在 macOS 和 Linux 使用 Bash。argv 直接执行本机程序。进程不在 OS 沙箱中运行，无需 WSL2 或 bubblewrap。"
       },
       "implementationReason": "Functions adapt host workspace files and artifacts; the service boundary is the host port, not a declared source.",
       "permissions": {
@@ -7546,15 +6880,8 @@
         "write",
         "edit",
         "bash",
-        "host_files_list",
-        "host_files_search",
-        "host_files_read",
-        "host_files_import",
-        "host_files_write",
-        "host_files_mkdir",
-        "host_files_move",
-        "host_files_remove",
-        "host_files_run"
+        "host_files_browse",
+        "host_files_manage"
       ],
       "capabilities": [
         {
@@ -7594,7 +6921,7 @@
           "execution": "immediate"
         },
         {
-          "id": "host_files_list",
+          "id": "host_files_browse",
           "kind": "function",
           "consumers": [
             "agent",
@@ -7603,70 +6930,7 @@
           "execution": "immediate"
         },
         {
-          "id": "host_files_search",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_read",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_import",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_write",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_mkdir",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_move",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_remove",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "host_files_run",
+          "id": "host_files_manage",
           "kind": "function",
           "consumers": [
             "agent",

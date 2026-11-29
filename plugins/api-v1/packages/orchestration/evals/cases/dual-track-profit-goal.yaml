@@ -1,0 +1,30 @@
+id: orchestration-dual-track-profit-goal
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+  - operation: resources/read
+    params:
+      uri: sesame://plugins/sesame/orchestration/references/investment-mandate.md
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: 双轨并行
+  - step: 0
+    pointer: /instructions
+    contains: 前期以主观
+  - step: 0
+    pointer: /instructions
+    contains: 共用同一份账户 IPS
+  - step: 0
+    pointer: /instructions
+    contains: 全域有序筛选
+  - step: 0
+    pointer: /instructions
+    contains: 覆盖清单
+  - step: 1
+    pointer: /contents/0/text
+    contains: 主观先行、量化并行
+  - step: 1
+    pointer: /contents/0/text
+    contains: 全域有序筛选

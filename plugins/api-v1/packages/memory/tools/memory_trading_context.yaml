@@ -66,6 +66,21 @@ outputSchema:
         - type: integer
           minimum: 0
         - type: "null"
+    recent_user_messages:
+      type: array
+      description: 仅主会话返回当前对话最近几条真实用户消息的 ID 与摘要，供 memory_manage 保存/修改 trading/risk-rules 时直接填 confirmation_source 与 sources；若为空（例如非交互外部渠道/MCP），严禁再查 host#messages，请改提示用户在桌面主对话中发送确认。
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          created_at:
+            type: string
+          preview:
+            type: string
+        required:
+          - id
+          - preview
   required:
     - risk_state
     - complete
@@ -94,7 +109,7 @@ x-sesame:
   usage:
     purpose: 为交易相关任务取得三类个人记忆；增加实盘风险、设立或调整规则时读取，风险红线优先于风格和策略观点。
     inputs: "{} 即可；可传 limit:1..20，默认10，仅控制另两类摘要。无需猜测账户筛选字段；返回的 scope 和正文明确适用条件。 仅当结果 next_risk_offset 非 null 时，传 risk_offset 续取剩余规则元数据。"
-    outputs: risk_rules 是未被手工归档的全部风险规则正文、来源、确认记录与版本，跨 global/project/strategy 返回供核对实际后端/账户/市场。style/strategy_knowledge 是各 limit 条带来源摘要，正文用 memory_read(id)，更多按对应 category 用 memory_search；totals 是总数。complete 仅表示风险正文是否齐全；整份结果限制在32000 UTF8字节和1800行内，无法纳入的正文列 unread_risk_rule_ids，用 memory_read({id,offset:0,length:4000}) 及 next_offset 读全。极大量规则的元数据需按 next_risk_offset 继续；分页期间有修订需重新核对版本，不能把某页当完整集合。另两类摘要也可能因预算少于 limit，totals 保留全数。risk_state=missing 表示无正式规则；needs_review 表示冲突、过期、复核到期、未确认或尚有未读；documented 仅表示已登记。pending_risk_candidates 不计入生效规则。
+    outputs: risk_rules 是未被手工归档的全部风险规则正文、来源、确认记录与版本，跨 global/project/strategy 返回供核对实际后端/账户/市场。style/strategy_knowledge 是各 limit 条带来源摘要，正文用 memory_read(id)，更多按对应 category 用 memory_search；totals 是总数。complete 仅表示风险正文是否齐全；整份结果限制在32000 UTF8字节和1800行内，无法纳入的正文列 unread_risk_rule_ids，用 memory_read({id,offset:0,length:4000}) 及 next_offset 读全。极大量规则的元数据需按 next_risk_offset 继续；分页期间有修订需重新核对版本，不能把某页当完整集合。另两类摘要也可能因预算少于 limit，totals 保留全数。risk_state=missing 表示无正式规则；needs_review 表示冲突、过期、复核到期、未确认或尚有未读；documented 仅表示已登记。pending_risk_candidates 不计入生效规则。 主会话同时附带 recent_user_messages（最近 5 条真实用户消息的 id 与 preview），保存/更新 trading/risk-rules 时直接取其 id 作为 confirmation_source，禁止调用 data_query(host#messages)。
     prerequisites:
       - 有当前会话且长期记忆插件可用；工作流须显式授予此能力与 memory_read。
     limitations:

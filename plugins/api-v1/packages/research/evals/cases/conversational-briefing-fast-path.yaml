@@ -1,0 +1,12 @@
+id: research-conversational-briefing-fast-path
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: sesame/news-stream
+  - step: 0
+    pointer: /instructions
+    contains: 直接回复

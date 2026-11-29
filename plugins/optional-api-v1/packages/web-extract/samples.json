@@ -14,7 +14,7 @@
       "meta_description": "",
       "word_count": 605,
       "link_count": 0,
-      "version": "3.0.2",
+      "version": "3.0.3",
       "source": "sample.html"
     }
   },
@@ -36,7 +36,7 @@
       "meta_description": "A test",
       "word_count": 8,
       "link_count": 2,
-      "version": "3.0.2",
+      "version": "3.0.3",
       "source": "inline"
     }
   }

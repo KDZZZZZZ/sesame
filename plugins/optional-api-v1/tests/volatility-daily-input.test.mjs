@@ -1,7 +1,6 @@
 import {readPackageDirectory} from '../../protocol/directory.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { Value } from '@sesame/plugin-sdk/schema/value';
 import { bars as strictBars } from '../scripts/abu-runtime.mjs';
 
@@ -27,10 +26,12 @@ function fixture() {
     bars: prices.map(([time,open,high,low,close,volume]) => ({ time, available_at: null, open,high,low,close,volume })) };
 }
 
-for (const name of ['abu-volatility', 'abu-indicators']) {
-  const root = new URL(`../packages/${name}/`, import.meta.url);
-  const { analyze } = await import(new URL('scripts/baseline.mjs', root));
-  const declaration = readPackageDirectory(new URL('.', root)).capabilities.capabilities[0];
+const root = new URL('../packages/abu-market/', import.meta.url);
+const { capabilities } = readPackageDirectory(root).capabilities;
+for (const topic of ['volatility', 'indicators']) {
+  const name = `abu_${topic}_analyze`;
+  const { analyze } = await import(new URL(`scripts/${topic}.mjs`, root));
+  const declaration = capabilities.find(capability => capability.id === name);
 
   test(`${name}: real date-only input computes the gap-inclusive ten-day TR average`, () => {
     const input = fixture(), saved = structuredClone(input);
@@ -87,7 +88,7 @@ for (const name of ['abu-volatility', 'abu-indicators']) {
       async remove(ref) { resources.delete(ref.id); },
     } };
     const input = fixture();
-    const result = await createCapabilities(host)[0].execute({ input });
+    const result = await createCapabilities(host).find(capability => capability.name === name).execute({ input });
     assert.equal(Value.Check(declaration.outputSchema, result), true);
     assert.equal(result.observations.latest.atr, 6.243);
     assert.deepEqual(resources.get(result.input_artifact.id), [{ input }]);

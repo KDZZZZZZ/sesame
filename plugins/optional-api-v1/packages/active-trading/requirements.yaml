@@ -1,0 +1,6 @@
+goal: Bind a broker account, execute limit-only trading plans (direct limit rules and quantitative strategies) under the conversation auto-trading switch, and reconcile fills, positions, protection and evidence.
+acceptance:
+  discovery:
+    case: active-trading-discovery
+    tools: [trade_account, trade_bind, trade_event, trade_plan, trade_review, trade_status]
+    resource: README.md

@@ -16,7 +16,7 @@ export const unavailableSource = (url, code, message, httpStatus) => ({
   error: { code, message, ...(httpStatus === undefined ? {} : { http_status: httpStatus }) },
 });
 
-function decodeSource(bytes, contentType) {
+export function decodeSource(bytes, contentType) {
   const prefix = bytes.subarray(0, 1024).toString('ascii');
   const encoding = /charset\s*=\s*["']?([^\s;"']+)/i.exec(contentType)?.[1]
     ?? /<\?xml[^>]*encoding\s*=\s*["']([^"']+)/i.exec(prefix)?.[1]

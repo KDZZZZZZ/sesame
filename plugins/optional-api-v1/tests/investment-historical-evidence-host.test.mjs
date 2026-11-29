@@ -81,6 +81,8 @@ test('Research four-stage workflow carries fixed history inputs, runs independen
         assert.equal(names.includes('historical_evidence_from_ref'), false, 'Synthesis must consume measured results, not silently refit');
         assert.ok(input.research.source_refs.some(ref => ref.digest === inputRef.digest));
         if (!last) call('components_show', {target:'report',operation_id:'history-research-publication',title:'DEMO · 独立时间校准与条件边界',summary:'合成软件验收；校准变差也保留其条件和反例。',provenance_kind:'demo',
+          lead:'在这份合成样本中，校准后的评价集 Brier 分数没有改善。',
+          highlights:[{label:'拟合样本数',value:String(measured.groups[0].fit.n)},{label:'独立评价样本数',value:String(measured.groups[0].evaluation.n)}],
           references:[inputRef,delivery.result_ref,resultsRef],data:[{id:'measured-results',ref:delivery.result_ref,usage:'Actual calibration computation for the supplied synthetic history'}],
           content:{kind:'document',sections:[{title:'校准后的评价结果',blocks:[{type:'markdown',text:input.research.members.find(member=>member.role==='analysis').markdown}]}]}});
         else if (last.name === 'components_show') call('report_check', {ref:last.value.ref});

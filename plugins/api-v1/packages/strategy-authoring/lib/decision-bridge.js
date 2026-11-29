@@ -5,7 +5,8 @@ const sameToken = (actual, expected) => {
   const a = Buffer.from(actual ?? ''), b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 };
-const view = job => ({ id: job.id, requestId: job.request.requestId, status: job.status, output: job.output, decision: job.decision ?? null, error: job.error ?? null, failurePolicy: job.request.program.failurePolicy });
+const view = job => ({ id: job.id, requestId: job.request.requestId, status: job.status, deadlineAt: job.deadlineAt ?? null, queueState: job.queueState ?? null,
+  output: job.output, decision: job.decision ?? null, error: job.error ?? null, failurePolicy: job.request.program.failurePolicy });
 
 /** The optional local backend bridge belongs to this plugin, not the frontend
  * contracts. Model work is queued; the HTTP request never waits for inference. */

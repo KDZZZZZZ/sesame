@@ -6,7 +6,7 @@ inputSchema:
   properties:
     expected_account:
       type: object
-      description: Frozen account for an account-wide snapshot requested by the authenticated trading decision workflow through its portfolio binding.
+      description: Frozen account for the trading decision workflow's account-wide snapshot, or for one symbol supplied by the authenticated online controller.
       properties:
         accountId:
           type: string
@@ -23,13 +23,17 @@ inputSchema:
       type: string
       minLength: 1
       maxLength: 100
+    online_observation: { type: boolean, const: true }
     history_days:
       type: integer
       minimum: 1
       maximum: 90
   required: []
-  not:
-    required: [expected_account, symbol]
+  anyOf:
+    - not: { required: [expected_account, symbol] }
+    - required: [online_observation, expected_account, symbol]
+  dependencies:
+    online_observation: [expected_account, symbol]
   additionalProperties: false
 outputSchema:
   type: object
@@ -244,7 +248,7 @@ x-sesame:
     inputs: Use the declared normalized operation input, exact account/revision and retained operation IDs.
     outputs: Versioned adapter projection plus unchanged raw native evidence. Snapshot/identity do not establish permission or broker readiness.
     prerequisites:
-      - Delegated access uses a matching frozen execution task. A trading decision workflow may also read its bound account through portfolio_execution_context with expected_account and no symbol.
+      - Delegated access requires a matching frozen execution task. Use trade_account in sesame/active-trading to read the bound account.
     limitations:
       - No broker acceptance is inferred from a declaration. Missing history never proves no submission.
   binding:

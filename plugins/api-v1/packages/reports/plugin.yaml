@@ -365,6 +365,10 @@ x-sesame:
                               type: integer
                               minimum: 1
                               maximum: 3
+                            density:
+                              enum:
+                                - comfortable
+                                - compact
                           required: []
                           additionalProperties: false
                       required:
@@ -1592,6 +1596,10 @@ x-sesame:
                       type: integer
                       minimum: 1
                       maximum: 3
+                    density:
+                      enum:
+                        - comfortable
+                        - compact
                   required: []
                   additionalProperties: false
               required:

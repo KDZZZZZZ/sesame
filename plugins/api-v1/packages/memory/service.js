@@ -8,11 +8,34 @@ const source = name => ({ providerId: `host#${name}`, revision: 'host:2' });
 const failSource = condition => requireValue(condition, 'Memory evidence must resolve to an authentic user message or a fixed artifact', 422, 'memory_source_invalid');
 const textOf = message => (message.content ?? []).filter(part => part.type === 'text').map(part => part.text).join('\n');
 
+const isAuthenticUserMessage = value => Boolean(value && value.role === 'user' && !value.sourceSessionId && !value.systemGenerated && !value.ownerRunId && (!value.origin || ['user', 'human'].includes(value.origin)));
+
 async function message(host, id, sessionId) {
   const page = await host.data.query({ source: source('messages'), input: { ids: [id], ...(sessionId && { sessionId }) }, limit: 1 });
   const value = page.items.find(item => item.id === id);
-  failSource(value && value.role === 'user' && !value.sourceSessionId && !value.systemGenerated && !value.ownerRunId && (!value.origin || ['user', 'human'].includes(value.origin)));
+  failSource(isAuthenticUserMessage(value));
   return value;
+}
+
+async function recentUserMessages(host, sessionId, limit = 5) {
+  if (host.context.kind !== 'main' || !sessionId) return [];
+  try {
+    const items = [];
+    let cursor;
+    for (let round = 0; round < 5; round++) {
+      const page = await host.data.query({ source: source('messages'), input: { sessionId }, limit: 200, ...(cursor ? { cursor } : {}) });
+      if (Array.isArray(page?.items)) items.push(...page.items);
+      if (!page?.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    return items.filter(isAuthenticUserMessage).slice(-limit).map(item => ({
+      id: item.id,
+      ...(item.createdAt ? { created_at: String(item.createdAt) } : {}),
+      preview: textOf(item).replace(/\s+/g, ' ').trim().slice(0, 120),
+    }));
+  } catch {
+    return [];
+  }
 }
 
 async function artifact(host, value) {
@@ -78,6 +101,7 @@ export function withMemory(host, action) {
     entry.hosts.set(current.id, host); repository.contexts.set(current.id, current);
     try {
       const services = { memory: repository.facade(current.id), journal: repository.journal(), context: current,
+        recentUserMessages: (limit = 5) => recentUserMessages(host, current.id, limit),
         evidence: ref => evidence(host, ref),
         recentArtifacts: async () => {
           const kinds = ['report', 'strategy.result', 'strategy.validation', 'resource'];

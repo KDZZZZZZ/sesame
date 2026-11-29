@@ -2,7 +2,8 @@ import {readPackageDirectory} from '../../protocol/directory.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const contractDigest = value => 'sha256:' + createHash('sha256').update(JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item)).digest('hex');
@@ -83,4 +84,12 @@ export function verifyAnalysisRetirements(root, baselineBytes, review) {
     retired.add(item.pluginId);
   }
   return retired;
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  const fixtures = join(root, 'plugins/api-v1/tests/fixtures');
+  const retired = verifyAnalysisRetirements(root, readFileSync(join(fixtures, 'analysis-plugin-contracts.json')),
+    json(join(fixtures, 'analysis-plugin-retirements.json')));
+  console.log(JSON.stringify({ retired: [...retired] }));
 }

@@ -1,10 +1,12 @@
 {
   "formatVersion": 1,
   "elements": {
-    "sesame/plugin-optimizer:instructions#preamble": "b71b1d271b90b279ff7469a09688ee1b9a148edca7071b492d7754dac84ce82b",
+    "sesame/plugin-optimizer:instructions#preamble": "14116e2b82670d65633ce23001db458569fe8bd5cbb28d9c4d0793c10524c53e",
     "sesame/plugin-optimizer:plugin.description": "2e09ccd7bf7e7905d083ddd06cd39108361c7bcfdc5dd2528635934afaae606a",
     "sesame/plugin-optimizer:skill/attribute-finding.body": "743cc67c2b0d5fc6dc9870f080bf88f2bb8590d82d37a704104be487ef6f7c3a",
     "sesame/plugin-optimizer:skill/attribute-finding.description": "2964db32f0461725269801e9fd4be80db00cd492b04c86fb57b547817bbf95e8",
+    "sesame/plugin-optimizer:skill/audit-plugin-routing.body": "c483e13b234fca47b9a8379f14dcfe6b634c90dc904dc2351325e750b13a2f64",
+    "sesame/plugin-optimizer:skill/audit-plugin-routing.description": "0bc0ffa1ed4285dcdbbc4eb0dcd518e8215abe4d8ba55861332222e8f69cbd9f",
     "sesame/plugin-optimizer:skill/build-case.body": "cb676ba702d5f1ec989264e478c0a570b46aba5bde1817640780cb40147c721f",
     "sesame/plugin-optimizer:skill/build-case.description": "17955278005ca88259e93aaf3bce69c4c5f14a2f8e1e5e5a33e1aa636432c51a",
     "sesame/plugin-optimizer:skill/elicit-requirements.body": "896dc5cd2e227f333afad07327244457b38816235899b5579b4f8bc91e5ac268",
@@ -55,6 +57,14 @@
     "sesame/plugin-optimizer:tool/optimizer_init.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/plugin-optimizer:tool/optimizer_init.input": "c4680e4f37b8568a0999574791a538828d445fd97904e037f4c17657bfc27c32",
     "sesame/plugin-optimizer:tool/optimizer_init.output": "3f7418b579fb7b75dc5a0dd6b85f046a8d61d5de8a685ddcd75a9c2aae2a8842",
+    "sesame/plugin-optimizer:tool/optimizer_routing_audit.description": "c11388863bea146088aba7cf182b253bd4ea56e5232865b9dbb4442d23f1fcc6",
+    "sesame/plugin-optimizer:tool/optimizer_routing_audit.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
+    "sesame/plugin-optimizer:tool/optimizer_routing_audit.input": "816e8f6c9cd56d685057d283e7ae1b2982acd65af96f2905395b9f3d1b85724f",
+    "sesame/plugin-optimizer:tool/optimizer_routing_audit.output": "3f7418b579fb7b75dc5a0dd6b85f046a8d61d5de8a685ddcd75a9c2aae2a8842",
+    "sesame/plugin-optimizer:tool/optimizer_routing_rules.description": "52348736be1d703dbb6191dd74b7b1c6ae1e95a70be24d05b2f0686aa33548ba",
+    "sesame/plugin-optimizer:tool/optimizer_routing_rules.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
+    "sesame/plugin-optimizer:tool/optimizer_routing_rules.input": "1ca4f82509b8e352a268982a3c75e41c88740e5702f9ce5752e7b58343085b28",
+    "sesame/plugin-optimizer:tool/optimizer_routing_rules.output": "3f7418b579fb7b75dc5a0dd6b85f046a8d61d5de8a685ddcd75a9c2aae2a8842",
     "sesame/plugin-optimizer:tool/optimizer_surface_add.description": "f340622520154e183036e44cb252ca52d029d3b16e556b63d16a7f439e3d1e3a",
     "sesame/plugin-optimizer:tool/optimizer_surface_add.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/plugin-optimizer:tool/optimizer_surface_add.input": "b09f542d1c17d6a2049e9c0ee4f1efc0830f32a3f37dcc5140fbaebc6a55893a",
@@ -105,9 +115,10 @@
     "sesame/plugin-optimizer:tool/optimizer_workflow_graph.output": "3f7418b579fb7b75dc5a0dd6b85f046a8d61d5de8a685ddcd75a9c2aae2a8842",
     "sesame/plugin-optimizer:workflow/plugin.build.step/check": "4fc962352f438fb1038c87cae30f6acc9e72eea635644adb557a7d99108f0886",
     "sesame/plugin-optimizer:workflow/plugin.build.step/scaffold": "272a5e360050e79098a230bc844523b8fa866e2e3b39f2d49f62e41365c4e30c",
-    "sesame/plugin-optimizer:workflow/plugin.optimize.step/attribute": "1a474c412db3cc75b188749a47d4ea28de03ef03a1ea540337bf197147bc82d5",
+    "sesame/plugin-optimizer:workflow/plugin.optimize.step/attribute": "73dba12554c7610cf21661e920137f7be6f5ab05ddbd4edc258ecbdf2187940e",
+    "sesame/plugin-optimizer:workflow/plugin.optimize.step/audit": "4213353693c0ffcd4c71990b720205204220bd981332a1dabfd2e5efc50fa54f",
     "sesame/plugin-optimizer:workflow/plugin.optimize.step/compare": "523a3b0c0678272c53a5179c384d6dac76fa11757b0793c3c2ea8e68a39b9be8",
     "sesame/plugin-optimizer:workflow/plugin.optimize.step/reproduce": "240fba72524772b7c64d3a19a29dd5b1d98025c38407d216a814e2482ab142d7"
   },
-  "digest": "eebec6996e4ae7e06b03c567dab129faf932b002c89cb83ce5b9f683167c6929"
+  "digest": "484c1c5577922fa16adb32d8191c6ef87833b0b5a082d0a6b2428325a9d527a8"
 }

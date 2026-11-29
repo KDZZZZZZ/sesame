@@ -7,7 +7,7 @@ const workspace=resolve(process.argv[2]??'output/protocol-optimization-pilot');
 const env={draftRoot:join(workspace,'plugin-drafts'),recordRoot:join(workspace,'.sesame-evaluation')};
 const plugins=fileURLToPath(new URL('../../optional-api-v1/packages/',import.meta.url));
 const pilots=[
-  {name:'abu-breakout',tool:'abu_breakout_analyze',note:'工具发现结果没有说明信号使用的价格与比较窗口的关系。',addition:'比较当前收盘价与此前 lookback 根 K 线的高低点，突破条件只使用当前时点已可见的数据。'},
+  {name:'abu-signals',tool:'abu_breakout_analyze',note:'工具发现结果没有说明信号使用的价格与比较窗口的关系。',addition:'比较当前收盘价与此前 lookback 根 K 线的高低点，突破条件只使用当前时点已可见的数据。'},
   {name:'plugin-optimizer',tool:'optimizer_change_verify',note:'工具发现结果没有写明候选通过配对实验的条件。',addition:'通过条件为目标断言改善、所有候选断言通过、每个原已通过的回归断言仍通过。'}
 ];
 mkdirSync(env.draftRoot,{recursive:true});

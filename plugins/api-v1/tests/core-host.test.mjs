@@ -41,7 +41,7 @@ test('default plugins provide methods and backend-free authoring/reports; MT5 an
       const tool = runtime.plugins.definitions({ conversationId: 'conv_main' }).find(item => item.name === name); assert.ok(tool, name);
       return (await tool.execute(`offline-core-${++callNumber}`, args)).details;
     };
-    for (const name of ['host_files_read', 'research_register', 'components_show', 'research_methods', 'research_read', 'strategy_validate']) assert.ok(session.getActiveToolNames().includes(name), name);
+    for (const name of ['read', 'write', 'edit', 'bash', 'host_files_browse', 'host_files_manage', 'research_register', 'components_show', 'research_methods', 'research_read', 'strategy_validate']) assert.ok(session.getActiveToolNames().includes(name), name);
     for (const name of ['report_publish', 'report_data', 'report_template', 'report_backtest_template', 'report_structure', 'report_compose']) assert.equal(session.getActiveToolNames().includes(name), false, `${name} is retired`);
     assert.equal(session.getActiveToolNames().some(name => /^(mt5_|qmt_|akshare_|vnpy_)/.test(name)), false);
     const methods = await call('research_methods', { query: '财报前瞻', limit: 3 });
@@ -65,6 +65,8 @@ test('default plugins provide methods and backend-free authoring/reports; MT5 an
     const data = await snapshot('core-demo-data', 'core-demo');
     const report = await call('components_show', {
       operation_id: 'core-demo-report', target: 'report', title: 'Offline demo report', provenance_kind: 'demo',
+      lead: 'B has the higher value in the two-row demo dataset.',
+      highlights: [{ label: 'B to A ratio', value: 2 }],
       data: [{ id: 'demo', ref: data.ref, usage: 'Fictional chart input' }],
       components: [
         { type: 'paragraph', text: 'B is twice A in this synthetic fixture.' },
@@ -81,6 +83,8 @@ test('default plugins provide methods and backend-free authoring/reports; MT5 an
     const trialData = await snapshot('core-trial-data', 'core-demo-trials');
     const strategyReport = await call('components_show', {
       operation_id: 'core-demo-strategy', target: 'report', title: 'Demo Strategy', space: 'strategy', provenance_kind: 'demo',
+      lead: 'The synthetic trial reports a net loss.',
+      highlights: [{ label: 'Net profit', value: trials[0].net_profit }],
       references: [strategySource], data: [{ id: 'trials', ref: trialData.ref, usage: 'All fixture trials' }],
       components: [
         { type: 'paragraph', text: 'Only the supplied synthetic trial is shown; no native strategy was executed.' },

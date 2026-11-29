@@ -6,7 +6,9 @@
 | --- | --- |
 | Investment Research | workflow.stages 选择成员、角色、阶段顺序及并行组，可增 custom 角色；synthesis 指向最后阶段唯一综合成员。start 省略时执行明确问题、取证、分析、报告四阶段，analyze 默认八成员；研究交付需绑定报告，由 synthesis 发布，内部成员不各自制作报告。 |
 | Auto Factor Mining | 没有内置总控工作流。factor_prepare、factor_search、factor_compute、factor_evaluate、factor_library 是各自独立的能力，由主 Agent 直接组织；步骤之间的产物依赖声明为工作流 `factor.development`，用流程导航开立计划并逐步上报（见 [流程导航参考](workflow-navigation.md)）。真实评价、候选选定后的独立留出验证仍需满足。 |
-| Trading Decision | plan.workflow.reviews 添加顺序复核；execute:false 只形成决策与报告。复核阻止时不能执行，复核成员无下单权限；原账户、授权和风险约束保持有效。 |
+| Active Trading | 偏主观到偏量化共用 `sesame/active-trading#trade_plan` 限价执行。直接指定价格用内置 `limit_order` 规则，自定义判断或可重复运行的策略用固定 `strategy_ref`。影子模式演练。授权模式核验自动交易开关、IPS 红线与单次计划边界。 |
+
+本次任务、风格与周期优先，其次结合上下文、长期偏好、持仓、活跃策略与 IPS 推断。仅在已有完整 IPS、笼统“要赚钱”且任务仍不明确时，将主观快线和量化长线编进同一计划。先用小额试点扫描和执行，后台同步研发，量化上线后在委托书复审时逐步接力。可直接参照[双轨计划示例](investment-mandate.md#完整-ips-下的默认双轨)安排依赖。
 
 计划随受理的 Run 冻结，暂停/恢复沿用同一计划与已完成成果。改变计划需创建新一轮并明确复用哪些固定证据；不要改运行中身份、重放已完成外部动作，或用未声明的输入伪装成流程调整。因子与策略研究指南可用于设计其他流程，ICT 等专业知识只回答其中的具体问题。流程导航的计划只记录步骤与产物，不改变上述任何工作流的执行合同；把这些入口用作计划中某一步的执行方式时，仍按各自的公开参数启动。
 
@@ -166,26 +168,15 @@
 - 因子入库不改变策略池；只有外部策略明确的 factor_pool decide 才能修改成员。策略回测由外部能力执行。
 - Agent/Agent 工作流安排独立分支、下一批、留出选择和最终报告；本插件不含自动研究工作流。
 
-### Trading Decision：plan.workflow
+### Active Trading：trade_plan
 
-先通过 `sesame/trading-decision#trading_decision_plan` 的 `action:"save"` 保存完整计划；下列对象位于 `plan.workflow`：
+所有交易（直接限价规则单与持续量化策略）统一经 `sesame/active-trading` 的 6 个工具执行：
 
-```json
-{
-  "reviews": [
-    {"id": "evidence_check", "instructions": "核对固定研究证据与当前账户是否支持本次目标。"},
-    {"id": "risk_check", "instructions": "检查适用风险规则与组合暴露。"}
-  ],
-  "execute": false
-}
-```
-
-取得真实 `plan_id` 后，用 `sesame/trading-decision#trading_decision_run` 的 `plan_id/request_id` 启动。完整计划还需要真实模型、账户与执行绑定；示例仅展示编排片段。
-
-- reviewers 按数组顺序逐个运行，随后是 manager 和可选 executor；不支持将 reviews 配成并行。成员 ID 唯一，不能占用 manager 或 executor。
-- 复核成员只读，实际 block 会阻止执行器。`execute:false` 只形成决策与报告，不创建执行器或应用交易；没有设置时默认 execute 为 true，因此只研究的请求要显式使用 false。
-- 研究成果通过固定 `research_refs` 输入；这里调整交易决策复核，不重新设计研究团队。账户、执行授权和风险约束不会因为自定义复核而改变。
-- `trading_decision_workflow_execute` 是内部入口，不能替代公开 plan/run 流程。
+1. 先用 `trade_bind` 绑定目标账户并核对当前自动交易开关与券商能力，用 `trade_account` 查看持仓、挂单与账户状态，并读取 `sesame/memory` 中该账户的长期 IPS（`sesame.account-risk/1`）。
+2. 偏主观（低预设）时，事件发生后由主 Agent 视情况选择限价，可直接传 `rule: {kind:"limit_order", ...}`。也可由固定策略中的 `ctx.model.choose` 在粗条件触发后选择。用轻量情景和风控核验、低 `scope.max_entries`、明确止损与短有效期控制试点。偏量化（高预设）时，预先固定触发、入场、仓位、风控、退出和失效条件。用 `strategy-development` 与 `backtrader` 做成本后统计及样本外检验，验证预设情形下能否稳定重复盈利，再提交同版 `strategy_ref`（可附 `result_ref`）。
+3. 先 `trade_plan(create)` 再 `trade_plan(validate)` 核对原生单位、价格步长与能力；`mode:"shadow"` 在开关关闭时也可运行预检演练。
+4. 实盘或模拟开仓前，先检查聊天输入框下方的宿主自动交易开关（`off` / `sim` / `live`）：开关未开启目标环境时请用户在输入框下方切换，不再存在逐单弹窗授权。开关就绪后调用 `trade_plan(activate, mode:"authorized")` 固定计划版本。
+5. 运行中用 `trade_status` 核对原操作与不确定回执，用 `trade_event` 注入语义观察或发起显式限价减仓退出（`manual_exit`），用 `trade_plan(pause|stop)` 停止并按需撤单（开关关闭后仍可撤单、补挂保护与限价平仓），用 `trade_review` 做独立复盘。
 
 ## 何时实现新的工作流能力
 

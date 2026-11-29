@@ -85,6 +85,18 @@ inputSchema:
           const: mt5
         - type: string
           const: qmt
+    expected_demo_account:
+      description: MT5 demo test only. Read the current account and existing permissions without trying to enable trading. The native worker checks the exact demo trade mode again before sending.
+      type: object
+      properties:
+        accountId: { type: string, minLength: 1 }
+        server: { type: string, minLength: 1 }
+        revision: { type: string, minLength: 1 }
+      required: [accountId, server, revision]
+      additionalProperties: false
+    expected_market_source: { type: string, minLength: 1, description: MT5 sourceId from the same broker server; required with expected_demo_account. }
+    strategy_as_of: { type: integer, minimum: 1, description: Original UTC millisecond event time for the MT5 demo intent. }
+    strategy_expires_at: { type: integer, minimum: 1, description: Absolute event expiry, at most 60 seconds after strategy_as_of. A refreshed quote cannot extend it. }
     symbol:
       type: string
       minLength: 1

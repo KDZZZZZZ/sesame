@@ -4,12 +4,13 @@ import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { Value } from '@sesame/plugin-sdk/schema/value';
+import { readPackageDirectory } from '../../protocol/directory.mjs';
 import { atLeastVersion, adapterOperation, executionTools, EXECUTION_CONTRACT } from '../packages/portfolio-execution/adapter-contract.js';
 import { createAdapters } from '../packages/portfolio-execution/adapters.js';
 import { applyPortfolio, targetOrders } from '../packages/portfolio-execution/portfolio.js';
 import { closeRecords as closePortfolio } from '../packages/portfolio-execution/records.js';
 import { validateDecision } from '../packages/trading-decision/plans.js';
-import { outcome } from '../packages/portfolio-execution/service.js';
+import { createService, outcome } from '../packages/portfolio-execution/service.js';
 import { createExecutionAdapter as mt5Adapter } from '../packages/mt5/backend/execution-adapter.js';
 import { executionReceipt as mt5Receipt } from '../packages/mt5/backend/execution-evidence.js';
 import { records as mt5Records } from '../packages/mt5/backend/records.js';
@@ -27,7 +28,7 @@ function declarationHost(backend, version, kind = 'main') {
   return { host, manifest, calls };
 }
 
-test('QMT stable 2.x and later use actual declared contracts, not a 1.x regex or latest-version gate', async () => {
+test('the archived portfolio controller accepts the declared QMT v1 service across eligible package versions', async () => {
   for (const version of ['1.2.0', '1.10.0', '2.0.0', '2.1.0+build.7', '12.0.0']) {
     const f = declarationHost('qmt', version);
     assert.equal((await adapterOperation(f.host, 'qmt', 'submit')).id, 'qmt_execution_submit');
@@ -41,6 +42,20 @@ test('QMT stable 2.x and later use actual declared contracts, not a 1.x regex or
   assert.equal(atLeastVersion('2.0.0-alpha.2', '2.0.0-alpha.10'), false);
   assert.equal(atLeastVersion('2.0.0-alpha', '2.0.0'), false);
   assert.equal(atLeastVersion('2.0.0+ignored', '2.0.0'), true);
+});
+
+test('the archived portfolio controller rejects both installed v2 brokers before invoking a capability', async () => {
+  for (const backend of ['mt5', 'qmt']) {
+    const { manifest, capabilities } = readPackageDirectory(new URL(`../packages/${backend}/`, import.meta.url));
+    const { host, calls } = declarationHost(backend, manifest.version);
+    host.plugins.read = async (_id, { part }) => part === 'status'
+      ? { state: 'mounted', version: manifest.version } : capabilities;
+    assert.deepEqual(capabilities.services.map(item => item.contract), ['sesame.execution-adapter/2']);
+    for (const operation of ['submit', 'cancel']) {
+      await assert.rejects(adapterOperation(host, backend, operation), { code: 'PREREQUISITE_REQUIRED' });
+    }
+    assert.deepEqual(calls, []);
+  }
 });
 
 test('manual and delegated floors are independent; no version bypasses missing declarations or guard inputs', async () => {
@@ -147,6 +162,66 @@ test('10025/10028 retain conservative uncertainty shared with positions; no unsu
     assert.equal(receipt.status, 'outcome_unknown'); assert.equal(receipt.submissionAttempted, true); assert.deepEqual(receipt.raw, raw);
   }
   assert.equal(mt5Receipt({ status: 'returned', result: { submission_attempted: false, result: { retcode: 10028 } } }).status, 'rejected');
+});
+
+test('MT5 demo receipts identify the blocked or unverified permission before dispatch', async t => {
+  const { host } = declarationHost('mt5', '2.1.7'), storageRoot = mkdtempSync(join(tmpdir(), 'mt5-permissions-'));
+  Object.assign(host.context, { sessionId: 'owner', storageRoot });
+  t.after(() => { closePortfolio(host); rmSync(storageRoot, { recursive: true, force: true }); });
+  const now = () => 1792575202000, symbol = 'EURUSD', account = { accountId: '42', server: 'FTMO-Demo', revision: '1' };
+  const settings = { version: 1, account: { login: '42', server: account.server }, allow_trading: true };
+  const summary = { ...settings.account, trade_mode: 0, trade_allowed: true, trade_expert: true };
+  const terminal = { connected: true, trade_allowed: true, tradeapi_disabled: false };
+  const native = { account_info: summary, terminal_info: terminal, symbol_info: { name: symbol, point: 0.00001 },
+    orders_get: [], positions_get: [], symbol_info_tick: { time_msc: now(), bid: 1.1, ask: 1.1001 } };
+  const quote = { status: 'verified', source: 'mt5/python/symbol_info_tick', basis: 'utc', offsetMinutes: 0,
+    accountId: account.accountId, server: account.server, rawTimeMs: now(), sourceTimeMs: now(), ruleId: 'fixture', ruleRevision: 'fixture-1' };
+  const adapter = mt5Adapter(host, { official: {
+    settings: () => settings,
+    catalog: () => ({ items: [{ server: 'python', tools: [{ name: 'order_send', callable: settings.allow_trading !== false, inputSchema: { properties: { execution_guard: {} } } }] }] }),
+    call: async ({ tool }) => {
+      assert.ok(Object.hasOwn(native, tool), 'Only native reads should run');
+      return { status: 'returned', result: { result: native[tool], ...(tool === 'symbol_info_tick' ? { quote_clock: quote } : {}) } };
+    },
+  } }, { now });
+  host.capabilities.invoke = async (id, args, { signal } = {}) => {
+    assert.ok(['sesame/mt5#mt5_execution_identity', 'sesame/mt5#mt5_execution_snapshot'].includes(id));
+    return { type: 'result', value: await adapter[id.split('_').at(-1)](args, signal) };
+  };
+  const service = createService(host, { now });
+  const intent = { backend: 'mt5', symbol, action: 'limit', side: 'buy', quantity: '0.01', limit_price: '1.08',
+    price_limit: '1.12', timeframe: '5m', user_authorized: true, expected_demo_account: account,
+    expected_market_source: 'fixture-market', strategy_as_of: now(), strategy_expires_at: now() + 60000 };
+  const healthy = await adapter.snapshot({ symbol });
+  assert.equal(healthy.permissions.tradeAllowed, true); assert.deepEqual(healthy.permissions.blocked, []); assert.deepEqual(healthy.permissions.unknown, []);
+  for (const [source, key, value, path, code] of [
+    [terminal, 'trade_allowed', false, 'terminal.trade_allowed', 'TRADING_NOT_ALLOWED'],
+    [summary, 'trade_allowed', false, 'account.trade_allowed', 'TRADING_NOT_ALLOWED'],
+    [summary, 'trade_expert', false, 'account.trade_expert', 'TRADING_NOT_ALLOWED'],
+    [terminal, 'tradeapi_disabled', true, 'terminal.tradeapi_disabled', 'TRADING_NOT_ALLOWED'],
+    [terminal, 'trade_allowed', null, 'terminal.trade_allowed', 'TRADING_NOT_ALLOWED'],
+    [settings, 'allow_trading', null, 'application.allow_trading', 'TRADING_NOT_ALLOWED'],
+    [settings, 'allow_trading', false, 'application.allow_trading', 'TRADING_NOT_ALLOWED'],
+    [terminal, 'connected', false, 'terminal.connected', 'SOURCE_UNAVAILABLE'],
+  ]) {
+    const previous = source[key]; source[key] = value;
+    const operation_id = [path.replace('.', '-'), String(value)].join('-');
+    const receipt = await service.execute({ ...intent, operation_id });
+    assert.equal(receipt.status, 'rejected'); assert.equal(receipt.submission_attempted, false);
+    assert.equal(receipt.error.code, code); assert.equal(receipt.error.details.reason, path);
+    const permissions = receipt.error.details.permissions;
+    assert.deepEqual(value === null ? permissions.unknown : permissions.blocked, [path]);
+    if (source === terminal && key === 'trade_allowed') {
+      assert.deepEqual(permissions.terminal, { connected: true, trade_allowed: value, tradeapi_disabled: false });
+      assert.deepEqual(permissions.account, { trade_allowed: true, trade_expert: true });
+      assert.deepEqual(permissions.application, { allow_trading: true });
+      assert.equal(permissions.tradeAllowed, value);
+      assert.ok(receipt.error.message.includes(path + '=' + (value ?? 'unknown')));
+    }
+    if (source === settings && value === null) assert.equal(permissions.tradeAllowed, true, 'the historical aggregate covers native trading switches');
+    source[key] = previous;
+    assert.deepEqual(await service.status({ operation_id, refresh: true }), receipt);
+  }
 });
 
 const time = 1792575202000;

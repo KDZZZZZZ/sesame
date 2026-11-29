@@ -21,6 +21,16 @@
 
 输出与状态：{ref:<固定strategy.result>,status:"completed"|"failed",data:[{id:"equity"|"trades"|"orders",ref}],statistics,diagnostics,executionRunId,nativeSource,environment}；failed没有成功表；中断保留unknown/运行操作记录，不自动重放。
 
+冻结程序使用 `program_ref` 选择 `strategy_development_build` 固定的完整 Python 程序包。传入其 `adapter_digest` 可核对执行时的实现版本。主数据仍传 `data`，每个其他数值或语义来源在 `program_inputs` 按清单中的输入名给出固定 json-rows DataRef。可选 `model_timeline` 同样是固定 DataRef。市场快照的 `end_time` 控制收盘事件；若来源只有明确时区的 `datetime`，程序模式将其用作已收盘柱时间。账户权益和费用按 Backtrader 单品种现金模型计算。
+
+程序入口为 `path.py:on_event(ctx,event)`。它能读 `ctx.data.window(name,count=21)`、`ctx.semantic.window(name,since=...)`、`ctx.account.snapshot()`、`ctx.parameters`、`ctx.state` 与 `ctx.clock.as_of`。窗口返回 `rows,coverage,complete,ref`。带截止点的语义窗口需要数据清单提供已验证的完整区间。模型节点通过 `ctx.model.choose(node,inputs=[window.ref],decision_id=event.id)` 请求固定选项；回放按照时间线投递 `model_result`。缺记录、超时、过期和更换 epoch 都可在轨迹核对。程序可以声明 `bar_closed/semantic_event/data_update/model_result/order_update`。可选多个模块按清单顺序读取先前阶段的 `event.outputs`。
+
+执行模块可返回 `{"kind":"order_intent","side":"buy","symbol":"SIM","quantity":"1","orderType":"market"}`。`limit` 和 `stop` 需要 `price`。数量是本次增减的原生单位，买卖方向单独声明。撤单用 `{"kind":"cancel_intent","intentId":"…"}`。普通 `signal` 输出可在下一模块处理。Backtrader 在接收意图后的下一可用柱处理订单，收盘间到达的事件在下一柱回调处理。生成的 `intents` 表带有稳定标识、程序摘要、品种、数量单位与本次模拟订单号。`program_trace` 表保存逐事件计算、窗口引用、模型请求的实际输入和完成事件。两张表均随原生结果发布。完整的程序、数据、模型时间线及适配器固定在结果及其依赖中。
+
+## backtrader_program_runtime
+
+调用者为构建工具或 Agent。输入空对象，直接返回 `runtimeVersion` 和 `adapterDigest`。读取已安装适配器文件即可取得摘要；原生运行环境仍通过 `backtrader_environment` 检查。
+
 依赖入口：backtrader_environment inspect/prepare ready:true；固定数据和工作区代码来自本任务。公开 skill 给出原生接口/单位，无须阅读安装源码。
 
 副作用：process、private-filesystem、resources.publish、plugin.state.write
@@ -42,6 +52,10 @@
 
 ## backtrader_optimize
 
+逐事件程序可传 `event_stream` 固定 DataRef。每行给出 `{id,kind,asOf,payload}`，其中 `kind` 为 `timer` 或 `quote`，`asOf` 是该事件对策略可见的 UTC 时间。回放将它们与行情收盘、语义发布、模型回复一起按时间交给同一份 Python 程序。报价行使用 `payload.symbol/bid/ask`，还可保留来源时间 `sourceTimeMs` 和观测时间 `observedAt`。定时事件也可以携带当时已取得的 `payload.quote`。原生撮合沿用提供的完整 K 线，时间或报价事件只触发判断。事件表会记录在运行依赖中。
+
+`ctx.semantic.covered_through(name)` 返回来源证实的覆盖区间终点，最晚到当前事件时间；来源未提供可校验区间时返回 `None`。当来源按间隔抓取时，策略可检查该时点距当前事件多久，再用 `ctx.semantic.window(name,since=start,until=end)` 查询指定区间。`complete` 检查区间与来源缺口；正文、修订和新行按 `until` 当时已经可见的版本读取。`data_snapshot` 的范围证明取自每一页的固定供应商收据。
+
 调用者：agent、host。在固定开发数据上实际调用原生 `Cerebro.optstrategy`，不实现另一套优化算法。
 
 输入沿用 backtrader_backtest，另必需 `parameter_space:{参数名:[实际候选值]}`；最多 12 个参数、64 个组合、总计 200000 pass-bars。固定 parameters 被同名搜索向量覆盖。必须使用开发数据，holdout 单独用固定参数调用 backtrader_backtest。环境和代码要求不变。
@@ -51,6 +65,14 @@
 ## backtrader_operation
 
 调用者：agent、host。`{operation_id}` 只读原生操作记录，返回原 status/result 或 not-found，不启动进程。恢复 unknown/running 先读此原收据；not-found 不证明一个不确定 dispatch 没有执行，不能自动换 ID 重发。
+
+## backtrader_program_step
+
+宿主用 `{instance_id,program_ref,adapter_digest,event,checkpoint?}` 对固定策略求值一次。事件含 `id,kind,asOf,payload?`，支持 timer、quote、bar_closed、semantic_event、data_update、model_result、order_update。指定运行环境后可用 `data` 和 `program_inputs` 传入新的固定行情或语义快照，后续事件沿用检查点里的引用。计算只读取当前时点可见的行、字段和数据修订。
+
+策略在 `ctx.state` 保存跨事件状态。独立时钟触发时可用 `ctx.quote` 读取最近已观察的 bid、ask、asOf，也可把 `ctx.quote.ref` 交给模型。报价从 `sourceTimeMs` 起有效 5 秒；固定行情未提供来源时间时从 `observedAt` 起算。过期后 `ctx.quote` 为 `None`，旧报价通知不会触发回调。账户通过 `account` 传入并带有真实观测时间 `asOf`，`ctx.account.snapshot().complete` 说明是否有观察结果。外部模型请求会出现在 `modelRequests`，宿主按请求键记录调用，用 `{kind:"model_result",payload:{requestKey,choice,availableAt}}` 投递回答。失败、超时、过期和预算耗尽的回调可读取回退选项与原因，`usable` 为 `false`，引擎会阻止该回调发出交易意图。
+
+该工具返回下一检查点、轨迹和意图。宿主按实例序列化输入，把检查点、事件 ID 与待处理意图在同一事务保存，然后处理券商回执。回放和在线模式都接受同一清单与模块函数。在线运行使用可信作者的 Python，模块全局变量不会写入检查点。
 
 ## backtrader_dispose
 调用者：host。关闭插件自有资源。

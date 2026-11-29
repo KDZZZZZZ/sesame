@@ -3,7 +3,7 @@ import { requireValue } from './support.js';
 import { strategyQuery } from './strategy.js';
 
 export const providerOperations = Object.freeze({
-  market: ['bind', 'unbind', 'searchInstruments', 'describeInstrument', 'queryBars', 'subscribeBars'],
+  market: ['bind', 'unbind', 'searchInstruments', 'describeInstrument', 'queryBars', 'subscribeBars', 'subscribeQuotes'],
   account: ['bind', 'unbind', 'listAccounts', 'snapshot', 'queryPositions', 'queryOrders', 'queryFills', 'queryHistory', 'subscribeAccount'],
 });
 

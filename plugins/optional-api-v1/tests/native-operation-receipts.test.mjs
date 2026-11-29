@@ -12,22 +12,27 @@ import { createCapabilities as testerCapabilities } from '../packages/mt5/tools/
 import { records as mt5Records } from '../packages/mt5/backend/records.js';
 
 test('native read-only reconcilers return original confirmed/unknown receipts and never call an execution port', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'native-operation-')); t.after(() => rm(root, { recursive: true, force: true }));
+  const root = await mkdtemp(join(tmpdir(), 'native-operation-')), closeStores=[];
+  t.after(async()=>{
+    for (const close of closeStores) close();
+    await rm(root,{recursive:true,force:true});
+  });
   for (const [name, factory, records, close, collection, key] of [
     ['backtrader', backtraderCapabilities, backtraderRecords, closeBacktrader, 'backtests', 'op'],
     ['vnpy', vnpyCapabilities, vnpyRecords, closeVnpy, 'operations', 'vnpy-backtest:op'],
   ]) {
     const host = { context: { storageRoot: join(root, name) }, capabilities: { invoke() { throw Error('Read-only receipt must not execute'); } } };
+    closeStores.push(()=>close(host));
     const read = factory(host).find(cap => cap.name === `${name}_operation`).execute;
     assert.deepEqual(await read({ operation_id: 'op' }), { operation_id: 'op', status: 'not-found' });
     records(host).put(collection, { id: key, status: 'unknown', fingerprint: 'bound-input' });
     assert.equal((await read({ operation_id: 'op' })).status, 'unknown');
     const result = { status: 'completed', statistics: { actual: '123' } };
     records(host).update(collection, key, { status: 'completed', result });
-    assert.deepEqual((await read({ operation_id: 'op' })).result, result); close(host);
+    assert.deepEqual((await read({ operation_id: 'op' })).result, result);
   }
   const host = { context: { storageRoot: join(root, 'mt5'), sessionId: 'owner' } }, db = mt5Records(host);
-  t.after(() => db.close());
+  closeStores.push(()=>db.close());
   const job = { id: 'native-job', conversation_id: 'owner', status: 'unknown', passes: [] };
   const read = testerCapabilities(host, { tester: { get: id => { assert.equal(id, job.id); return job; } }, official: {} }).find(cap => cap.name === 'mt5_backtest_operation').execute;
   const args = { command_id: 'stable_fixture_command' };

@@ -1,0 +1,35 @@
+version: 1
+sources:
+  duckduckgo_lite:
+    type: search
+    fee: none
+    description: DuckDuckGo Lite 首屏关键词检索，返回候选链接和覆盖说明。
+    fields: {}
+  http:
+    type: fetch
+    fee: none
+    description: 按公开 HTTP(S) 地址抓取一次，保留原始字节、编码和来源。
+    fields: {}
+  sec:
+    type: structured
+    fee: none
+    description: SEC XBRL 公司事实；历史身份需明确 CIK，按申报日期保守截止。
+    kinds: [fundamentals]
+    default_for: [fundamentals]
+    statements: [companyfacts]
+    fields: {sec_user_agent: SESAME_FINANCIAL_SEC_USER_AGENT}
+    fallback_environment: {sec_user_agent: SEC_USER_AGENT}
+    hosts: [www.sec.gov, data.sec.gov]
+    interval_ms: 210
+    history: filing_dates
+  fmp:
+    type: structured
+    fee: entitlement_dependent
+    description: FMP 日线价格、财务三表、评级与内幕交易；历史版本只能复用截止前保存的快照。
+    kinds: [prices, fundamentals, analyst, insiders]
+    default_for: [prices, analyst, insiders]
+    statements: [income, balance, cashflow]
+    fields: {fmp_api_key: SESAME_FINANCIAL_FMP_API_KEY}
+    fallback_environment: {fmp_api_key: FMP_API_KEY}
+    hosts: [financialmodelingprep.com]
+    history: saved_snapshot

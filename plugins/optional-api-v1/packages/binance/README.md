@@ -9,7 +9,7 @@
 | Market | Symbol directory, exact decimal instrument filters, UTC candles with forward/backward snapshot pagination, shared kline and ticker WebSockets |
 | Cache | A history request prefetches 100 candles on either side; cached data remains visible after the soft expiry while refresh runs; returned metadata carries the original observation time |
 | Account | Authenticated Spot identity, each asset's free/locked balance, native trading permission, open/historical orders and fills |
-| Execution | Market/limit base-asset quantity, test-order validation, quantity-reduction amendment, cancellation, durable command receipts and recovery by the known exchange order ID or original client order ID |
+| Execution | Explicit-price limit/stop-limit base-asset quantity (market orders forbidden in active trading), test-order validation, quantity-reduction amendment, cancellation, durable command receipts and recovery by the known exchange order ID or original client order ID |
 | Composition | `sesame.market/1`, `sesame.account/1`, `sesame.execution-adapter/1`, lifecycle disposal, explicit knowledge and configuration declarations |
 
 Spot holdings are multi-asset balances, not per-trading-pair positions; `positions.query` remains undeclared. Account snapshots expose standard `assets` with total/available/reserved quantities and USDT market value. Valuation uses actual last prices from the same environment, direct pairs first and at most one bridge; other stablecoins are not assumed to equal USDT. If any held asset lacks a price, full equity remains unknown and `valuation.pricedValue` / `pricedAvailable` report only the priced subset with explicit `unpricedAssets`. The host displays and records that subset separately. Deposits and Testnet grants lack acquisition costs, so cost-basis PnL remains unknown. Exact original balances remain available through `binance_account` and `native.balances`. `historySourceId` and `historyInstruments` supply editable history suggestions, not an all-trades coverage claim.
@@ -36,9 +36,9 @@ Production and testnet source IDs, account connection identities, caches, subscr
 
 Read `binance_catalog`, use the exact source returned by `data_providers`, and select public source binding `{configuration:{environment:"production"}}`. Public production requests use Binance's official market-data-only endpoints. This is the same market, not a fallback to another exchange.
 
-For an authorized trade the main agent can call `binance_order` directly; it obtains account state, filters and a source ticker in parallel. Use string decimals, a stable operation ID and the explicit configured environment. `binance_order_status` reconciles the original command without sending a replacement order. `binance_amend` reduces quantity while keeping the client identity and priority; price changes/increased quantity and cancel-replace are not exposed.
+Use `sesame/active-trading` for all account writes. Configure both direct limit rules (`rule: limit_order`) and recurring strategies (`strategy_ref`) through `trade_plan`, trigger explicit manual limit exits with `trade_event`, and reconcile uncertain outcomes with `trade_status` and the original operation ID. Risk-increasing entries require the conversation auto-trading toggle.
 
-The standard execution service is ready for explicit consumers. **The current portfolio-execution workflow only accepts MT5/QMT and does not accept this Spot backend.** Use this package's direct tools. Adding it to that workflow requires business-level support for asset balances and Spot quantities, not just another backend name.
+The broker exposes Spot account and market data, native order tests and order-status reads. Its trade service is `sesame.execution-adapter/2`.
 
 ## Host MCP access
 

@@ -1,0 +1,86 @@
+name: optimizer_routing_audit
+title: optimizer_routing_audit
+description: 审计当前会话、工具调用序列、Pi JSONL 日志或评估报告的插件路由与工作流合规性，并可选自动写入发现台账
+inputSchema:
+  type: object
+  properties:
+    source:
+      type: string
+      enum:
+        - session
+        - calls
+        - jsonl
+        - eval_report
+    scenario:
+      type: string
+      minLength: 1
+    label:
+      type: string
+      minLength: 1
+    path:
+      type: string
+      minLength: 1
+    calls:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+            minLength: 1
+          args:
+            type: object
+            additionalProperties: true
+          argsPreview:
+            type: string
+        required:
+          - name
+        additionalProperties: true
+    turn_tool_groups:
+      type: array
+      items:
+        type: array
+        items:
+          type: string
+    draft:
+      type: string
+      minLength: 1
+    workflow:
+      type: string
+      minLength: 1
+    active_conditions:
+      type: object
+      additionalProperties:
+        type: boolean
+    record_findings:
+      type: boolean
+    record_warnings:
+      type: boolean
+  required: []
+  additionalProperties: false
+outputSchema:
+  type: object
+  additionalProperties: true
+annotations: {}
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Inspect the recorded diagnostic before retrying.
+x-sesame:
+  kind: function
+  consumers:
+    - agent
+  execution: immediate
+  effects:
+    - read
+    - state.write
+  usage:
+    purpose: 监督 Agent 在对应场景下是否使用设计使用的插件与工作流工具、拦截绕行与空转，并把违规直接登记为 optimizer 发现
+    inputs: source, scenario, calls/path, draft/workflow, record_findings, record_warnings
+    outputs: 返回 PASS/WARN/FAIL 合规报告、插件调用统计、工作流工具覆盖度及已登记的 findings ID。
+    prerequisites: []
+    limitations:
+      - 只读取当前会话工作区授权范围内的日志与草稿；写入发现仅进入本会话的 optimizer 台账。
+  binding:
+    type: native
+    name: optimizer_routing_audit

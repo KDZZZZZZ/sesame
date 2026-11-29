@@ -1,0 +1,324 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/active-trading
+title: 主动交易 · Active Trading
+description: 唯一交易执行入口：将规则限价单与量化策略统一为 trade_plan，全局禁止市价单，由聊天框自动交易开关与账户 IPS 红线双重护航。
+version: 1.0.0
+license: MIT
+engines:
+  sesame: ">=0.3.0-dev.2 <0.4.0"
+entry: index.js
+x-sesame:
+  catalog:
+    category: strategy
+    functionalCategory: business
+    implementationKinds:
+      - service
+      - workflow
+    implementationReason: A persistent account reconciliation service and owner-bound strategy workflows share unified IPS risk reservations and broker ledgers.
+    title:
+      en: Active trading
+      zh: 主动交易
+    summary:
+      en: Run limit-only rules and strategies under the conversation auto-trading switch and account IPS limits.
+      zh: 在聊天框自动交易开关与账户 IPS 红线约束下，统一运行限价规则单与量化策略。
+    dependencies:
+      en: An installed execution-v2 broker adapter, confirmed account IPS risk limits and the conversation auto-trading toggle.
+      zh: 已有 execution-v2 券商适配器、已确认的账户 IPS 风险红线与聊天框自动交易开关。
+  default_state: discoverable
+  agent_scope: all
+  main_tool_names:
+    - trade_bind
+    - trade_account
+    - trade_plan
+    - trade_event
+    - trade_status
+    - trade_review
+  prompts:
+    - instructions.md
+  skills:
+    - skills/active-trading/SKILL.md
+  resources:
+    - README.md
+  permissions:
+    scopes:
+      - capabilities.compose
+      - process.execute
+    calls:
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: identity
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: snapshot
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: check
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: submit
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: modify
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: cancel
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: recover
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: protect
+      - pluginId: sesame/mt5
+        serviceId: execution-v2
+        operation: subscribeQuotes
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: identity
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: snapshot
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: check
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: submit
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: modify
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: cancel
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: recover
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: protect
+      - pluginId: sesame/qmt
+        serviceId: execution-v2
+        operation: subscribeQuotes
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: identity
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: snapshot
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: check
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: submit
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: modify
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: cancel
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: recover
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: protect
+      - pluginId: sesame/binance
+        serviceId: execution-v2
+        operation: subscribeQuotes
+      - sesame/memory#memory_trading_context
+      - sesame/backtrader#backtrader_program_step
+      - sesame/strategy-authoring#strategy_decision
+      - sesame/news-stream#news_inbox
+      - sesame/news-stream#news_channels
+      - sesame/news-stream#news_query
+      - sesame/data-access#market_read
+      - sesame/data-access#market_instruments
+      - sesame/active-trading#active_plan_run
+      - sesame/active-trading#active_account_maintain
+      - host.runs.wait
+      - host.resources.read
+      - host.resources.create
+      - host.resources.publish
+      - sesame/data-access#data_snapshot
+      - host.process.exec
+  contributions:
+    configSchema:
+      type: object
+      properties: {}
+      required: []
+      additionalProperties: false
+    capabilities:
+      - tool/trade_bind
+      - tool/trade_account
+      - tool/trade_plan
+      - tool/trade_event
+      - tool/trade_status
+      - tool/trade_review
+      - id: active_plan_activate
+        kind: function
+        description: active plan activate
+        consumers:
+          - host
+        inputSchema:
+          type: object
+          additionalProperties: true
+        outputSchema:
+          type: object
+          additionalProperties: true
+        execution: immediate
+        effects:
+          - manage:scheduler
+        binding:
+          type: native
+          name: active_plan_activate
+        usage:
+          purpose: active plan activate
+          inputs: Host-owned lifecycle or registered workflow identity.
+          outputs: Current lifecycle state.
+          prerequisites:
+            - A host-admitted workflow.
+          limitations:
+            - Offline broker monitoring resumes on startup.
+      - id: active_plan_dispose
+        kind: function
+        description: active plan dispose
+        consumers:
+          - host
+        inputSchema:
+          type: object
+          additionalProperties: true
+        outputSchema:
+          type: object
+          additionalProperties: true
+        execution: immediate
+        effects:
+          - manage:scheduler
+        binding:
+          type: native
+          name: active_plan_dispose
+        usage:
+          purpose: active plan dispose
+          inputs: Host-owned lifecycle or registered workflow identity.
+          outputs: Current lifecycle state.
+          prerequisites:
+            - A host-admitted workflow.
+          limitations:
+            - Offline broker monitoring resumes on startup.
+      - id: active_plan_run
+        kind: workflow
+        description: active plan run
+        consumers:
+          - host
+        inputSchema:
+          type: object
+          properties:
+            plan_id:
+              type: string
+          required:
+            - plan_id
+          additionalProperties: false
+        outputSchema:
+          type: object
+          additionalProperties: true
+        execution: run
+        resumable: true
+        effects:
+          - backend.read
+          - plugin.state.write
+          - external-trading
+        binding:
+          type: native
+          name: active_plan_run
+        usage:
+          purpose: active plan run
+          inputs: Host-owned lifecycle or registered workflow identity.
+          outputs: Current lifecycle state.
+          prerequisites:
+            - A host-admitted workflow.
+          limitations:
+            - Offline broker monitoring resumes on startup.
+      - id: active_account_maintain
+        kind: workflow
+        description: active account maintain
+        consumers:
+          - host
+        inputSchema:
+          type: object
+          properties:
+            binding_id:
+              type: string
+              minLength: 1
+              maxLength: 160
+          required:
+            - binding_id
+          additionalProperties: false
+        outputSchema:
+          type: object
+          additionalProperties: true
+        execution: run
+        resumable: true
+        effects:
+          - backend.read
+          - plugin.state.write
+          - external-trading
+        binding:
+          type: native
+          name: active_account_maintain
+        usage:
+          purpose: active account maintain
+          inputs: Host-owned lifecycle or registered workflow identity.
+          outputs: Current lifecycle state.
+          prerequisites:
+            - A host-admitted workflow.
+          limitations:
+            - Offline broker monitoring resumes on startup.
+    services: []
+    hooks:
+      - id: active-activate
+        contract: sesame.lifecycle/1
+        event: lifecycle.activate
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          required: []
+          additionalProperties: false
+        operations:
+          handle: active_plan_activate
+      - id: active-dispose
+        contract: sesame.lifecycle/1
+        event: lifecycle.dispose
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          required: []
+          additionalProperties: false
+        operations:
+          handle: active_plan_dispose
+    knowledge:
+      - id: instructions
+        kind: prompt
+        path: instructions.md
+        description: Single-track limit trading, auto-trading toggle, IPS limits, and recovery rules.
+    stateCollections: []
+    artifactSchemas:
+      - id: active-trading-evidence
+        kind: resource
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            type:
+              const: active-trading.online-choice
+            path:
+              const: record.json
+            digest:
+              type: string
+              pattern: ^sha256:[a-f0-9]{64}$
+          required:
+            - type
+            - path
+            - digest
+          additionalProperties: false

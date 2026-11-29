@@ -1,159 +1,156 @@
 [
   {
-    "id": "sesame/abu-indicators",
-    "directory": "abu-indicators",
-    "title": "技术指标基线",
-    "upstream": "IndicatorBu",
+    "id": "sesame/abu-market",
+    "directory": "abu-market",
+    "title": "ABU 行情分析",
     "tools": [
-      "abu_indicators_analyze"
+      {
+        "id": "abu_indicators_analyze",
+        "example": "examples/indicators.json",
+        "module": "scripts/indicators.mjs",
+        "reference": "skills/abu-market/references/indicators-method.md",
+        "upstream": "IndicatorBu"
+      },
+      {
+        "id": "abu_trend_analyze",
+        "example": "examples/trend.json",
+        "module": "scripts/trend.mjs",
+        "reference": "skills/abu-market/references/trend-method.md",
+        "upstream": "TLineBu"
+      },
+      {
+        "id": "abu_price_structure_analyze",
+        "example": "examples/price-structure.json",
+        "module": "scripts/price-structure.mjs",
+        "reference": "skills/abu-market/references/price-structure-method.md",
+        "upstream": "TLineBu"
+      },
+      {
+        "id": "abu_volatility_analyze",
+        "example": "examples/volatility.json",
+        "module": "scripts/volatility.mjs",
+        "reference": "skills/abu-market/references/volatility-method.md",
+        "upstream": "TLineBu"
+      },
+      {
+        "id": "abu_similarity_analyze",
+        "example": "examples/similarity.json",
+        "module": "scripts/similarity.mjs",
+        "reference": "skills/abu-market/references/similarity-method.md",
+        "upstream": "SimilarBu"
+      }
     ]
   },
   {
-    "id": "sesame/abu-trend",
-    "directory": "abu-trend",
-    "title": "趋势分析基线",
-    "upstream": "TLineBu",
+    "id": "sesame/abu-signals",
+    "directory": "abu-signals",
+    "title": "ABU 筛选与信号",
     "tools": [
-      "abu_trend_analyze"
+      {
+        "id": "abu_stock_screening_analyze",
+        "example": "examples/stock-screening.json",
+        "module": "scripts/stock-screening.mjs",
+        "reference": "skills/abu-signals/references/stock-screening-method.md",
+        "upstream": "PickStockBu"
+      },
+      {
+        "id": "abu_breakout_analyze",
+        "example": "examples/breakout.json",
+        "module": "scripts/breakout.mjs",
+        "reference": "skills/abu-signals/references/breakout-method.md",
+        "upstream": "FactorBuyBu"
+      },
+      {
+        "id": "abu_moving_average_analyze",
+        "example": "examples/moving-average.json",
+        "module": "scripts/moving-average.mjs",
+        "reference": "skills/abu-signals/references/moving-average-method.md",
+        "upstream": "FactorBuyBu"
+      },
+      {
+        "id": "abu_trend_pullback_analyze",
+        "example": "examples/trend-pullback.json",
+        "module": "scripts/trend-pullback.mjs",
+        "reference": "skills/abu-signals/references/trend-pullback-method.md",
+        "upstream": "FactorBuyBu"
+      },
+      {
+        "id": "abu_seasonality_analyze",
+        "example": "examples/seasonality.json",
+        "module": "scripts/seasonality.mjs",
+        "reference": "skills/abu-signals/references/seasonality-method.md",
+        "upstream": "FactorBuyBu"
+      }
     ]
   },
   {
-    "id": "sesame/abu-price-structure",
-    "directory": "abu-price-structure",
-    "title": "价格结构基线",
-    "upstream": "TLineBu",
+    "id": "sesame/abu-risk-eval",
+    "directory": "abu-risk-eval",
+    "title": "ABU 风险与评估",
     "tools": [
-      "abu_price_structure_analyze"
+      {
+        "id": "abu_position_sizing_analyze",
+        "example": "examples/position-sizing.json",
+        "module": "scripts/position-sizing.mjs",
+        "reference": "skills/abu-risk-eval/references/position-sizing-method.md",
+        "upstream": "BetaBu"
+      },
+      {
+        "id": "abu_exit_rules_analyze",
+        "example": "examples/exit-rules.json",
+        "module": "scripts/exit-rules.mjs",
+        "reference": "skills/abu-risk-eval/references/exit-rules-method.md",
+        "upstream": "FactorSellBu"
+      },
+      {
+        "id": "abu_trade_metrics_analyze",
+        "example": "examples/trade-metrics.json",
+        "module": "scripts/trade-metrics.mjs",
+        "reference": "skills/abu-risk-eval/references/trade-metrics-method.md",
+        "upstream": "MetricsBu"
+      },
+      {
+        "id": "abu_trade_results_audit",
+        "example": "examples/audit.json",
+        "module": "scripts/audit.mjs",
+        "reference": "skills/abu-risk-eval/references/audit-method.md",
+        "upstream": "CoreBu"
+      },
+      {
+        "id": "abu_parameter_search_analyze",
+        "example": "examples/parameter-search.json",
+        "module": "scripts/parameter-search.mjs",
+        "reference": "skills/abu-risk-eval/references/parameter-search-method.md",
+        "upstream": "MetricsBu"
+      }
     ]
   },
   {
-    "id": "sesame/abu-volatility",
-    "directory": "abu-volatility",
-    "title": "波动与跳空基线",
-    "upstream": "TLineBu",
+    "id": "sesame/abu-ml",
+    "directory": "abu-ml",
+    "title": "ABU 特征与机器学习",
     "tools": [
-      "abu_volatility_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-similarity",
-    "directory": "abu-similarity",
-    "title": "同期收益相似性基线",
-    "upstream": "SimilarBu",
-    "tools": [
-      "abu_similarity_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-stock-screening",
-    "directory": "abu-stock-screening",
-    "title": "股票筛选基线",
-    "upstream": "PickStockBu",
-    "tools": [
-      "abu_stock_screening_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-breakout",
-    "directory": "abu-breakout",
-    "title": "突破信号基线",
-    "upstream": "FactorBuyBu",
-    "tools": [
-      "abu_breakout_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-moving-average",
-    "directory": "abu-moving-average",
-    "title": "均线信号基线",
-    "upstream": "FactorBuyBu",
-    "tools": [
-      "abu_moving_average_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-trend-pullback",
-    "directory": "abu-trend-pullback",
-    "title": "趋势回撤基线",
-    "upstream": "FactorBuyBu",
-    "tools": [
-      "abu_trend_pullback_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-seasonality",
-    "directory": "abu-seasonality",
-    "title": "日历效应基线",
-    "upstream": "FactorBuyBu",
-    "tools": [
-      "abu_seasonality_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-exit-rules",
-    "directory": "abu-exit-rules",
-    "title": "退出规则基线",
-    "upstream": "FactorSellBu",
-    "tools": [
-      "abu_exit_rules_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-position-sizing",
-    "directory": "abu-position-sizing",
-    "title": "仓位计算基线",
-    "upstream": "BetaBu",
-    "tools": [
-      "abu_position_sizing_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-trade-metrics",
-    "directory": "abu-trade-metrics",
-    "title": "交易结果诊断",
-    "upstream": [
-      "MetricsBu",
-      "CoreBu"
-    ],
-    "tools": [
-      "abu_trade_metrics_analyze",
-      "abu_trade_results_audit"
-    ]
-  },
-  {
-    "id": "sesame/abu-parameter-search",
-    "directory": "abu-parameter-search",
-    "title": "参数实验基线",
-    "upstream": "MetricsBu",
-    "tools": [
-      "abu_parameter_search_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-ml-features",
-    "directory": "abu-ml-features",
-    "title": "交易特征基线",
-    "upstream": "TradeBu",
-    "tools": [
-      "abu_ml_features_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-trade-judges",
-    "directory": "abu-trade-judges",
-    "title": "历史交易裁判基线",
-    "upstream": "UmpBu",
-    "tools": [
-      "abu_trade_judges_analyze"
-    ]
-  },
-  {
-    "id": "sesame/abu-model-lab",
-    "directory": "abu-model-lab",
-    "title": "轻量模型基线",
-    "upstream": "MLBu",
-    "tools": [
-      "abu_model_lab_analyze"
+      {
+        "id": "abu_ml_features_analyze",
+        "example": "examples/ml-features.json",
+        "module": "scripts/ml-features.mjs",
+        "reference": "skills/abu-ml/references/ml-features-method.md",
+        "upstream": "TradeBu"
+      },
+      {
+        "id": "abu_model_lab_analyze",
+        "example": "examples/model-lab.json",
+        "module": "scripts/model-lab.mjs",
+        "reference": "skills/abu-ml/references/model-lab-method.md",
+        "upstream": "MLBu"
+      },
+      {
+        "id": "abu_trade_judges_analyze",
+        "example": "examples/trade-judges.json",
+        "module": "scripts/trade-judges.mjs",
+        "reference": "skills/abu-ml/references/trade-judges-method.md",
+        "upstream": "UmpBu"
+      }
     ]
   }
 ]

@@ -26,6 +26,10 @@ expect:
             - type: string
               const: models
             - type: string
+              const: limits
+            - type: string
+              const: set_limits
+            - type: string
               const: submit
             - type: string
               const: status
@@ -36,9 +40,73 @@ expect:
             - type: string
               const: timeline
             - type: string
+              const: capture_choices
+            - type: string
+              const: live_choice
+            - type: string
               const: bridge_start
             - type: string
               const: bridge_stop
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: Exact configured provider ID whose rolling strategy request budget is shared across models and runs.
+        requests_per_minute:
+          type: integer
+          minimum: 1
+          maximum: 6000
+          description: Local rolling 60-second request limit for set_limits.
+        result_ref:
+          type: object
+          description: Completed single Backtrader program result that recorded the decision input windows.
+          additionalProperties: false
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: strategy.result}
+            schemaVersion: {const: 1.0.0}
+        previous_timeline:
+          type: object
+          description: Earlier captured choices of this build to retain while extending account-feedback paths.
+          additionalProperties: false
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+        max_requests:
+          type: integer
+          minimum: 1
+          maximum: 64
+          description: Explicit budget for new historical decisions in capture_choices.
+        latency_ms:
+          type: integer
+          minimum: 0
+          maximum: 1800000
+          description: Assumed response latency for this historical collection experiment.
+        request_keys:
+          type: array
+          minItems: 1
+          maxItems: 64
+          uniqueItems: true
+          items: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+          description: Select particular decision requests from the trace.
+        request_ref:
+          type: object
+          description: Fixed online-choice resource published by the running strategy instance.
+          additionalProperties: false
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: resource}
+            schemaVersion: {const: 1.0.0}
         request_path:
           type: string
           description: Workspace JSON decision request conforming to references/agent-inputs.md

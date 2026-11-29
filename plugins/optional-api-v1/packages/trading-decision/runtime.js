@@ -20,6 +20,21 @@ const requirement = id => ({ id: 'trading-dependencies', capability: 'sesame/tra
 const dependencyError = (id, error) => Object.assign(new Error(error.message), { code: 'DEPENDENCY_UNAVAILABLE', details: { requirements: [requirement(id)], cause: cleanError(error), ...error.details } });
 const schedulingKey = accountKey;
 
+// Older executors overwrote a completed decision-only run when publishing its
+// report failed. The report snapshot was persisted before publication started.
+function completedReadOnlySnapshot(run) {
+  const frozen = run.reportSnapshot;
+  return run.status === 'interrupted' && run.reportError && !run.report && run.error &&
+    canonical(run.error) === canonical(run.reportError) &&
+    frozen?.status === 'completed' && frozen.id === run.id && frozen.planId === run.planId &&
+    Number.isSafeInteger(frozen.completedAt) && frozen.completedAt >= run.createdAt &&
+    run.plan.workflow?.execute === false && frozen.plan?.workflow?.execute === false &&
+    run.executionDisposition === 'decision_only' && frozen.executionDisposition === 'decision_only' &&
+    run.executionStartedAt == null && frozen.executionStartedAt == null && !run.execution && !frozen.execution &&
+    run.decision && frozen.decision && canonical(run.decision) === canonical(frozen.decision) &&
+    run.tasks?.some(task => task.role === 'manager') && run.tasks.every(task => task.status === 'completed' && task.role !== 'executor');
+}
+
 export class TradingRuntime {
   constructor(host, { now = Date.now, timer = true, mockModelResponses = false } = {}) {
     this.host = host; this.invocation = new AsyncLocalStorage(); this.now = now; this.timerEnabled = timer; this.running = new Map(); this.contextReads = new Map(); this.applying = new Map(); this.subscriptions = new Map(); this.closed = false;
@@ -63,6 +78,7 @@ export class TradingRuntime {
     const run = this.run(id), plan = run.plan;
     try {
       if (plan.workflowDigest) check(plan.workflowDigest === digest(plan.workflow), 'FROZEN_WORKFLOW_CHANGED', 'Restore the frozen trading workflow or start a new run.');
+      if (run.status === 'completed') return { available: true, details: { runId: id, readinessScope: 'report-only', liveObservation: 'not-probed' } };
       check(this.plan(run.planId).enabled, 'PLAN_PAUSED', 'The frozen trading plan is paused; resume the plan before its workflow.');
       check(!run.executionStartedAt || run.execution, 'EXECUTION_OUTCOME_UNKNOWN', 'An execution was already sent without a saved receipt. Reconcile that original run; no action will be resent.');
       const manager = run.tasks.find(task => task.role === 'manager' && task.status === 'completed');
@@ -154,6 +170,13 @@ export class TradingRuntime {
   async start() {
     check(this.host.capabilities && this.host.runs, 'PREREQUISITE_REQUIRED', 'Trading decisions require declared Agent capabilities and Runs');
     for (const run of records(this.host).list('runs')) {
+      if (completedReadOnlySnapshot(run)) {
+        records(this.host).transaction(() => {
+          const current = this.run(run.id);
+          if (completedReadOnlySnapshot(current)) this.update(run.id, { status: 'completed', completedAt: current.reportSnapshot.completedAt, reportPending: true, error: null });
+        });
+        continue;
+      }
       // A paused host workflow already owns its checkpoint and the reason for resumption.
       if (run.workflow && run.status === 'interrupted') continue;
       if (run.workflow && !TERMINAL.has(run.status)) {
@@ -258,14 +281,37 @@ export class TradingRuntime {
     return result;
   }
   async execute(host, id, signal, execution) {
-    this.executor(host, this.run(id), execution);
-    this.workHosts.set(id, host); this.executions.set(id, execution);
+    const before = this.run(id);
+    this.executor(host, before, execution);
     check(!execution.checkpointState || execution.checkpointState.runId === id, 'CHECKPOINT_MISMATCH', 'Checkpoint belongs to another trading run');
-    if (this.run(id).plan.workflowDigest) check(this.run(id).plan.workflowDigest === digest(this.run(id).plan.workflow), 'FROZEN_WORKFLOW_CHANGED', 'Restore the frozen trading workflow or start a new run.');
+    if (before.plan.workflowDigest) check(before.plan.workflowDigest === digest(before.plan.workflow), 'FROZEN_WORKFLOW_CHANGED', 'Restore the frozen trading workflow or start a new run.');
+    check(before.status !== 'cancelled', 'CANCELLED', 'This trading run was cancelled.');
+    this.workHosts.set(id, host); this.executions.set(id, execution);
+    try {
+      if (before.status !== 'completed') await this.completeDecision(host, id, signal, execution);
+      signal.throwIfAborted();
+      if (!this.run(id).report) {
+        try { await this.archive(host, id, signal); }
+        catch (error) {
+          this.update(id, { reportPending: true, reportError: cleanError(error) });
+          const control = interruption(error, signal);
+          if (!control && !signal.aborted) await execution.interrupt({ reason: error.message, state: { runId: id, stageIndex: this.run(id).stageIndex ?? 0 } });
+          throw control ?? error;
+        }
+      }
+      const finished = this.run(id);
+      this.notify('run.finished', { runId: id, planId: finished.planId, status: finished.status, reportPending: finished.reportPending });
+      return { runId: id, status: finished.status, report: finished.report };
+    } finally {
+      this.executions.delete(id);
+      this.workHosts.delete(id);
+    }
+  }
+  async completeDecision(host, id, signal, execution) {
     const before = this.run(id), attempt = execution.attempt;
     this.update(id, { workflow: execution.run, status: 'deciding', startedAt: before.startedAt ?? this.now(), executionAttempt: attempt,
       ...(before.executionAttempt !== attempt ? { contextError: null } : {}), error: null });
-    let failure, interrupted = false, stageTasks = [];
+    let stageTasks = [];
     try {
       const current = this.run(id), steps = stages(current.plan), workflow = tradingPlan(current.plan.workflow);
       const canExecute = workflow.execute && !workflow.reviews.some(member => current.reviewChecks?.[member.id]?.verdict === 'block');
@@ -290,11 +336,11 @@ export class TradingRuntime {
         if (!this.run(id).execution) await this.task(id, 'executor', steps.length, signal);
         check(this.run(id).execution, 'NOT_EXECUTED', 'Executor did not return a durable execution result');
       } else this.update(id, { executionDisposition: blocked ? 'withheld_by_review' : 'decision_only' });
-      this.recordMemory(this.update(id, { status: 'completed', completedAt: this.now() }));
+      this.recordMemory(this.update(id, { status: 'completed', completedAt: this.now(), reportPending: true }));
     } catch (error) {
       const control = interruption(error, signal);
       if (control || !signal.aborted) {
-        interrupted = true; this.update(id, { status: 'interrupted', reportPending: false, error: cleanError(control ?? error) });
+        this.update(id, { status: 'interrupted', reportPending: false, error: cleanError(control ?? error) });
         // A child pause is local to that Run. Checkpoint this workflow explicitly
         // before leaving its executor so the decision and accepted task IDs survive.
         const childPaused = !signal.aborted && control?.code === 'RUN_INTERRUPTED' && control.details?.childRunId;
@@ -302,28 +348,12 @@ export class TradingRuntime {
         throw control ?? error;
       }
       await Promise.allSettled(stageTasks);
-      failure = error;
       const run = this.update(id, { status: 'cancelled', completedAt: this.now(), error: cleanError(error) });
       if (run.decision) this.recordMemory(run);
-    } finally {
-      if (!interrupted && !this.run(id).report && !this.closed && !signal.aborted) {
-        try { await this.archive(host, id, signal); }
-        catch (error) { failure = interruption(error, signal) ?? failure ?? error; this.update(id, { reportPending: true, reportError: cleanError(error) }); }
-      }
-      const control = interruption(failure, signal);
-      if (control || failure && !signal.aborted) {
-        interrupted = true; failure = control ?? failure;
-        this.update(id, { status: 'interrupted', completedAt: null, reportPending: false, error: this.run(id).error ?? cleanError(failure) });
-      }
-      if (!interrupted) this.notify('run.finished', { runId: id, planId: this.run(id).planId, status: this.run(id).status, reportPending: this.run(id).reportPending });
-      this.executions.delete(id);
-      this.workHosts.delete(id);
+      this.notify('run.finished', { runId: id, planId: run.planId, status: run.status, reportPending: run.reportPending });
+      signal.throwIfAborted();
+      throw error;
     }
-    if (interruption(failure, signal)) throw interruption(failure, signal);
-    signal.throwIfAborted();
-    if (interrupted && failure) await execution.interrupt({ reason: failure.message, state: { runId: id, stageIndex: this.run(id).stageIndex ?? 0 } });
-    if (failure) throw Object.assign(new Error(failure.message), { code: failure.code ?? 'WORKFLOW_FAILED', details: { runId: id, report: this.run(id).report ?? null } });
-    return { runId: id, status: this.run(id).status, report: this.run(id).report ?? null };
   }
   recordMemory(run) {
     try { this.memoryFor(run.plan).record({ id: run.id, planId: run.planId, accountId: accountKey(run.plan),
@@ -472,7 +502,7 @@ export class TradingRuntime {
   async dispose(host = this.host) {
     this.host = host; this.closed = true; clearInterval(this.timer);
     for (const value of this.running.values()) {
-      this.update(value.runId, { status: 'interrupted', error: { code: 'RUN_INTERRUPTED', message: 'Plugin stopped; resume the retained host Run.' } });
+      if (!TERMINAL.has(this.run(value.runId).status)) this.update(value.runId, { status: 'interrupted', error: { code: 'RUN_INTERRUPTED', message: 'Plugin stopped; resume the retained host Run.' } });
       value.controller.abort(Object.assign(new Error('Trading plugin stopped; retain accepted Run identities'), { code: 'RUN_INTERRUPTED' }));
     }
     await Promise.allSettled([...this.subscriptions.keys()].map(id => this.unsubscribe(id)));

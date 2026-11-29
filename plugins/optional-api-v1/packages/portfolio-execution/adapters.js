@@ -42,7 +42,8 @@ export function createAdapters(host, { now = Date.now, authorizeRequest } = {}) 
   }
   return {
     identity: async (backend, signal) => (await call(backend, 'identity', {}, signal)).account,
-    snapshot: (backend, symbol, signal) => observation(backend, 'snapshot', { symbol }, signal),
+    snapshot: (backend, symbol, signal, expectedAccount) => observation(backend, 'snapshot', { symbol,
+      ...(expectedAccount ? { expected_account: expectedAccount, online_observation: true } : {}) }, signal),
     prepare: (backend, symbol, args, signal) => observation(backend, 'prepare', { symbol, ...args }, signal),
     orderRequest,
     submit: (observed, args, signal) => call(observed.backend, 'submit', orderRequest(observed, args), signal),

@@ -18,7 +18,9 @@ test('start persists a goal before starting a real planner; repeats keep the ori
   const again = await start(host, { objective: 'This accidental second start must not replace it.' });
   assert.equal(again.id, task.id); assert.equal(again.existing, true);
   assert.equal(store.calls.filter(call => call.capability === 'host.agent.run').length, 1);
-  assert.equal(store.calls.find(call => call.capability === 'host.agent.run').context.kind, 'subagent');
+  const planner = store.calls.find(call => call.capability === 'host.agent.run');
+  assert.equal(planner.context.kind, 'subagent');
+  assert.match(planner.input.instructions, /完整 IPS.*“要赚钱”.*仍无具体方向.*主观快线.*后台量化长线.*同轮.*样本外验证/);
   assert.ok(store.checkpoints.get(task.cycle.id).planner);
 });
 

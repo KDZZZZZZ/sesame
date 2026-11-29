@@ -1,0 +1,6 @@
+goal: Retain and consume immutable point-in-time news independently of a concrete connector.
+acceptance:
+  discovery:
+    case: news-stream-discovery
+    tools: [news_channels, news_collect, news_query]
+    resource: README.md

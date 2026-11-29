@@ -167,6 +167,5 @@ export function createPositionManager(host, mt5, { now = Date.now } = {}) {
 }
 
 export function createPositionCapabilities(host, mt5) {
-  return [capability('positions_close', (input, signal, execution) => createPositionManager(host, mt5).close(input, signal, execution)),
-    capability('positions_read_receipt', (input, signal, execution) => createPositionManager(host, mt5).readReceipt(input, signal, execution))];
+  return [capability('positions_read_receipt', (input, signal, execution) => createPositionManager(host, mt5).readReceipt(input, signal, execution))];
 }

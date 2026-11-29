@@ -13,9 +13,15 @@ expect:
     equals: sesame/web-sources
   - step: 1
     pointer: /tools/0/name
+    equals: sources_channels
+  - step: 1
+    pointer: /tools/1/name
+    equals: sources_extract
+  - step: 1
+    pointer: /tools/2/name
     equals: sources_fetch
   - step: 1
-    pointer: /tools/0/inputSchema
+    pointer: /tools/2/inputSchema
     equals:
       type: object
       required:
@@ -26,7 +32,23 @@ expect:
           description: HTTP/HTTPS URL，不得包含凭据
           minLength: 1
           maxLength: 20000
+        extract:
+          type: boolean
+          default: false
+          description: 同轮从刚冻结的 HTML 提取正文和链接。
       additionalProperties: false
+  - step: 1
+    pointer: /tools/3/name
+    equals: sources_query
+  - step: 1
+    pointer: /tools/3/inputSchema/properties/action/enum
+    equals: [query, read]
+  - step: 1
+    pointer: /tools/4/name
+    equals: sources_search
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/provider/default
+    equals: duckduckgo_lite
   - step: 2
     pointer: /contents/0/text
     contains: "# web-sources公开能力契约"

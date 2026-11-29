@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { canonical } from '@sesame/plugin-sdk/protocol';
-import { createTradingContext as mt5Context, createCapabilities as mt5Capabilities } from '../packages/mt5/tools/trading-context.js';
+import { createTradingContext as mt5Context } from '../packages/mt5/tools/trading-context.js';
+import { createCapabilities as mt5Capabilities } from '../packages/mt5/index.js';
 import { records as mt5Records } from '../packages/mt5/backend/records.js';
 import { createTradingContext as qmtContext } from '../packages/qmt/trading-context.js';
 import { createService } from '../packages/qmt/service.js';
@@ -209,10 +210,29 @@ test('QMT receipt recovery permits same-domain revision changes and rejects anot
   f.host.context.sessionId = 'parent'; qmtRecords(f.host).put('configuration', { ...qmtRecords(f.host).get('configuration', 'local'), account_id: '999' });
   assert.throws(() => f.invoke('command', { operation_id: 'once' }), { code: 'ACCOUNT_MISMATCH' });
 });
-test('trading capabilities are explicitly declared and remain available to workflow children', t => {
-  for (const [name, actual] of [['mt5', mt5Capabilities(taskHost(t, 'mt5'), {})], ['qmt', qmtCapabilities(taskHost(t, 'qmt')).filter(item => item.name.startsWith('qmt_trading_'))]]) {
-    const root = new URL(`../packages/${name}/`, import.meta.url), manifest = readPackageDirectory(new URL('.', root)).manifest, declared = readPackageDirectory(root).capabilities;
-    for (const binding of actual) { const item = declared.capabilities.find(item => item.id === binding.name); assert.ok(item?.consumers.includes('agent')); assert.ok(!manifest.main_tool_names.includes(binding.name)); assert.equal(typeof binding.execute, 'function'); }
+test('workflow children retain broker context and receipts while writes use the host-only v2 service', t => {
+  for (const [name, create, retained, retired] of [
+    ['mt5', mt5Capabilities, ['mt5_trading_context', 'mt5_trading_pause', 'mt5_trading_command'], ['mt5_trading_order']],
+    ['qmt', qmtCapabilities, ['qmt_trading_context', 'qmt_trading_command'], ['qmt_trading_order', 'qmt_trading_cancel']],
+  ]) {
+    const { manifest, capabilities } = readPackageDirectory(new URL(`../packages/${name}/`, import.meta.url));
+    const declared = new Map(capabilities.capabilities.map(item => [item.id, item]));
+    const bindings = new Map(create(taskHost(t, name)).map(item => [item.name, item]));
+    for (const id of retained) {
+      assert.ok(declared.get(id).consumers.includes('agent'), id);
+      assert.ok(!manifest.main_tool_names.includes(id), id);
+      assert.equal(typeof bindings.get(id).execute, 'function', id);
+    }
+    for (const id of retired) {
+      assert.equal(declared.has(id), false, id);
+      assert.equal(bindings.has(id), false, id);
+    }
+    const service = capabilities.services.find(item => item.contract === 'sesame.execution-adapter/2');
+    for (const operation of ['submit', 'cancel', 'modify', 'protect']) {
+      const id = service.operations[operation];
+      assert.deepEqual(declared.get(id).consumers, ['host'], id);
+      assert.equal(typeof bindings.get(id).execute, 'function', id);
+    }
   }
 });
 test('QMT rejects the removed signature-only legacy task even with a valid private-key proof', async t => {

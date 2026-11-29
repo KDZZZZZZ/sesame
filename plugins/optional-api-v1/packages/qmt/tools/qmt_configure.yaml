@@ -19,6 +19,9 @@ inputSchema:
     changes:
       type: object
       properties:
+        execution_environment:
+          enum: [live, null]
+          description: Explicitly treat the selected native STOCK account as live-risk. XtQuant does not attest simulated execution.
         python_path:
           anyOf:
             - type: string

@@ -68,12 +68,13 @@ const reviewedChanges = validateExtensions(baseline, baselineBytes, extensions);
 const reviewedAdditions = validateExtensions(additions, additionBytes, additionExtensions);
 const retiredIds = verifyAnalysisRetirements(root, baselineBytes, retirements);
 const currentContracts = [...baseline.packages, ...additions.packages].filter(item => !retiredIds.has(item.id));
-// The 2026-10-28 navigation change moves only these two parsers out of the
-// historical analysis set. Keep their frozen package contracts under test.
-const reclassifiedParsers = new Map([
-  ['sesame/rss-collect', 'search'],
-  ['sesame/web-extract', 'search'],
+// These archived packages retain their frozen declarations and independently
+// packaged implementations. Only currently distributed packages need a policy.
+const archivedContracts = new Set([
+  'sesame/rss-collect', 'sesame/web-extract', 'sesame/market-data-parser',
+  ...baseline.packages.filter(item => item.id.startsWith('sesame/abu-') && !retiredIds.has(item.id)).map(item => item.id),
 ]);
+const abuDomains = JSON.parse(readFileSync(join(root, 'plugins/optional-api-v1/abu-plugins.json'), 'utf8'));
 
 function contractFixture() {
   const manifest = { id: 'fixture/analysis', version: '1.0.0', engines: { sesame: '>=0.2.3' }, resources: ['guide.md'], dependencies: [{ name: 'fixture/source', version: '1.0.0' }] };
@@ -125,15 +126,17 @@ test('semantic extensions require exact reviewed before/after hashes, not replac
   assert.throws(() => validateExtensions(f.snapshot, Buffer.concat([f.bytes, Buffer.from('\n')]), f.extension), /immutable analysis fixture bytes/);
 });
 
-test('the immutable analysis contract plus explicit additions cover current analysis packages and reclassified search parsers', () => {
+test('the immutable analysis contract and domain catalog cover current packages and retained archives', () => {
   assert.equal(baseline.packages.length, 31);
   assert.equal(baseline.packages.reduce((count, item) => count + item.capabilityIds.length, 0), 33);
   assert.deepEqual([...retiredIds], ['sesame/abu-backtest-lab']);
-  assert.deepEqual(currentContracts.filter(item => !reclassifiedParsers.has(item.id)).map(item => item.id.split('/')[1]).sort(), Object.keys(policy).filter(name => policy[name].functionalCategory === 'analysis').sort());
-  for (const [id, category] of reclassifiedParsers) {
+  const active = currentContracts.filter(item => !archivedContracts.has(item.id)).map(item => item.id.split('/')[1]);
+  assert.deepEqual([...active, ...abuDomains.map(item => item.directory)].sort(), Object.keys(policy).filter(name => policy[name].functionalCategory === 'analysis').sort());
+  const excluded = JSON.parse(readFileSync(join(root, 'plugins/optional-api-v1/bundle-profile.json'))).exclude;
+  for (const id of archivedContracts) {
     assert.equal(baseline.packages.find(item => item.id === id).functionalCategory, 'analysis');
-    assert.equal(policy[id.split('/')[1]].functionalCategory, category);
-    assert.equal(policy[id.split('/')[1]].category, 'data');
+    assert.ok(excluded.includes(id.split('/')[1]));
+    assert.equal(policy[id.split('/')[1]], undefined);
   }
   assert.ok(!baseline.packages.some(item => item.id.includes('kurumi')));
 });
@@ -154,8 +157,10 @@ for (const item of currentContracts) {
       assertFrozenContract(item, 'manifest', manifest, extensions, reviewedChanges);
       assertFrozenContract(item, 'declaration', declaration, extensions, reviewedChanges);
     }
-    assert.equal(policy[name].functionalCategory, reclassifiedParsers.get(item.id) ?? item.functionalCategory);
-    assert.deepEqual(policy[name].implementationKinds, item.implementationKinds);
+    if (!archivedContracts.has(item.id)) {
+      assert.equal(policy[name].functionalCategory, item.functionalCategory);
+      assert.deepEqual(policy[name].implementationKinds, item.implementationKinds);
+    }
     for (const path of item.paths) {
       const mapped = ({'plugin.json':'plugin.yaml','capabilities.json':'plugin.yaml','prompt.md':'instructions.md'})[path] ?? path;
       const relocated = mapped.replace(/^skills\/[a-z0-9-]+\/references\//, 'references/');

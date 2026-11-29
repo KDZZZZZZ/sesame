@@ -3,7 +3,7 @@ protocolVersion: 2026-07-28
 id: sesame/workspace
 title: 工作区、文件与执行
 description: 插件本地文件业务与宿主管理的进程Run；路径保护、原子写入、冲突检查和精确编辑。
-version: 3.0.3
+version: 4.0.0
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.1 <0.4.0"
@@ -20,10 +20,11 @@ x-sesame:
       en: "Work with task files, existing host files and managed local commands."
       zh: "使用任务文件、已有宿主文件与受任务管理的本机命令。"
     dependencies:
-      en: "Uses the current OS user's permissions and existing shell/runtime. Does not grant administrator rights."
-      zh: "使用当前系统用户权限与已有 shell/环境，不自动提权。"
+      en: "Uses the current OS user's permissions and installed runtime. Commands use PowerShell on Windows and Bash on macOS and Linux. An argv array runs the executable directly. Processes run without an OS sandbox and require neither WSL2 nor bubblewrap."
+      zh: "使用当前系统用户权限与已有运行环境。command 在 Windows 使用 PowerShell，在 macOS 和 Linux 使用 Bash。argv 直接执行本机程序。进程不在 OS 沙箱中运行，无需 WSL2 或 bubblewrap。"
     implementationReason: "Functions adapt host workspace files and artifacts; the service boundary is the host port, not a declared source."
   default_state: mounted
+  main_tool_names: ["host_files_manage"]
   prompts:
     - instructions.md
   skills:
@@ -44,15 +45,8 @@ x-sesame:
       - tool/write
       - tool/edit
       - tool/bash
-      - tool/host_files_list
-      - tool/host_files_search
-      - tool/host_files_read
-      - tool/host_files_import
-      - tool/host_files_write
-      - tool/host_files_mkdir
-      - tool/host_files_move
-      - tool/host_files_remove
-      - tool/host_files_run
+      - tool/host_files_browse
+      - tool/host_files_manage
     sources: []
     views: []
     services: []

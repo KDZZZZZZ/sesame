@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { digest } from '@sesame/plugin-sdk/protocol';
 import { isRef, publishRecord, readRecord, requireThat } from './records.js';
 import { loadProject, saveProject } from './project.js';
+import { buildProgram } from './program.js';
 
 const NATIVE = 'strategy-development.native-source';
 const author = 'sesame/strategy-authoring#';
@@ -50,8 +51,28 @@ export async function buildProject(host, input, signal) {
   const implementation = { ...previous };
   const key = input.operation_id, structure = project.structure;
   requireThat(!(input.native_template && input.native_source_path), 'Choose a packaged template or an authored native source for this build.');
+  const programBuild = Boolean(input.manifest_path || input.program_path);
+  requireThat(!(programBuild && (input.native_template || input.native_source_path)), 'Select one executable implementation for this build.');
+  requireThat(!input.python_path || programBuild, 'python_path selects the compiler for a program build.');
+  if (programBuild) {
+    const candidate = await buildProgram(host, input, workspaceText, signal);
+    if (!project.strategyIdChosen && !previous.sourceRef && !project.parentSourceRef) {
+      structure.strategyId = candidate.strategyId;
+      if (structure.starterSource) structure.starterSource.strategyId = candidate.strategyId;
+      project.strategyIdChosen = true;
+    }
+    requireThat(candidate.strategyId === structure.strategyId, 'The program strategyId must match the research project.');
+    for (const planned of project.programModules ?? []) requireThat(candidate.modules.some(module => module.id === planned.id
+      && (!planned.entry || module.entry === planned.entry)), 'Missing planned program module or entry: ' + planned.id);
+    implementation.program = candidate;
+    if (candidate.digest !== previous.program?.digest || candidate.adapterDigest !== previous.program?.adapterDigest) delete implementation.programCheck;
+  } else if (input.native_source_path || input.native_template) {
+    // Selecting an independent native implementation explicitly makes it the active execution mode.
+    delete implementation.program;
+    delete implementation.programCheck;
+  }
   let sourcePath = input.source_path;
-  if (!sourcePath && !input.native_template && !previous.sourceRef && structure.starterSource)
+  if (!sourcePath && !implementation.program && !input.native_template && !previous.sourceRef && structure.starterSource)
     sourcePath = await materialize(host, JSON.stringify(structure.starterSource, null, 2), '.svl.json', signal);
   if (sourcePath) {
     const source = JSON.parse(await workspaceText(host, sourcePath, 1024 * 1024));
@@ -105,7 +126,8 @@ export async function buildProject(host, input, signal) {
     if (implementation.nativeHash !== previous.nativeHash)
       implementation.nativeSourceRef = await publishRecord(host, NATIVE, { text, hash: implementation.nativeHash, target: 'backtrader' }, key + ':python');
   }
-  requireThat(implementation.sourceRef || implementation.nativeSourceRef, 'Supply the authored source for the selected models.');
-  const changed = previous.nativeHash !== implementation.nativeHash || previous.sourceDigest !== implementation.sourceDigest;
+  requireThat(implementation.program || implementation.sourceRef || implementation.nativeSourceRef, 'Supply the authored source for the selected models.');
+  const changed = previous.nativeHash !== implementation.nativeHash || previous.sourceDigest !== implementation.sourceDigest
+    || previous.program?.digest !== implementation.program?.digest || previous.program?.adapterDigest !== implementation.program?.adapterDigest;
   return saveProject(host, { ...project, implementation, ...(changed ? { experiment: null, protocol: null, parameterTrial: null } : {}) }, input.project_ref, key);
 }

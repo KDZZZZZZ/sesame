@@ -42,8 +42,38 @@ export function metadata(receipt, warnings = []) {
 }
 
 export const orderStatus = nativeStatus => ({48:'pending',49:'pending',50:'working',51:'cancel_pending',52:'cancel_pending',53:'cancelled',54:'cancelled',55:'partially_filled',56:'filled',57:'rejected'})[nativeStatus] ?? 'unknown';
-export function order() { check(false,'Native order_time units are not verified; normalized orders are unsupported. Use raw current-day qmt_read.','UNSUPPORTED_CAPABILITY'); }
-export function fill() { check(false,'Native traded_time units are not verified; normalized fills are unsupported. Use raw current-day qmt_read.','UNSUPPORTED_CAPABILITY'); }
+// The native query only covers the current trading day. One verified UTC
+// epoch near the sampling window disambiguates seconds/milliseconds. A
+// clock-only value cannot prove its calendar date and remains a coverage gap.
+export function tradingEpoch(raw, observedAt){
+  const v=String(raw), n=/^\d{10}$/.test(v)?Number(v)*1000:/^\d{13}$/.test(v)?Number(v):null;
+  return Number.isSafeInteger(n)&&n>=observedAt-7*86400000&&n<=observedAt+30000 ? {basis:'utc',unixMs:n}:null;
+}
+const nativeOrderId=(c,id)=>c.connection_id+':'+c.account_id+':order:'+id;
+function direction(row){return String(row.order_type)==='23'?'buy':String(row.order_type)==='24'?'sell':null;}
+export function order(c,r,observedAt){
+  const createdAt=tradingEpoch(r.order_time,observedAt),side=direction(r),id=String(r.order_id);
+  if(!createdAt||!side||!/^\d{1,20}$/.test(id))return null;
+  const q=quantity(r.order_volume), filled=quantity(r.traded_volume),remaining=BigInt(q.value)-BigInt(filled.value);
+  check(remaining>=0n,'QMT reported more fills than the order quantity','SOURCE_DATA_INVALID');
+  const nativeUpdate=tradingEpoch(r.update_time,observedAt);
+  return {id:nativeOrderId(c,id),account:accountRef(c),instrument:instrumentRef(c,r.stock_code),nativeId:value(id),
+    clientId:unknown('No verified client order ID'),side,positionEffect:na(),orderType:r.is_fixed_price===true?'limit':'other',
+    quantity:q,filledQuantity:filled,remainingQuantity:value(quantity(String(remaining))),limitPrice:r.is_fixed_price===true?numberValue(r.price):na(),
+    stopPrice:na(),timeInForce:unknown('Native time in force unavailable'),status:orderStatus(r.order_status),nativeStatus:String(r.order_status),
+    createdAt,updatedAt:nativeUpdate??{basis:'utc',unixMs:observedAt},expiresAt:unknown('Native expiry unavailable'),
+    rejectReason:r.status_msg?value(String(r.status_msg)):unknown('No native rejection reason supplied'),correlation:unknown('No verified strategy correlation'),
+    native:{sourceTime:r.order_time,updatedAtBasis:nativeUpdate?'native':'observation_of_this_order_snapshot',priceType:String(r.price_type)}};
+}
+export function fill(c,r,observedAt){
+  const time=tradingEpoch(r.traded_time,observedAt),side=direction(r),id=String(r.traded_id??''),ticket=String(r.order_id);
+  if(!time||!side||!id||!/^\d{1,20}$/.test(ticket))return null;
+  check(validDecimal(r.traded_price)&&Number(r.traded_price)>0,'Invalid native QMT fill price','SOURCE_DATA_INVALID');
+  return {id:c.connection_id+':'+c.account_id+':'+r.stock_code+':fill:'+id,account:accountRef(c),instrument:instrumentRef(c,r.stock_code),
+    nativeId:id,orderId:value(nativeOrderId(c,ticket)),nativeOrderId:value(ticket),time,side,quantity:quantity(r.traded_volume),price:r.traded_price,
+    positionEffect:na(),fees:unknown('XtQuant trade record does not report fees'),realizedPnl:unknown('XtQuant trade record does not report PnL'),
+    correlation:unknown('No verified strategy correlation'),correction:unknown('No native correction identifier'),native:{sourceTime:r.traded_time}};
+}
 export function dailyBar(row, seriesId, observedAt, { nextSourceTime } = {}) {
   const time = row.time;
   check(typeof time === 'string' && /^\d{13}$/.test(time), 'Daily row needs an epoch millisecond timestamp', 'SOURCE_DATA_INVALID');

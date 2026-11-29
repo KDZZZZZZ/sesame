@@ -1,0 +1,93 @@
+name: backtrader_program_step
+title: 推进一次在线策略事件
+description: 用固定 Python 程序、输入快照、原检查点和实际事件计算下一状态与委托意图。宿主持有状态、调度和券商执行。
+inputSchema:
+  type: object
+  required: [program_ref, adapter_digest, instance_id, event]
+  properties:
+    program_ref:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: resource}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    adapter_digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+    instance_id: {type: string, minLength: 1, maxLength: 256}
+    event:
+      type: object
+      properties:
+        kind: {type: string, enum: [timer, quote, bar_closed, semantic_event, data_update, model_result, order_update, fill, position_update]}
+        id: {type: string, minLength: 1, maxLength: 256}
+        asOf: {type: string, minLength: 1, maxLength: 48}
+        payload: {type: object, additionalProperties: true}
+      required: [id, kind, asOf]
+      additionalProperties: false
+    data:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    program_inputs:
+      type: object
+      maxProperties: 32
+      additionalProperties:
+        type: object
+        required: [id, revision, digest, kind, schemaVersion]
+        properties:
+          id: {type: string, minLength: 1}
+          revision: {type: string, minLength: 1}
+          digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+          kind: {const: data}
+          schemaVersion: {const: 1.0.0}
+        additionalProperties: false
+    checkpoint: {type: object, additionalProperties: true}
+    parameters: {type: object, additionalProperties: true}
+    account:
+      type: object
+      required: [asOf]
+      properties:
+        asOf: {type: string, minLength: 1, maxLength: 48}
+      additionalProperties: true
+    worker_mode: {type: string, enum: [once, resident]}
+    timeout: {type: integer, minimum: 1, maximum: 600}
+  additionalProperties: false
+outputSchema:
+  type: object
+  properties:
+    type: {const: run}
+    run: {type: object}
+    receipt: {type: object}
+  required: [type, run]
+annotations: {readOnlyHint: false}
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Inspect the original event, pinned program, input and checkpoint before resuming.
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: run
+  effects: [process, private-filesystem]
+  usage:
+    purpose: Advance a fixed strategy on an independent timer, quote, market, semantic, model or broker update.
+    inputs: Bind instance_id, program_ref and adapter_digest; supply one time-stamped event and the preceding checkpoint. Pass fixed data references for windows and a dated observed account snapshot for account feedback.
+    outputs: Returns the next JSON checkpoint, event trace, pending model requests and strategy intents. The caller atomically journals these before external dispatch.
+    prerequisites:
+      - Select an existing Backtrader environment. All strategy code and declared dependencies must match the pinned program and adapter.
+    limitations:
+      - Trusted Python runs with the host user permissions. Persist callback state in ctx.state. A live step performs only strategy computation and never simulates a fill or sends an order.
+  binding: {type: native, name: backtrader_program_step}
+  finalOutputSchema:
+    type: object
+    required: [status, eventId, programDigest, adapterDigest, checkpoint, intents, modelRequests, trace]
+    additionalProperties: true
+

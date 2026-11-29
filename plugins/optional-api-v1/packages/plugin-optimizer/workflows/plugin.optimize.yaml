@@ -2,11 +2,21 @@ workflow: plugin.optimize
 title: 验证插件改动
 goal: ComparedChange
 steps:
+  audit:
+    title: 审计插件路由与工作流合规
+    hint: 核查会话或评估轨迹是否在对应场景下调用设计使用的插件与工作流步骤，拦截绕行与空转，并自动写入发现台账。
+    uses:
+      - tool/optimizer_routing_audit
+    requires: []
+    produces:
+      - RoutingAuditReport
   attribute:
     title: 定位有证据的发现
     uses:
       - tool/optimizer_findings_triage
-    requires: []
+    requires_any:
+      - RoutingAuditReport
+      - UserFinding
     produces:
       - AttributedFinding
   reproduce:

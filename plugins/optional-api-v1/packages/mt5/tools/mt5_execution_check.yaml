@@ -1,0 +1,69 @@
+name: mt5_execution_check
+title: MT5 原生订单检查
+description: 核对已连接的账户、服务器、品种和手数后调用 MT5 order_check，保留券商检查回执。
+inputSchema:
+  type: object
+  properties:
+    account:
+      type: object
+      properties:
+        accountId: { type: string, pattern: '^[1-9][0-9]{0,19}$' }
+        server: { type: string, minLength: 1, maxLength: 256 }
+        revision: { type: string, minLength: 1, maxLength: 128 }
+      required: [accountId, server, revision]
+      additionalProperties: false
+    instrument:
+      type: object
+      properties:
+        sourceId: { type: string, minLength: 1, maxLength: 256 }
+        instrumentId: { type: string, minLength: 1, maxLength: 100 }
+      required: [sourceId, instrumentId]
+      additionalProperties: false
+    operation_id: { type: string, minLength: 1, maxLength: 128 }
+    quantity_unit: { const: lots }
+    quantity: { type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40 }
+    side: { type: string, enum: [buy, sell] }
+    action: { type: string, enum: [market, limit] }
+    limit_price: { type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40 }
+    online_check: { type: boolean, const: true }
+    recover_check: { type: boolean, const: true }
+    instance_id: { type: string, minLength: 1, maxLength: 128 }
+    event_at: { type: integer, minimum: 1 }
+    expires_at: { type: integer, minimum: 1 }
+    price_limit: { type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40 }
+  dependencies:
+    online_check: [event_at, expires_at, instance_id]
+    recover_check: [online_check]
+    instance_id: [online_check]
+    event_at: [online_check]
+    expires_at: [online_check]
+    price_limit: [online_check]
+  required: [account, instrument, operation_id, quantity_unit, quantity, side, action]
+  additionalProperties: false
+outputSchema:
+  type: object
+  properties:
+    contract: { const: 'sesame.execution-adapter/1' }
+    backend: { const: mt5 }
+    status: { enum: [validated, rejected] }
+    createsOrder: { const: false }
+    submissionAttempted: { const: false }
+  required: [contract, backend, status, createsOrder, submissionAttempted]
+  additionalProperties: true
+annotations: { readOnlyHint: true }
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Read the native SDK diagnostic and inspect the configured terminal connection.
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: [backend.read, plugin.state.write, process]
+  usage:
+    purpose: Check a proposed market or limit order with the real MT5 order_check API on the exact configured account and server.
+    inputs: Use the exact identity from mt5_execution_identity and the instrument returned by the same market source. The quantity unit is lots.
+    outputs: Original broker retcode, request, observed account mode and source quote. createsOrder and submissionAttempted are false.
+    prerequisites: [Existing MT5 Python terminal connection.]
+    limitations: [A successful check reflects conditions at the time of the call.]
+  binding: { type: native, name: mt5_execution_check }

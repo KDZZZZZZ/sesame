@@ -16,7 +16,7 @@
 - `scope`：`{strategyId,runId,account:{connectionId,accountId},instrument:{sourceId,instrumentId}}`；`channel` 为判断通道名。
 - `mode`：live 或 historical；`triggeredAt`、`dataCutoffAt` 均为 `{basis:"utc",unixMs}`。
 - `inputs`：`[{ref:完整ArtifactRef,availableAt:UTC时间,paths?:[blob路径]}]`。服务读取成果的实际 content 和指定文本/JSON blob，总量限 1 MiB；不要另写未经引用固定的内容。
-- `program`：`{id,version,role:"signal"|"risk",feedback:"market"|"account",model,prompt,ttlMs,maxInputAgeMs,maxTokens,timeoutMs,maxRetries?:0..3,temperature?,reasoning?,failurePolicy:"halt_new_risk"}`。整体超时最多三十分钟，重试固定间隔五秒，不能延长信号寿命。
+- `program`：`{id,version,role:"signal"|"risk",feedback:"market"|"account",model,prompt,ttlMs,maxInputAgeMs,maxTokens,timeoutMs,maxRetries?:0..3,temperature?,reasoning?,failurePolicy:"halt_new_risk"}`。实时 `timeoutMs` 从触发时起计，最多三十分钟。有效期、输入年龄和在线计划关闭时间均可使截止提前。
 - 历史模式另带 `simulation:{id,parametersDigest,stateDigest,step,latencyMs}`。同一 run 固定模拟身份和参数；每步须等待上一步返回后按模拟时钟推进，不能混合不同模拟账户路径。
 
 signal 返回 `{direction:"long"|"short"|"flat",confidence?:"十进制字符串",reason,evidence:[已有输入引用]}`；risk 返回 `{action:"allow"|"halt"|"flatten"|"cap",cap?:{value,unit},reason,evidence}`，仅 cap 可含数量。模型不能自行提供下单命令、时间、有效期、账户身份或更宽的硬风险政策。
@@ -24,6 +24,18 @@ signal 返回 `{direction:"long"|"short"|"flat",confidence?:"十进制字符串"
 模型上下文只有固定程序与引用输入，不包含主聊天、长期记忆、任意工具或隐藏推理。失败、过期、撤回、superseded 和重启导致的 interrupted 有独立状态。重启不会自动重发未确认请求。配置摘要不等于供应商权重摘要，保存记录明确标注这一点。
 
 代次变化与故障阻断持久保存发生时点。`timeline` 按 `as_of_ms` 投影：未来的失效、恢复与代次不能改变过去查询；摘要覆盖 scope、查询时点、可见代次和完整输出。显式 invalidate 后，旧风险许可不能满足新信号的 `requiredRiskSources`，必须生成新的风险判断。历史查询只读保存记录，不使用当前系统时钟代替回测时钟。
+
+## 供应商额度与慢响应
+
+同一 Sesame 策略决策库按 `model.provider` 标识共享滚动 60 秒额度。实时策略、历史采集和本机桥在每次实际请求前共用该额度，默认每个供应商 10 次。实际订阅配额由供应商决定，其他客户端也可能使用同一订阅。从主对话调用 `strategy_decision({action:"set_limits",provider,requests_per_minute:6})` 可以设置该供应商的本地上限。用 `action:"limits"` 查看已使用或配置的供应商，指定 `provider` 也可查询尚未使用的默认值。返回的 `used` 统计过去一分钟内的调用尝试，`cooldownUntil` 和 `nextAt` 使用 UTC 毫秒。记录跨重启保留。
+
+服务默认最多同时占用两个模型连接。最多接纳 64 个处于输入准备、排队或执行阶段的任务。在线策略在入口满时保留原请求标识并退避重查。请求排队时已经消耗实时决策窗口；到期后记录失败，迟到回答失效。若传输忽略取消，原调用继续占用连接名额直到结束。后台行情和定时器可继续运行。
+
+首次用满滚动额度时，系统把该供应商的有效发送速率降到配置值的 80%（向下取整，最低 1 RPM）。此后相邻请求按有效速率错开发送。默认 10 RPM 触顶后降到 8 RPM，待额度释放，积压任务至少相隔 7.5 秒发出。每次新的供应商 429 冷却期开始时，有效速率再减半。同一冷却期内多笔在途请求同时被拒，只降低一次。冷却和压力消退满一分钟并收到成功回执后，有效速率每分钟最多上调 1 RPM。重新达到配置上限后继续错峰发送。重启保留学到的速率和下次发送时间。
+
+供应商返回的 `Retry-After` 确定最早可恢复时间。没有可用时长时等待 60 秒，零秒回复至少等待一秒。信号和风险任务只在声明的重试预算内重试，其他可重试错误至少间隔五秒。策略选择节点每次决策只发一次模型请求。`limits` 的 `effectiveRequestsPerMinute` 和 `minIntervalMs` 显示当前速率与发送间隔。`status` 的 `queueState.reason` 可显示 `rpm`、`cooldown`、`pacing`、`retry` 或 `capacity`，`nextAt` 给出已知的最早准入时刻。[HTTP Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
+
+恢复至上限后，若后续滚动窗口再次用满，该供应商也会重新降频。历史采集按真实时间使用同一供应商额度。单个作业最多另给 30 分钟的排队预算，单次传输仍受自身 `timeoutMs` 限制。回放时间线继续使用声明的模拟延迟。
 
 ## 本机后端桥
 
@@ -82,6 +94,14 @@ Agent 可以生成方向、预测期限、幅度等信号，也可以根据公�
 提供给模型的资料必须按当时版本和可获知时间截断。今天的网页或修订后的财报不能冒充历史可得数据。现代模型也可能从训练中记住历史结果，资料截断无法证明消除了这类泄漏；历史实验必须披露这个限制，并用后续前瞻记录检验。输出时间线可重放，只证明实验可复核，不证明历史判断无泄漏或未来盈利。
 
 主 Agent 负责设计和解释策略，交易时的决策使用独立、固定版本的任务上下文。历史决策不能继承主对话中已知的未来结果，也不能读取后来形成的长期记忆；可调用资料工具与记忆都要遵守同一历史截止。这是专用决策任务的数据契约，不改变主 Agent 日常研究的能力。若目标不能提供这样的历史上下文，结果只能标记为受该限制的探索实验。
+
+## Python 策略的模型选项
+
+在策略清单的模型节点保存 `model` 或将 `modelBinding` 绑定到 `modelBindings` 中的精确版本。模型的 `provider/id/configurationDigest` 来自 `strategy_decision` 的 `models`。同一节点固定提示词文件、`choices`、`fallbackChoice`、反馈范围、超时与有效期。策略事件用 `ctx.model.choose(...)` 登记请求，在 `model_result` 到达后消费选项。
+
+首次用一份已构建的策略运行历史数据时，读取结果的 `program_trace` 表。每个 `model_request` 保存对应事件当时可见的输入。要实际生成历史选择，用 `strategy_decision` 的 `capture_choices` 提交该单次回测的 `result_ref`、稳定的 `operation_id`、明确的调用上限 `max_requests` 和模拟延迟 `latency_ms`。可用 `request_keys` 指定一次采集的请求。模型只收到该请求的窗口。返回的 `model_timeline` 可传给同一策略的 verify 或 backtest，历史重放不会再次调用提供商。
+
+账户反馈取决于该模拟路径的持仓和状态。先回放已生成的选项，再从新轨迹采集后续请求。传入 `previous_timeline` 可保留同一构建先前的记录。单条采集故障会出现在 `failed` 中，可用 `requestKey` 定位。`recovery` 为 `retry_same_request` 表示已确认尚未发送，`lookup_job` 表示应查询原作业，`terminal` 表示这条已结束。按相同参数和 `operation_id` 续跑会复用成功行，并保留原时间线引用。迟到或不属于预设枚举的响应不能产生新的风险。
 
 ## 故障与风控规则
 

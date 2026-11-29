@@ -4,10 +4,10 @@
   "channel": "development",
   "packages": [
     {
-      "id": "sesame/abu-breakout",
-      "version": "2.0.2",
-      "directory": "abu-breakout",
-      "treeDigest": "sha256:266b4e03865e2e303320a4a327be01ac5f834203e9ac8662889cc2d531015821",
+      "id": "sesame/abu-market",
+      "version": "1.0.0",
+      "directory": "abu-market",
+      "treeDigest": "sha256:25de7a29a407417ed2cc4f353cd7b9724ef9960c7970042f65f8ab77dfdf297f",
       "files": [
         {
           "path": "LICENSE",
@@ -16,805 +16,76 @@
         },
         {
           "path": "PROVENANCE.md",
-          "sha256": "0fc6ac7204fd844697d4ac258a9f040c889702d448a175d505ebcb6eed1cbf96",
-          "bytes": 1314
+          "sha256": "3ea191b6cf0b2263b6954949aba21b7453f175e0aa7ab272120bbd882616bb68",
+          "bytes": 2303
         },
         {
           "path": "README.md",
-          "sha256": "fff84e6b61d160e9818d30ed5963be5b956f4f33a147b6c0b45e978696c6c4bc",
-          "bytes": 4918
+          "sha256": "3c30d73a53b28ca4bca7916f8a7462f8d1e60a719718ad4a74c29379735cd690",
+          "bytes": 2176
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "911f8f7aed9e96aa61135ee162f23b68fe99e40b2702493fa9d39875cfd94f58",
-          "bytes": 3746
+          "sha256": "6e61fd64b28d6ea838b4cd2d92ee61c47bf41e81f9a1298a7b206e75b65de545",
+          "bytes": 24155
         },
         {
-          "path": "examples/input.json",
-          "sha256": "cac4700a1730f1a9c6d1861fdc9b40b6f41b90da522d53f8a63e4818754fb982",
-          "bytes": 1297
-        },
-        {
-          "path": "index.js",
-          "sha256": "8265846e776bb6c6e35b5d62127b3835ac2cc69624b6dae934868a574e830557",
-          "bytes": 526
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "9f8dcdac35246e4119a0731365e6170afa367962e7c58d8e166de513d234aae4",
-          "bytes": 1251
-        },
-        {
-          "path": "package.json",
-          "sha256": "d45d00850099fac45f3154e5189900c02332fab88c61572f8077a4456dbb3eb9",
-          "bytes": 115
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "bbb21a8f6d72851d5587076369c83a62461e66eddb8f5861d3afac1747f5f3c1",
-          "bytes": 3477
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "543b0b045bb7fa4c07858725062df2093c6fa9568f0421a0a7ec6f2177b89229",
-          "bytes": 732
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "c1022bef400e20b4fc636ffac05e1a399f997e1f8a22cebc706bbff414fb1955",
-          "bytes": 380
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "34a91129db3040b9afeeafa7e6572b15887527eab7ebcdf728f47008e200f437",
-          "bytes": 2603
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-breakout/SKILL.md",
-          "sha256": "ffb300ad62a00fa3fbbb9aac651fbbe28c924544e1c1d700654b18438d647fe2",
-          "bytes": 1898
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "0e282b5d1219a02611fc81b48464687f0723cfa4d81702e6df36ee7955651a66",
-          "bytes": 1973
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "1b8802e2ea3fd58c7d9a5916daccc457bfd52e6e43250dbcf66f9d85b1445401",
-          "bytes": 1793
-        },
-        {
-          "path": "tools/abu_breakout_analyze.yaml",
-          "sha256": "97ec013e114bfc6930a74407f0aa2e85fec9e2f3027d63f81dedff3888825af5",
-          "bytes": 7626
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-exit-rules",
-      "version": "2.0.2",
-      "directory": "abu-exit-rules",
-      "treeDigest": "sha256:0f9f0a4eec675cbd58d2d0b04ccb15993e31d90a11326758f401502dbbee45d8",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "e5b32c00bc30d5ebea2871fbbb989235197cc2957c289a6aa2049a6528afd103",
-          "bytes": 1316
-        },
-        {
-          "path": "README.md",
-          "sha256": "3268927c609f60d8659311ccf909c31712c2808fae2c7c8a9a5eae046ee5b20f",
-          "bytes": 5045
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "3f832686ff895b9666b9b6c83c5ffa4cee4faaf951ebe6613ae37ef6c71240d2",
-          "bytes": 4904
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "0d76aec1cf02c04e2353f51270a58d9439b8eb806fd1efefc18a3efd9f2cb074",
-          "bytes": 1143
-        },
-        {
-          "path": "index.js",
-          "sha256": "e5d24af2ecbc262a6509ca98bec7d38e289cca019e9087adc554d61d2dd968f3",
-          "bytes": 530
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "3716f69900a702eb6fd25914c026501e7d62b697491d42ba10a40eedf9c9f5e5",
-          "bytes": 1433
-        },
-        {
-          "path": "package.json",
-          "sha256": "f804a7dcd0be79c9c16f732253ca1f7369d8da5949e697cfa479151b600e1a54",
-          "bytes": 117
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "d6e90169fec83a21c88e63d4647f69e2ac162ea23791ac217e2a6678e60cfe08",
-          "bytes": 3476
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "030504c3b5ce8dde2f961c2b79fe95622c231c13b45fed2c80ff374b9ddd2d5c",
-          "bytes": 1080
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "c15cc629febfcbadd9c00d7981cb0d4ec7d95332ed6a246fa5685a46d767e82b",
-          "bytes": 380
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "d62104e7c885b223f8e38b8b5332c2bfc0cd9b65f1c06136147732fc74ff3bf6",
-          "bytes": 5007
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-exit-rules/SKILL.md",
-          "sha256": "fcc4f0bdb3c3a51f69db0644de471a62c76cdbcf1b6d678346dadd1893338923",
-          "bytes": 2101
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "35674cdc610ef1a58fa3b45d0b96717ffb8b8dc3416508c7494867d6fc055f7d",
-          "bytes": 2015
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "849c7d1308d05f39714b1caef95565064f65f58bcb87e91754886eca2525d9a0",
-          "bytes": 2758
-        },
-        {
-          "path": "tools/abu_exit_rules_analyze.yaml",
-          "sha256": "28cea8d3a2055793f5792b7db836e497fd138445c2c27e1d02c4179983e395cf",
-          "bytes": 9069
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-indicators",
-      "version": "2.0.2",
-      "directory": "abu-indicators",
-      "treeDigest": "sha256:80c4aa6ac0c2ec7436febc58edb915d0b35e03bee4745d03332a74acd44d059c",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "be84a2da2da4d26b6f0d87f48cf3414f5d03bfd193cc29ed41c335a8c95205a2",
-          "bytes": 1314
-        },
-        {
-          "path": "README.md",
-          "sha256": "14826d88c27f2e148a15306a3193dabfd74ea50629d4dc58aa235bbe6378cda1",
-          "bytes": 5597
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "5daaef7c857a95e196055e3331526a964a0ddeeedb39ca12d1ad51175fa21ae2",
-          "bytes": 6874
-        },
-        {
-          "path": "examples/input.json",
+          "path": "examples/indicators.json",
           "sha256": "eddf4a378a0a8dba7fcf14729a2bbd741c00af71cbf0029a3f5e7e9a404ff9a0",
           "bytes": 1303
         },
         {
-          "path": "index.js",
-          "sha256": "c83b06289f476fd2657475b626756b3abd5a68e72e21167c433d36fc14611b00",
-          "bytes": 530
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "fead0da91e95905cdb5ee380acc77c5e659dc23d83396137dbad87f9c616aaf1",
-          "bytes": 2680
-        },
-        {
-          "path": "package.json",
-          "sha256": "70cbe6104d3c7278dcc3498f016243dd6e08f7a515ace1bed4a17ea098b41b7e",
-          "bytes": 117
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "09e730a76e2d5ccb93558ccefce5098e76775b82e8bd33a4e08f1e7e3790461a",
-          "bytes": 3486
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "c845602074b1f1db7420ea4f813432a2e8e79b051aba24b4750e1119b807bb64",
-          "bytes": 2362
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "4cfba739b32faaeb0672285355ff3ea877dda9d889d3c8b50ee96375abe7dc88",
-          "bytes": 387
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "6d3623d4e3d7e439681fd1e91e85a36adba4bb5c2f4255f23c7c13cb0562e5b0",
-          "bytes": 5073
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-indicators/SKILL.md",
-          "sha256": "b6003ed90c115288aa0850f6b859b414ed2f4ea30f83f407a92548ad17f66dd7",
-          "bytes": 3378
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "d90af27e842fff8242f62b319e2e745b54dac28bc279b19349abb559131418d7",
-          "bytes": 2015
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "73afd4ffa0980f33f1a314dc907816feb0251d2e7441cb9af3f7555d66eec41a",
-          "bytes": 2253
-        },
-        {
-          "path": "tools/abu_indicators_analyze.yaml",
-          "sha256": "161ce97b606a3244198f3e479d2ac0245697a828f6858f63019d24a2a2368cf6",
-          "bytes": 12228
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-ml-features",
-      "version": "2.0.2",
-      "directory": "abu-ml-features",
-      "treeDigest": "sha256:58a52d334d6d0e4933ef2c4dfc354b5e4070715ea14b3e17cca51dec28dd5484",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "40cc385e045811a4a493746518638a6825c8938b57272dbfec46ed2ab27d6045",
-          "bytes": 1306
-        },
-        {
-          "path": "README.md",
-          "sha256": "14715d21b5d5b7a9a71121b78ca9844a56d685ce2be8ee9cd1b1287012f16b05",
-          "bytes": 5504
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "2ba9bd643e06298d89c88a18d34ddc7fc69c93582a322c7bdcb15cfcb68b3085",
-          "bytes": 4428
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "5c8df8b97c847d8bba21a92eab9b8e979bc74565a827cceabe6a89df9482f0e2",
-          "bytes": 1201
-        },
-        {
-          "path": "index.js",
-          "sha256": "3d585d49e9749b29dfecbb07adf3fe41746ac7b1ef457de50899c255991c5aad",
-          "bytes": 532
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "ff42221a8b9de6300697989233ab1de946640fc78539979ebb11699f23afba11",
-          "bytes": 1416
-        },
-        {
-          "path": "package.json",
-          "sha256": "f3d3753bd926c89c82dc9662a4380f8dfb5f3196854d9ae13dd49753718ad335",
-          "bytes": 118
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "3e123a92c853527386c4400d26687502a818b4eb61c53f3599936d73ef220b97",
-          "bytes": 3503
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "0388b19a8d1eaa6d42815f91a7057a5e617f083538659f01e2caab5940394c0e",
-          "bytes": 1651
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "a025783f8427c5cf17e51fc80cc99c0a302207151d9581ce45683f25f3596f22",
-          "bytes": 389
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "2e13d540c3a37a4ae069ea98c5dd39fd8e91194580600be5382d25b6d648c84f",
-          "bytes": 3233
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-ml-features/SKILL.md",
-          "sha256": "25eb3cdace869c7ebd9b7bddad712552f47ebf901de2e12dd55b09a24bbfae0b",
-          "bytes": 2085
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "2672f065c620b008ce5c5e422d06e2ace732215f271b5fd68db74d4a8865bdb2",
-          "bytes": 2036
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "96b88bafdbdf53a2653ea3c7af3a3aa7bbf9cdb4f23ff4e7897e5fd965744e53",
-          "bytes": 1939
-        },
-        {
-          "path": "tools/abu_ml_features_analyze.yaml",
-          "sha256": "a2b84bad87725d757f34a5c501411c4488530c68ab4be5f8ff89423d937426a9",
-          "bytes": 8852
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-model-lab",
-      "version": "2.0.2",
-      "directory": "abu-model-lab",
-      "treeDigest": "sha256:1bd92f57d80ce186ed17cca2162c6a52d039f09051caad187039bdc9ef8015d8",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "aee18f39b44cb0cb9de59a21032db3ad9dfc8dae311d248457eaa2c5a6a4de41",
-          "bytes": 1300
-        },
-        {
-          "path": "README.md",
-          "sha256": "08650c20470f14c35d321e039cd9c535ea3ab6c318da075ae6d82320d58e8e92",
-          "bytes": 5396
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "91157c38a0fa49a0dd2c742a2fb53bb0f4cbd9f994cae8c7719ea1df0b120ed6",
-          "bytes": 4957
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "d76b7e3763d7dd60d1487a6e5a76405a8c3d308b9a592d7ba1c587deef3bd95f",
-          "bytes": 1409
-        },
-        {
-          "path": "index.js",
-          "sha256": "bc09f5a5f7b2c7ddcae800fefc5228a48fd9ea5c9e1901307cef6464bff30d88",
-          "bytes": 528
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "bdfcbb368b70ba5a3095b7eb811e6310f48dc06a45f26c11d82e1b42b0d9f033",
-          "bytes": 1304
-        },
-        {
-          "path": "package.json",
-          "sha256": "aa70b0987f1fbb3f24568cf37a425a745a87ab00af7e198df695842bc0a2bc4c",
-          "bytes": 116
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "476c6e9072ed92b8bf1fc6166f4762377f9e706e682b4309cc4b3d9953e07ef5",
-          "bytes": 3502
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "12704ae09b0b0ce5f683f1660631823b9767bbfadb8dbbff6800ab22464ba207",
-          "bytes": 1538
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "e721d5e87185e95eee478cf46755371b023a4c744130c7d82d30ec7a6aed4496",
-          "bytes": 374
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "b5d8594868d8cf4ac11da48e49f43c70045bad894b9c432a83f5c4e5c7b48c9e",
-          "bytes": 5440
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-model-lab/SKILL.md",
-          "sha256": "825526fb82c3622fa7993f3c89e6c914c4f97f2f88cadeffdbf86a0450a5702f",
-          "bytes": 1974
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "129d27b8a6b0d0a5800fac9016d7a44e139b629a4ff144072859c8473fdc1e06",
-          "bytes": 1994
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "1a6e7a2d002ac3ba704b6ccc50acda58b0fc5591011b65d306886a498b5124b7",
-          "bytes": 2425
-        },
-        {
-          "path": "tools/abu_model_lab_analyze.yaml",
-          "sha256": "00c51971926fb6ae052102f66bec8d0c749189b01b2482577b34b0df3c4b3932",
-          "bytes": 9129
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-moving-average",
-      "version": "2.0.2",
-      "directory": "abu-moving-average",
-      "treeDigest": "sha256:7f84b8c512ee8bfba098778f0be9d499d0dad1f6d68835a238de73561cb71fd8",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "0fc6ac7204fd844697d4ac258a9f040c889702d448a175d505ebcb6eed1cbf96",
-          "bytes": 1314
-        },
-        {
-          "path": "README.md",
-          "sha256": "85ac4553e6b35a3c3a748cf524a46222440ca109509e07d54a727ba87c77310e",
-          "bytes": 4443
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "ff074e7264ff1dca4644ca358719ba98031025407b612a91962cb6130c9548e7",
-          "bytes": 3735
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "e67d60594549487988dc36d2f3e5d586595c1e80ba71fa4d87f635db275576c8",
-          "bytes": 1130
-        },
-        {
-          "path": "index.js",
-          "sha256": "a3f38a9bef1075830c2142f60445d476950c160bb8517562dde3204d3c744bea",
-          "bytes": 538
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "526564c57e5462cda8f684f4090de9e2911aa1c92931ef2c1e9ae6d154fa508a",
-          "bytes": 1204
-        },
-        {
-          "path": "package.json",
-          "sha256": "e9923316eb857dacb68ee8741e1b5b5724584af645717062772f8d00cabaed77",
-          "bytes": 121
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "5c1b830a81f93a5c53a9060eccd811ba8943216c98204723a6c40477db29fd0c",
-          "bytes": 3432
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "c9466ba261300c8762c369cf5cff81d9854b6e5931a9a6ca5d996282c6dc3d37",
-          "bytes": 610
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "fbc4faae6d3e54a60cdd721fc466874bc50891a4e7b8e3e52479e9adaa4dd1e7",
-          "bytes": 383
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "71b7216a3526605a3831d0b91e3efd81cc6d422875ec8235e2eb535b652b7cc2",
-          "bytes": 2380
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-moving-average/SKILL.md",
-          "sha256": "0ae904646911710fe6186e56c768a35c6eee04f924019f24da2da7911f2e33a9",
-          "bytes": 1867
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "f5895e7ce5c6616378593ba5a1f256efa06c6a2f687d2732e43b2c61f7ec099b",
-          "bytes": 2099
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "6a79e3e24d558f96497b91ff9e7b1a6b2172174cae6140a067f56379d55dd058",
-          "bytes": 1442
-        },
-        {
-          "path": "tools/abu_moving_average_analyze.yaml",
-          "sha256": "ed25006b034d480da45e5cd9a8f2b835ea7a2b0cc85aa02f5a6652fbdf219e4e",
-          "bytes": 7468
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-parameter-search",
-      "version": "2.0.5",
-      "directory": "abu-parameter-search",
-      "treeDigest": "sha256:439fb01b36e0dc65967d28d510fa05e0f330396d84ae9834ed90dc7d9c5ba949",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "d8b1d9053fe24ca541e66dac7781da6d6f6126cd2b48bd62dedfe73d94d10b07",
-          "bytes": 1310
-        },
-        {
-          "path": "README.md",
-          "sha256": "354bb0e66b9f752315b998d215265ddf1bab5349db8d64f988dfef7432ae1d86",
-          "bytes": 7644
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "d74d46bb8a6029470bb4ceea84960c8948a1df70f7ff80c63f739cd03b339ac8",
-          "bytes": 5846
-        },
-        {
-          "path": "examples/development.json",
-          "sha256": "6daca4e9ec5a13958ba368ec5409c1f86f3ef798641e0767f8ce95af15194521",
-          "bytes": 741
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "8e7887cfc0624e139063a017b340e010d663a4f70430ea341ec4e6314b4a34f9",
-          "bytes": 1530
-        },
-        {
-          "path": "index.js",
-          "sha256": "a5cdfb9f3b6a26f5c511ab64ec2e0b4b9eda9b7c77b34da55e33e5b6e5cb6b5e",
-          "bytes": 542
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "58770f0ec41b44b46b8d091fdd2d444287ca56b4d969e781bcf7b1272a486ad4",
-          "bytes": 2246
-        },
-        {
-          "path": "package.json",
-          "sha256": "311c38595325fde882d16a5932ee1673bcb7ef76fc2fe4b7ae9834c50d5eddf4",
-          "bytes": 123
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "2002e73a75947d155e7806be40540a35f82d5a5b7d5346f218baf2a48003b359",
-          "bytes": 3767
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "76d653ec9bb46c22479f7210743b13567c0ce0eb089e54b04fb1c810b7a41ed5",
-          "bytes": 1522
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "1e929f948138e8fca603d678e7aa22b86dc06b4ce33fb34fa03daf4eade64ab2",
-          "bytes": 404
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "e47aa4faa51f78f159863b8ee2b2c8d65bbb0961f68b1346eff70613f27aa783",
-          "bytes": 7519
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-parameter-search/SKILL.md",
-          "sha256": "cf3c7af66ad6c89594ff7998023494a7e11bb58369ac1826f494cd02ca1dfedc",
-          "bytes": 2446
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "5d46117f22003e67419ce8911f0ebcc9b7c09cb4bab30499db43871a30f5123f",
-          "bytes": 2279
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "1cb77f4bde9554177333d019115771082565ed92bce7d4800376000a8b508794",
-          "bytes": 4685
-        },
-        {
-          "path": "tools/abu_parameter_search_analyze.yaml",
-          "sha256": "7dd1cc1894c05fa209a5a781c7eb7d2e1e078e4667a85597fecd56a25101a216",
-          "bytes": 10727
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-position-sizing",
-      "version": "2.0.2",
-      "directory": "abu-position-sizing",
-      "treeDigest": "sha256:f0ae98684086b22a26c899add75db6af6f5b0f23fb5c17639cd854c76b463ff2",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "662a81da4ec3b2e25d2ff7c5aaeed4505e4cf63f0e5ecf02b774226ba432f4e1",
-          "bytes": 1304
-        },
-        {
-          "path": "README.md",
-          "sha256": "8df0b55a92548a8be505ff283501e5a3986f818cecad93628ba47f02726f5931",
-          "bytes": 5930
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "e38a02a5ea7a2046b681b4aa6b504cadbd4645c736663b99cafac1f6fa8e302d",
-          "bytes": 5457
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "c7c4b274d3db7c94ef18ceb9d1ebdf6c39de38f0a489f1e6356dc26d0e634e8d",
-          "bytes": 1269
-        },
-        {
-          "path": "index.js",
-          "sha256": "558286a8f51275da780f954c876abc89f2dfadf1c51560230e50b097164d2b6f",
-          "bytes": 540
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "1b1eda86aaa152328aaffd129e4198dda3fc40512988fcf0e99e12c0eefbdda0",
-          "bytes": 1547
-        },
-        {
-          "path": "package.json",
-          "sha256": "07290d78676d72eccbaf59ce9de0cb37736d8be8bcf2e9f71cd180d5fc324e87",
-          "bytes": 122
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "58a7d1d55d4a85d08ff2dde8d3596f6b1865dca562586f1782c0adad8f44147a",
-          "bytes": 3510
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "1e80449c37acec3648119416a5dd7939aba06fe26c57efe6da6e46da343ed767",
-          "bytes": 1656
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "ec23d0a837d02478dbcdc5f446ba391adee2cbbd603876aa2b011905a0cb56fb",
-          "bytes": 398
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "43b0697a2e6480eac32fde8b787f067b13160625de692fb0935fd09352f762f3",
-          "bytes": 7040
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-position-sizing/SKILL.md",
-          "sha256": "1a8fefdff7ffb72189288962858dd922f0e2d56ffb9f6d239dfe4dd1235c8416",
-          "bytes": 2233
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "cdabaf5041ab99335f2f4b5048317ec28fd0035ed3d72c0da1d4c555b905bf0d",
-          "bytes": 2120
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "dd47e265b8692af2427f6d0c98da5db9d26aad10d99a9f8b93b86ddee42d96af",
-          "bytes": 3166
-        },
-        {
-          "path": "tools/abu_position_sizing_analyze.yaml",
-          "sha256": "179fba4d15125a55a78d0b244f4ef242d31bc6fbc2c7b1a0f7a6f62363772b3a",
-          "bytes": 9895
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-price-structure",
-      "version": "2.0.2",
-      "directory": "abu-price-structure",
-      "treeDigest": "sha256:f1d025d832829e4743ec2e50cd26665e5003759e5913fec33f32839bbf283a6f",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "b473b63238e179dedf8a8da5a5b4abb4c6cb7688d6a5578874ed01b441cc8177",
-          "bytes": 1306
-        },
-        {
-          "path": "README.md",
-          "sha256": "369c097f113aab27b0406c7599016e2aab4eb12347e7c2bfda5ff556ad0bda5e",
-          "bytes": 4171
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "e8ea025ea9a8a241cab1dd3ae626d2889d3de9f7c84b1dd40ec29e3b3b5a2563",
-          "bytes": 4347
-        },
-        {
-          "path": "examples/input.json",
+          "path": "examples/price-structure.json",
           "sha256": "8329bb9400e0efde347c094b1b6c919926740ef5b08554a4a7ee436a1ae3f7c0",
           "bytes": 1164
         },
         {
+          "path": "examples/similarity.json",
+          "sha256": "0e5c1bfb1613f52828792bd0f1b53dd7f60346b5f657993d05b997fbf8ec15e2",
+          "bytes": 1575
+        },
+        {
+          "path": "examples/trend.json",
+          "sha256": "b5a717c3c3cbab8cc209cfa4888bc7337c2e52c8e5c8970d6133525ecec60b78",
+          "bytes": 1141
+        },
+        {
+          "path": "examples/volatility.json",
+          "sha256": "c75ca622b827c48f5aac5ff2ef2d375c019a90161ec8717d01d22c40fcd914d1",
+          "bytes": 1177
+        },
+        {
           "path": "index.js",
-          "sha256": "58a539531b9d42129a021a6bf4293f01f8ffe18ec876607c74ad4dfe569e7a14",
-          "bytes": 540
+          "sha256": "ed19fba76ed244f72e1bd31c7c8b10d9bea90d079806671dcfb3306c39d6ea86",
+          "bytes": 1305
         },
         {
           "path": "instructions.md",
-          "sha256": "74bc48778c2aa2833f1a68e9d9fb761bfe35d993b14c98259396f1f3284bde1c",
-          "bytes": 1296
+          "sha256": "1ab32e922ad497455020ae46958caf897814d91f3a10ca7a26c41b8d6e6e4e55",
+          "bytes": 1250
         },
         {
           "path": "package.json",
-          "sha256": "b7392996c9539821081ebf89f1cde6ae4e78d0766a199e0c3112e158d6297504",
-          "bytes": 122
+          "sha256": "d3dab62563bb637cfd9ae88d34b4d186fcafbee3db0f0d8825c381d56ae8f617",
+          "bytes": 113
         },
         {
           "path": "plugin.yaml",
-          "sha256": "91c2921abd3c07165dc975e1e89906a87507c4d34f163d2f275596ed9e8e6b3c",
-          "bytes": 3546
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "2081d0f12400216618f002d9cd51e42938911bfcbc0ef29863bab6b27597fc5e",
-          "bytes": 739
+          "sha256": "804ee0c83ae984c011821fbddf787a5716c789d94beaadcd1c0afa6bdfd2b6bd",
+          "bytes": 5411
         },
         {
           "path": "requirements.yaml",
-          "sha256": "fb2aeff19d29530fbe4a51ce9bf6adb8cd9498bac5c4ddab2d700b69ea97f8f6",
-          "bytes": 413
+          "sha256": "58f204dc1204cf5eb8a152d871e97ba5d0b2255e50597d10e2530e603e74d710",
+          "bytes": 418
         },
         {
-          "path": "scripts/baseline.mjs",
+          "path": "scripts/indicators.mjs",
+          "sha256": "6d3623d4e3d7e439681fd1e91e85a36adba4bb5c2f4255f23c7c13cb0562e5b0",
+          "bytes": 5073
+        },
+        {
+          "path": "scripts/price-structure.mjs",
           "sha256": "c71698ed4b4a6bcfdad7aa70914d3f14b637c3c0076a522de81b1ba2051175da",
           "bytes": 4360
         },
@@ -824,218 +95,92 @@
           "bytes": 10092
         },
         {
-          "path": "skills/abu-price-structure/SKILL.md",
-          "sha256": "d583614b889c7fc6150e9e63218065a97074d8a5edbb2875b2fa62ebf6a43628",
-          "bytes": 2010
+          "path": "scripts/similarity.mjs",
+          "sha256": "15b8bfb439e26a79ca83dec242268af990d6b0c70014141abcee86fe424c1aed",
+          "bytes": 4801
+        },
+        {
+          "path": "scripts/trend.mjs",
+          "sha256": "7eadccda50955504c06445ee0e958ec1586f8c4c44edbabf375f9ad34323cfa5",
+          "bytes": 3323
+        },
+        {
+          "path": "scripts/volatility.mjs",
+          "sha256": "336c0f67d09b5336edaca3826ffcad1d23e61e8a05cfb52f91c7d0d9195e1608",
+          "bytes": 3886
+        },
+        {
+          "path": "skills/abu-market/SKILL.md",
+          "sha256": "7845652d8b43a2c227c9827b977532989302fc01da8d906d28393ddd75acced2",
+          "bytes": 1814
+        },
+        {
+          "path": "skills/abu-market/references/indicators-method.md",
+          "sha256": "1cc4a0dfb2ab28595029734e009db24c08c519c1dc59502b55d0718b6ae1415e",
+          "bytes": 2591
+        },
+        {
+          "path": "skills/abu-market/references/price-structure-method.md",
+          "sha256": "61421d2f9323795d2ddad305d4aad164e1d2a02b250bf614246898f4c9232056",
+          "bytes": 1008
+        },
+        {
+          "path": "skills/abu-market/references/similarity-method.md",
+          "sha256": "fb1a3c750b0af1ddfca39bf67d7dc3e192acd87d86c517b9831712399f141816",
+          "bytes": 991
+        },
+        {
+          "path": "skills/abu-market/references/trend-method.md",
+          "sha256": "0c20dbeaf1c9acc28fef492ae8da4c22f6e34305fd345f9de7cc25356605c015",
+          "bytes": 952
+        },
+        {
+          "path": "skills/abu-market/references/volatility-method.md",
+          "sha256": "7d7e080de931732113d725c37d476b8958b5a1b273197ee31a88d19e09987909",
+          "bytes": 2493
         },
         {
           "path": "surface.lock.json",
-          "sha256": "53ccf4e286880aafe4df3198531851b571c229a10b86616d9d186f9331dd87e7",
-          "bytes": 2120
+          "sha256": "152d93056e55040f1f1c924d37eee68c1f033198ed88a65eb203355f620e9e1e",
+          "bytes": 6454
         },
         {
           "path": "tests/baseline.test.mjs",
-          "sha256": "763ab094128d9d2db1f1189a09f7a8286eb6b77779f82223a9cd1d5a02466558",
-          "bytes": 1917
+          "sha256": "1aa253f225210f749a71e9188cc852f1773e4cbd301e24959c83daf82ded0a31",
+          "bytes": 10129
+        },
+        {
+          "path": "tools/abu_indicators_analyze.yaml",
+          "sha256": "161ce97b606a3244198f3e479d2ac0245697a828f6858f63019d24a2a2368cf6",
+          "bytes": 12228
         },
         {
           "path": "tools/abu_price_structure_analyze.yaml",
           "sha256": "b9bbdffb10049c23121a308b963f895b5642294c2b64cdd1d223371d7d95576f",
           "bytes": 8404
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-seasonality",
-      "version": "2.0.2",
-      "directory": "abu-seasonality",
-      "treeDigest": "sha256:56bd9c5864cbee90f7bc416276ae2c712d9e91d50bc60ec049572e648938169e",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "0fc6ac7204fd844697d4ac258a9f040c889702d448a175d505ebcb6eed1cbf96",
-          "bytes": 1314
-        },
-        {
-          "path": "README.md",
-          "sha256": "1d41cb51b55e016cbd269eb13e4a31125e7bf1b674efb569e2b96934923bbb19",
-          "bytes": 4510
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "924d98c50211e9133cfb0b923e9c9d747530c8b834ff98a4f871dcdce89691e3",
-          "bytes": 3523
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "55b503a10e51ec4843d0cef6af92f7826ec099a9e9226bd90b7354517356d48c",
-          "bytes": 970
-        },
-        {
-          "path": "index.js",
-          "sha256": "ea44df08e28648236ce374a4cc6aeafdbdedd8637a73ed29fd8bcda10c34d12f",
-          "bytes": 532
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "e5f6e6f06df5a95031c599258081c86df0e09b44b61b53536d871758fa232eab",
-          "bytes": 1226
-        },
-        {
-          "path": "package.json",
-          "sha256": "755b925ec6e7d91fc7756526b5ac56b2c1a610031d3969cd36bc65315243ea22",
-          "bytes": 118
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "832c0394aeffccf1504538a349d7d86a1587226c50668e16420f623f4da753c8",
-          "bytes": 3474
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "1d5713acf6ed63e05b817ff564c0d8dfd737bf11cba201a62dd467181cc54485",
-          "bytes": 579
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "bb3f3fe14d7ea9addb83e38fd336175c89c144b5812ff32ddda276707c608ba1",
-          "bytes": 392
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "455cc20fc203111d4c79ea01f028d716b744f77d791d583cb4cae33c16260d2a",
-          "bytes": 2284
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-seasonality/SKILL.md",
-          "sha256": "edf8297ae8fed51743b24758694e78b6f3c8784614f52c4241b93f0478b00be0",
-          "bytes": 1888
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "a39e462d8c37486b1694e07f0fca80083ef10c34921d14ad0075bd32e045ae36",
-          "bytes": 2036
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "87b744124da4a3ac3a61770ead9e13998a3e316c164abb12ddcd16ad8f096875",
-          "bytes": 1676
-        },
-        {
-          "path": "tools/abu_seasonality_analyze.yaml",
-          "sha256": "1566d442d1634edd53b914d03c3bcd46ad09d7d58cf2d496848c17931d7cb324",
-          "bytes": 7448
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-similarity",
-      "version": "2.0.3",
-      "directory": "abu-similarity",
-      "treeDigest": "sha256:8f8b18cd130885e4c9af118de652e6a861619f95d2046d903cb9e707f930b73a",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "ad4e92cb858457b71a0ffea763454f9efb8924b9407174a02013c0a0f6fe8199",
-          "bytes": 1310
-        },
-        {
-          "path": "README.md",
-          "sha256": "94d5a20706dcb46c113006970de8ac20e21b78127d35d9ff293615d6c1823a9d",
-          "bytes": 4645
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "d09700ac93fd5bcf7daec97bee85a7ca8d1223317b2e7eb9e6e477189a120b26",
-          "bytes": 4783
-        },
-        {
-          "path": "examples/input.json",
-          "sha256": "0e5c1bfb1613f52828792bd0f1b53dd7f60346b5f657993d05b997fbf8ec15e2",
-          "bytes": 1575
-        },
-        {
-          "path": "index.js",
-          "sha256": "fa1229c6c5029f8109ee1341b82a01f865317b0d5069696879696177c4e4338c",
-          "bytes": 533
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "1f30ab0db61212a6d60d11f73f84378905e0d0b8bf032461f3d3ecaba4ec6df5",
-          "bytes": 1529
-        },
-        {
-          "path": "package.json",
-          "sha256": "93d26505442dfb19f5cdb39bd461b1f86b0522fd8a57f6cd5401b5175ae6ab87",
-          "bytes": 117
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "7e9d6bdb87618e763c4eae538ee85f17d45383e6fc085812bb344742019c0d19",
-          "bytes": 3657
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "d3fa25a12a3ddf8e2f0405eb24e253e02a64d3506d0394e957e7618aa7418883",
-          "bytes": 809
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "d567ddf806033e0c93d7618f6fde40a86457eeb787fafb468e9377c92fbb05d1",
-          "bytes": 383
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "15b8bfb439e26a79ca83dec242268af990d6b0c70014141abcee86fe424c1aed",
-          "bytes": 4801
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-similarity/SKILL.md",
-          "sha256": "31bf78069085c003290c5f476e4d15a4812aef589293dacfbc3d5a14f180b6e4",
-          "bytes": 2185
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "bf320fe3f847b91dcf63da494e49d370fc6add0e6e1ae799799e2ac25c1c20af",
-          "bytes": 2015
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "ab06e38617fca9dd975e1782e6aef44f0fa983d1636b69ef714beafa862560ed",
-          "bytes": 2187
         },
         {
           "path": "tools/abu_similarity_analyze.yaml",
           "sha256": "539f758cbfc3a55635b1bf6e593aa3b5f6a412cc01b2be18d7603f483f183f3c",
           "bytes": 8901
+        },
+        {
+          "path": "tools/abu_trend_analyze.yaml",
+          "sha256": "b80bec0c4a8a14d198a4f238febe797d187b7876f0566f633081a24cfada5307",
+          "bytes": 7721
+        },
+        {
+          "path": "tools/abu_volatility_analyze.yaml",
+          "sha256": "8f0e22006eaf85444875a750ccc35bfd6482e7404540354091b77f496a9e48f4",
+          "bytes": 11377
         }
       ]
     },
     {
-      "id": "sesame/abu-stock-screening",
-      "version": "2.0.2",
-      "directory": "abu-stock-screening",
-      "treeDigest": "sha256:7578636c76d02b97134147871512a9f9c552d549363a926d19fab3b5231871cb",
+      "id": "sesame/abu-ml",
+      "version": "1.0.0",
+      "directory": "abu-ml",
+      "treeDigest": "sha256:05caab285fb108270211eeec7ffb0c576b68477e191cc4cb6d81f378a81a5bc1",
       "files": [
         {
           "path": "LICENSE",
@@ -1044,151 +189,68 @@
         },
         {
           "path": "PROVENANCE.md",
-          "sha256": "d8f30cdc24b7d2180efb0f17ed50d10363bbd4fcbded4b8629427eb6a4e8b4c8",
-          "bytes": 1314
+          "sha256": "3a8221244a71976f6bfbdba52be7f5993244fc4bb49605bf2b6451466c15ce80",
+          "bytes": 1839
         },
         {
           "path": "README.md",
-          "sha256": "992cd6325969fc121d9fabb10417205fface3ee2ae72d667e37c78f312075a49",
-          "bytes": 4420
+          "sha256": "d020b78c6e72b86bcb02875202c58298beb4c2c1a6867df835e0ac258651fe34",
+          "bytes": 1817
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "2c1ee0f702e63313f8bac6b2826f40d9c8e7e4b8db57b00ef9718a3dfe8657dd",
-          "bytes": 5633
+          "sha256": "f475bc05aaec11fc67242fc8193600446e76fe34dc1ec2037441215d725f5e9b",
+          "bytes": 13559
         },
         {
-          "path": "examples/input.json",
-          "sha256": "26d51b34beb45b2b35baa27e58f5d14f82e1ebcb695b8c458a60c1041c2ba4a6",
-          "bytes": 1974
+          "path": "examples/ml-features.json",
+          "sha256": "5c8df8b97c847d8bba21a92eab9b8e979bc74565a827cceabe6a89df9482f0e2",
+          "bytes": 1201
         },
         {
-          "path": "index.js",
-          "sha256": "2ebc1e78fb172a04ba3e5974b80f4e34efa00caf1c76b5a5da8eb6a73565a83a",
-          "bytes": 540
+          "path": "examples/model-lab.json",
+          "sha256": "d76b7e3763d7dd60d1487a6e5a76405a8c3d308b9a592d7ba1c587deef3bd95f",
+          "bytes": 1409
         },
         {
-          "path": "instructions.md",
-          "sha256": "32af291586092125131e383e888efa632e9ce7412227975d8f101aeb522386ea",
-          "bytes": 1250
-        },
-        {
-          "path": "package.json",
-          "sha256": "f0c3da601a1143e51fbd69c3a94fbb32ffea7862c5d23a034fd12f589d6cde85",
-          "bytes": 122
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "dac64c7ecd72291bbb6ac0c37e3a898cdcc29ab26261310c8c3641fe0bc992c5",
-          "bytes": 3499
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "fd288ccbae7f05cc2a7b5690d8d69aaa1acf180d01e6361fedd5c86b3db87ef3",
-          "bytes": 881
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "a7299f27cf3f7c598c206a3179e8e7b012161962bfd31e03753db91cb85bef19",
-          "bytes": 404
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "25455dfa1aadba49a5f55a44dfc4a19217735332689dddbc10bf6acb121963a0",
-          "bytes": 6228
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-stock-screening/SKILL.md",
-          "sha256": "cd2fa9996ec5127159944e9db3fbce00dca4cb031d855e1afc5c43f70c92e24e",
-          "bytes": 1973
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "7d01821d9a18efbd9d34dddc3accda5b4fca0be1caa1a37632c1a0e77fbdf226",
-          "bytes": 2120
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "649534c09d8267cfb5dcf028adc508ac627cd8a09261554f6ae451a9b53e1459",
-          "bytes": 2650
-        },
-        {
-          "path": "tools/abu_stock_screening_analyze.yaml",
-          "sha256": "d54a53279069a6e1b0fe7aba0248e91399d639e897bb82f64608b4d86fc047c5",
-          "bytes": 9597
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-trade-judges",
-      "version": "2.0.2",
-      "directory": "abu-trade-judges",
-      "treeDigest": "sha256:72f26628334ea363a4f9d377bdb18cd2007834e82e66d9866d896443f6a3956c",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "5aa49ad241c9e80de6f036726247246c8ebe51d5738f9939206c1d415a4ed3b2",
-          "bytes": 1302
-        },
-        {
-          "path": "README.md",
-          "sha256": "7c01648692b842af08f2b6c1476162c4347e6bca92d0f95a85eda20c60783daf",
-          "bytes": 5300
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "25d1ba79dae516722d6b90359aeee3acdcc918bae076642bf02ff7c02ab318f7",
-          "bytes": 5027
-        },
-        {
-          "path": "examples/input.json",
+          "path": "examples/trade-judges.json",
           "sha256": "f21b074c242851772fa222951f4eba3f1b1526ef8d67bc5143a96cefbffabc67",
           "bytes": 1496
         },
         {
           "path": "index.js",
-          "sha256": "8dc8745fa935fc8a540ce13c029e73f1fe2f440bdb5c4cbcf00501e44741ec26",
-          "bytes": 540
+          "sha256": "b82747d2416d3f61d5ca08bfeb644cdb6a15fb4052e9693b0eb4f44a416daa18",
+          "bytes": 991
         },
         {
           "path": "instructions.md",
-          "sha256": "a3d260ba4b4e07a24c75ad1850b9a8798cda41a6621ecbca76a0c5a4044147b7",
-          "bytes": 1252
+          "sha256": "5eb4ebfd764296489f1840f1e2463e88b57f05976948dea9d0d811670c2fb376",
+          "bytes": 1075
         },
         {
           "path": "package.json",
-          "sha256": "c87d54b13447cb34b9e4c5596a170f0a63505822c3285a8e39827a6b814899cb",
-          "bytes": 119
+          "sha256": "175bac351d71b62ea783e010cec65acfce878b7991d39c731f2b763e22abac97",
+          "bytes": 109
         },
         {
           "path": "plugin.yaml",
-          "sha256": "512ba2f9fac49c90fca4365720b2806db14da68dbdb2a1f001e85304263b77d7",
-          "bytes": 3502
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "35ce27219d9e78e4002f908d798c77685d99fc9435d08f69bc8f6887bdb46ce2",
-          "bytes": 1333
+          "sha256": "13beedfb7ea5b0f0e64bc767dca1cf02c0a0bf12e5faf4744c992ac3df932488",
+          "bytes": 4469
         },
         {
           "path": "requirements.yaml",
-          "sha256": "834e59f35ff098ebe0df80399bacafedcbdfe75a285da2aed1bc264df44509a9",
-          "bytes": 383
+          "sha256": "9278cd52c78fb92dde9a1cec68b842ef55901379d2a3d0c70bdaa4c43326164a",
+          "bytes": 374
         },
         {
-          "path": "scripts/baseline.mjs",
-          "sha256": "782f2ea7fe5a338bb6a10a2ba24c75b767ab78f79bcc545c900847dc2e0a8460",
-          "bytes": 4298
+          "path": "scripts/ml-features.mjs",
+          "sha256": "2e13d540c3a37a4ae069ea98c5dd39fd8e91194580600be5382d25b6d648c84f",
+          "bytes": 3233
+        },
+        {
+          "path": "scripts/model-lab.mjs",
+          "sha256": "b5d8594868d8cf4ac11da48e49f43c70045bad894b9c432a83f5c4e5c7b48c9e",
+          "bytes": 5440
         },
         {
           "path": "scripts/runtime.mjs",
@@ -1196,19 +258,49 @@
           "bytes": 10092
         },
         {
-          "path": "skills/abu-trade-judges/SKILL.md",
-          "sha256": "97ce9deca20afc053895b5ef409376932d87a081a6821032d65abf8b22bdfab8",
-          "bytes": 1940
+          "path": "scripts/trade-judges.mjs",
+          "sha256": "782f2ea7fe5a338bb6a10a2ba24c75b767ab78f79bcc545c900847dc2e0a8460",
+          "bytes": 4298
+        },
+        {
+          "path": "skills/abu-ml/SKILL.md",
+          "sha256": "12f42e711b2378cae5f2325723194d263bf2dbbc80d732b4c8211e05a339524e",
+          "bytes": 1523
+        },
+        {
+          "path": "skills/abu-ml/references/ml-features-method.md",
+          "sha256": "4f1aab56cdb7d0b86af302b6b37cb822ab4658aa71bf2894a462c744f730672c",
+          "bytes": 3647
+        },
+        {
+          "path": "skills/abu-ml/references/model-lab-method.md",
+          "sha256": "1fd21e256d11d160bbaedc3a44d2b28e50b131ac2611c25f179e2d514ecaf0a6",
+          "bytes": 3467
+        },
+        {
+          "path": "skills/abu-ml/references/trade-judges-method.md",
+          "sha256": "e32a055b9321b4bc75efd8860a591b5da92a7cd7dcaa0f5f41b482ff493e6b0f",
+          "bytes": 3224
         },
         {
           "path": "surface.lock.json",
-          "sha256": "b305e53ec7c2ff32e8e7c61384266ccaf807eab3ecace8846636bd63ecb3a8dd",
-          "bytes": 2057
+          "sha256": "96cffa17654c730ba7dd9a20f98c62568c9a04a26afeb34e80b276a67428ac08",
+          "bytes": 4148
         },
         {
           "path": "tests/baseline.test.mjs",
-          "sha256": "ad29b8e7b2668a95d02c32c09e378ba27783412028a3e517d13054515e0bde96",
-          "bytes": 1430
+          "sha256": "4d44f5f0b4e9d4208e97f7094541cf36334e2117e018bb91a689b70d4ddb3392",
+          "bytes": 5822
+        },
+        {
+          "path": "tools/abu_ml_features_analyze.yaml",
+          "sha256": "a2b84bad87725d757f34a5c501411c4488530c68ab4be5f8ff89423d937426a9",
+          "bytes": 8852
+        },
+        {
+          "path": "tools/abu_model_lab_analyze.yaml",
+          "sha256": "00c51971926fb6ae052102f66bec8d0c749189b01b2482577b34b0df3c4b3932",
+          "bytes": 9129
         },
         {
           "path": "tools/abu_trade_judges_analyze.yaml",
@@ -1218,10 +310,10 @@
       ]
     },
     {
-      "id": "sesame/abu-trade-metrics",
-      "version": "2.1.1",
-      "directory": "abu-trade-metrics",
-      "treeDigest": "sha256:ad68dab706ac583bf9b5ee004cbdfcf396f9d90252d0d31a77abe767d2dcfdb9",
+      "id": "sesame/abu-risk-eval",
+      "version": "1.0.0",
+      "directory": "abu-risk-eval",
+      "treeDigest": "sha256:3022ca07850b367cd01e6042e17d423b74f5f6cc48d2cc4f78d3273c4c379859",
       "files": [
         {
           "path": "AUDIT-PROVENANCE.md",
@@ -1235,63 +327,73 @@
         },
         {
           "path": "PROVENANCE.md",
-          "sha256": "c9e3ba274c1ec5f9fe6e073b946f2e3f6e23c619dacaa97f102cd68416282709",
-          "bytes": 1679
+          "sha256": "b921bd1e323b55996426bad145fae625aa5e5d17f5c4f3d4326e0626892a2653",
+          "bytes": 2530
         },
         {
           "path": "README.md",
-          "sha256": "77ffc04f17e37e09d29981e3c580f20dfb17c2f99a040c8e224c0661d8187362",
-          "bytes": 7864
+          "sha256": "28fc78365aac46012f37a17fcc365ea10d583051fbe7b8601e00f7a67513910d",
+          "bytes": 2398
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "c19ef6d3cf6c702887290fad04084322ed3b1114e9ec7d3dd49f3504d503213b",
-          "bytes": 4841
+          "sha256": "3e2116ed09d1bba54ffc3305951496a9bd68fb24971c41e0cb5839fbaeaae692",
+          "bytes": 24878
         },
         {
-          "path": "examples/audit-input.json",
+          "path": "examples/audit.json",
           "sha256": "6ce2895ce6dc4c8a9eb2d6d4edf3506c0dd67570ca2be53751e3fb0853f09553",
           "bytes": 1303
         },
         {
-          "path": "examples/input.json",
+          "path": "examples/development.json",
+          "sha256": "6daca4e9ec5a13958ba368ec5409c1f86f3ef798641e0767f8ce95af15194521",
+          "bytes": 741
+        },
+        {
+          "path": "examples/exit-rules.json",
+          "sha256": "0d76aec1cf02c04e2353f51270a58d9439b8eb806fd1efefc18a3efd9f2cb074",
+          "bytes": 1143
+        },
+        {
+          "path": "examples/parameter-search.json",
+          "sha256": "8e7887cfc0624e139063a017b340e010d663a4f70430ea341ec4e6314b4a34f9",
+          "bytes": 1530
+        },
+        {
+          "path": "examples/position-sizing.json",
+          "sha256": "c7c4b274d3db7c94ef18ceb9d1ebdf6c39de38f0a489f1e6356dc26d0e634e8d",
+          "bytes": 1269
+        },
+        {
+          "path": "examples/trade-metrics.json",
           "sha256": "f243cacac4c46a71f51e4e6ea63009a26c1894a01f6244fd26229e6f9c2386b4",
           "bytes": 1205
         },
         {
           "path": "index.js",
-          "sha256": "76caca4f228d97620fcd54e13b39d63e3f5031fb56ac7623c40f7c27a5810fb5",
-          "bytes": 939
+          "sha256": "51160c1e3d98ff08da2ed9c2142af0a196073f230ff09f753861fcaf3c51d112",
+          "bytes": 1371
         },
         {
           "path": "instructions.md",
-          "sha256": "6d6929231380368f34ab2180817a77bd8210839fa173b53ddccf0a21fb43cbae",
-          "bytes": 2146
+          "sha256": "3b7acaafed2404e66bd3034663f0a31bebb0078a371241cac4751ed37fc3187d",
+          "bytes": 1491
         },
         {
           "path": "package.json",
-          "sha256": "51cb1476c9d4fa17c930bafb36b6deb9009837e350f3d1cc8782a887f5fbe06e",
-          "bytes": 120
+          "sha256": "16f42c87ab7f659dfa7787e60718b670f5a02be2455ab6f8d72e6a0d55bf5f4e",
+          "bytes": 116
         },
         {
           "path": "plugin.yaml",
-          "sha256": "296993c4f0033e0995b9ba09b7fe9c7e89558fff7196542298ce99d8db775015",
-          "bytes": 4338
-        },
-        {
-          "path": "references/audit.md",
-          "sha256": "77138894fa45849e1d4f248b7566292cf2f7ed91008a15b8408668eff846484b",
-          "bytes": 1408
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "e99e0f6bf9a4b258e134d0cda6478d0cc391e7d3ccd2db3ac583eb3663184baa",
-          "bytes": 1757
+          "sha256": "e0666b56101c9eb6481ebe0d3b83f080cfed50de8c73d40eca2c1c98f5b83c41",
+          "bytes": 6029
         },
         {
           "path": "requirements.yaml",
-          "sha256": "ce554e9e5e0fb9e21ae045c6008809b2d3ba949589b516d4a652b18cf7e1720b",
-          "bytes": 402
+          "sha256": "aabd0bbb2ee9487b482a4631c2b44968615d0fa1df599e484607118ee830cd02",
+          "bytes": 466
         },
         {
           "path": "scripts/audit.mjs",
@@ -1299,9 +401,19 @@
           "bytes": 5652
         },
         {
-          "path": "scripts/baseline.mjs",
-          "sha256": "89950a67eb4c6eeadc414963bf9f6dcab366b0141f82df264bf3a85d336a74a1",
-          "bytes": 6542
+          "path": "scripts/exit-rules.mjs",
+          "sha256": "d62104e7c885b223f8e38b8b5332c2bfc0cd9b65f1c06136147732fc74ff3bf6",
+          "bytes": 5007
+        },
+        {
+          "path": "scripts/parameter-search.mjs",
+          "sha256": "e47aa4faa51f78f159863b8ee2b2c8d65bbb0961f68b1346eff70613f27aa783",
+          "bytes": 7519
+        },
+        {
+          "path": "scripts/position-sizing.mjs",
+          "sha256": "43b0697a2e6480eac32fde8b787f067b13160625de692fb0935fd09352f762f3",
+          "bytes": 7040
         },
         {
           "path": "scripts/runtime.mjs",
@@ -1309,34 +421,69 @@
           "bytes": 10092
         },
         {
-          "path": "skills/abu-trade-metrics/SKILL.md",
-          "sha256": "ae85b995e92c4caae591138f181c9ff47b148b47a4da0d73e00bb52a5a1fa196",
-          "bytes": 2798
+          "path": "scripts/trade-metrics.mjs",
+          "sha256": "89950a67eb4c6eeadc414963bf9f6dcab366b0141f82df264bf3a85d336a74a1",
+          "bytes": 6542
+        },
+        {
+          "path": "skills/abu-risk-eval/SKILL.md",
+          "sha256": "e66a8cea017898cf404ab95a71ef33ce36564178d1924e2c0fda28e43c4b49e2",
+          "bytes": 2058
+        },
+        {
+          "path": "skills/abu-risk-eval/references/audit-method.md",
+          "sha256": "8161ab45a5cdff0bada52f9b4395c37953852428e4722d2cad7647ae38086f55",
+          "bytes": 2726
+        },
+        {
+          "path": "skills/abu-risk-eval/references/exit-rules-method.md",
+          "sha256": "2611a410ee24688e7db2eed913806276868ea25e771fc02a3d4f6e9ae92c5b20",
+          "bytes": 2764
+        },
+        {
+          "path": "skills/abu-risk-eval/references/parameter-search-method.md",
+          "sha256": "57a4de0da4cfe464d44468092405b3159170ba5efec1ddca84ec368d88c7847f",
+          "bytes": 3570
+        },
+        {
+          "path": "skills/abu-risk-eval/references/position-sizing-method.md",
+          "sha256": "5ec3b856a74d15fc311f51f991ffbf6363bb92a80b880b7b8005d77b87da5518",
+          "bytes": 3976
+        },
+        {
+          "path": "skills/abu-risk-eval/references/trade-metrics-method.md",
+          "sha256": "faf209a16a36b88054400000c70701dc242ec49c64f1370ab9bf3a839e3a1f70",
+          "bytes": 3476
         },
         {
           "path": "surface.lock.json",
-          "sha256": "2459c83c6cec0cc93260bb11c88c15578c99f07f054735d1d8af79b5311fb54b",
-          "bytes": 3160
-        },
-        {
-          "path": "tests/audit.test.mjs",
-          "sha256": "7a6ab0daccd1f6e9af74804e53a5eb620d0290360f292eec1e6838ddd177053a",
-          "bytes": 1947
+          "sha256": "88c7ae1f30d2bcf7477657dc1bc95c83fcb741912ec2369231851baeb6f95994",
+          "bytes": 6986
         },
         {
           "path": "tests/baseline.test.mjs",
-          "sha256": "0bb6d806abefaf23e57c3f88cd52a56076c667aa3408c5a6c3a8c72dd909eee5",
-          "bytes": 1735
-        },
-        {
-          "path": "tests/consolidation.test.mjs",
-          "sha256": "d5afd46236b4fe0c2f79bebe7a8b6ceb99e73a714dc8e79e818409e10a1e641a",
-          "bytes": 3547
+          "sha256": "1240ab667133fcff36ab768a0c2e1ad3afd9f8b9797453238beccb67c81edeef",
+          "bytes": 18495
         },
         {
           "path": "tests/fixtures/audit-golden.json",
           "sha256": "ad086b07bf55ab3784b6ad4d50b8fcb9ca84ef1bedb32cb33779f4e4dcf2a1dd",
           "bytes": 23643
+        },
+        {
+          "path": "tools/abu_exit_rules_analyze.yaml",
+          "sha256": "28cea8d3a2055793f5792b7db836e497fd138445c2c27e1d02c4179983e395cf",
+          "bytes": 9069
+        },
+        {
+          "path": "tools/abu_parameter_search_analyze.yaml",
+          "sha256": "7dd1cc1894c05fa209a5a781c7eb7d2e1e078e4667a85597fecd56a25101a216",
+          "bytes": 10727
+        },
+        {
+          "path": "tools/abu_position_sizing_analyze.yaml",
+          "sha256": "179fba4d15125a55a78d0b244f4ef242d31bc6fbc2c7b1a0f7a6f62363772b3a",
+          "bytes": 9895
         },
         {
           "path": "tools/abu_trade_metrics_analyze.yaml",
@@ -1351,10 +498,10 @@
       ]
     },
     {
-      "id": "sesame/abu-trend",
-      "version": "2.0.2",
-      "directory": "abu-trend",
-      "treeDigest": "sha256:a933998f53563128e9b8c0196ed7a8c440e9ab9ad193227954960bcc3b52bf9b",
+      "id": "sesame/abu-signals",
+      "version": "1.0.0",
+      "directory": "abu-signals",
+      "treeDigest": "sha256:7b11bac72080c822b802e92c6e11992810fc0d236d23eb34881adf77509f8e71",
       "files": [
         {
           "path": "LICENSE",
@@ -1363,151 +510,78 @@
         },
         {
           "path": "PROVENANCE.md",
-          "sha256": "b473b63238e179dedf8a8da5a5b4abb4c6cb7688d6a5578874ed01b441cc8177",
-          "bytes": 1306
+          "sha256": "fd4e99fef025589b78a2d54d1020c345ba09beb5c107af1897854ed27f6ddef2",
+          "bytes": 2348
         },
         {
           "path": "README.md",
-          "sha256": "7a0fbadd8943d7a23e25a9e7c3c0051e2081ab6397416e6aa568ad16bedfb843",
-          "bytes": 4037
+          "sha256": "eac6f9431ee0b75ad390b6f2a5596284d5341c680fa1d5bf4299cc9476d1c0d1",
+          "bytes": 2273
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "7e536dd3f6350cb002c932d9f99a6e052547be584aeb7284f6cd53c5944e1fac",
-          "bytes": 3888
+          "sha256": "ee4bde4073c3b6a2687245cfcb017dca81be368181b480be4306d37cccb12a26",
+          "bytes": 19499
         },
         {
-          "path": "examples/input.json",
-          "sha256": "b5a717c3c3cbab8cc209cfa4888bc7337c2e52c8e5c8970d6133525ecec60b78",
-          "bytes": 1141
+          "path": "examples/breakout.json",
+          "sha256": "cac4700a1730f1a9c6d1861fdc9b40b6f41b90da522d53f8a63e4818754fb982",
+          "bytes": 1297
         },
         {
-          "path": "index.js",
-          "sha256": "4a59dd2e71ef143241e004ae66bdcd02fdc2b6ca8d81a4dcebf6c566c28e3f17",
-          "bytes": 520
+          "path": "examples/moving-average.json",
+          "sha256": "e67d60594549487988dc36d2f3e5d586595c1e80ba71fa4d87f635db275576c8",
+          "bytes": 1130
         },
         {
-          "path": "instructions.md",
-          "sha256": "d67083205234aab87b73606ed646fb72e02c9e954c7b7fc1323ba63db9c3a354",
-          "bytes": 1255
+          "path": "examples/seasonality.json",
+          "sha256": "55b503a10e51ec4843d0cef6af92f7826ec099a9e9226bd90b7354517356d48c",
+          "bytes": 970
         },
         {
-          "path": "package.json",
-          "sha256": "052f9c6449f544403111b8e1283a778cb5fa750c6270a378a5f77c11ba287142",
-          "bytes": 112
+          "path": "examples/stock-screening.json",
+          "sha256": "26d51b34beb45b2b35baa27e58f5d14f82e1ebcb695b8c458a60c1041c2ba4a6",
+          "bytes": 1974
         },
         {
-          "path": "plugin.yaml",
-          "sha256": "4102f0019071e545d92b8797e76927e731cc8bdc1d609c9f190a8a40917b389a",
-          "bytes": 3431
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "f71143e450115bcc19ba53338404062a63941185cb496d365fbe9530839ea0c5",
-          "bytes": 735
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "61f435c702ffec91032f251cd2ee3d4f7a7b31692b442b6d12785dad4f1a4506",
-          "bytes": 377
-        },
-        {
-          "path": "scripts/baseline.mjs",
-          "sha256": "7eadccda50955504c06445ee0e958ec1586f8c4c44edbabf375f9ad34323cfa5",
-          "bytes": 3323
-        },
-        {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-trend/SKILL.md",
-          "sha256": "4b992dd72a14ac8754d0c1863f642900242893eb34e292ea04a822882a87858f",
-          "bytes": 1943
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "ffeacddc329537135bc87b23075395d6cc80418066c3a19b413bf8b7c2b6ad5d",
-          "bytes": 1910
-        },
-        {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "edc12bb6f148b0a9902bbd5f6cca8ec9d16af9b4aea13462f6acfb381770ea40",
-          "bytes": 1715
-        },
-        {
-          "path": "tools/abu_trend_analyze.yaml",
-          "sha256": "b80bec0c4a8a14d198a4f238febe797d187b7876f0566f633081a24cfada5307",
-          "bytes": 7721
-        }
-      ]
-    },
-    {
-      "id": "sesame/abu-trend-pullback",
-      "version": "2.0.2",
-      "directory": "abu-trend-pullback",
-      "treeDigest": "sha256:9ca5c5aaaad8525f3fcce84042498b8e647c0cdccf64667a96329310c5a47d54",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "0fc6ac7204fd844697d4ac258a9f040c889702d448a175d505ebcb6eed1cbf96",
-          "bytes": 1314
-        },
-        {
-          "path": "README.md",
-          "sha256": "93d0e5153b45054cb5096801e8efad734f82d52a05ee37f236a01c961dd533d5",
-          "bytes": 4688
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "031fa93826c9094199977478204e51bbf0accf935db2201fbeb3c273fbaef019",
-          "bytes": 4549
-        },
-        {
-          "path": "examples/input.json",
+          "path": "examples/trend-pullback.json",
           "sha256": "ce670b2ccba6caf9b5229f2c5e323e699975888337cb75c804167d4ab421f2f3",
           "bytes": 1690
         },
         {
           "path": "index.js",
-          "sha256": "a27d6f3f29532f5d40cb96225681f61a87fd4b49bf6e87191aed79d0034e900f",
-          "bytes": 538
+          "sha256": "e8627816567fa4710e0b8ec35f538e608ae21b1c565e6a569e581d6ef18b66bb",
+          "bytes": 1356
         },
         {
           "path": "instructions.md",
-          "sha256": "b4df3eed3b1d7f7d46a8d340c3c92a39a3ec8f7f0ef34848559e05e83d1cca9e",
-          "bytes": 1213
+          "sha256": "cb5abf6691c429bcda404c7ac644ef01f6cce3e62e4a116ac8f5bd9b66e1eebb",
+          "bytes": 1215
         },
         {
           "path": "package.json",
-          "sha256": "0c14b159a1c736e6ae6db4d6f4e3809bcda79b341c376611226ce3fdb275a02a",
-          "bytes": 121
+          "sha256": "4fb86fd29e53bffbef617f0dd18c9802b402f46f5c0a2ca98a83f76a05b67f6a",
+          "bytes": 114
         },
         {
           "path": "plugin.yaml",
-          "sha256": "9a4d355894e61bfe20451433303a1e2fc62c19e86239682d0340898dc0e76922",
-          "bytes": 3428
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "03c091583ae466794b90598a82ad22ab346092b68f65a3156187b1166aadca6f",
-          "bytes": 626
+          "sha256": "2f7fe36d330cb6cc19065c20b33c69dc63b1f98f46d54109608357c57e9f146f",
+          "bytes": 5577
         },
         {
           "path": "requirements.yaml",
-          "sha256": "eafad8c60b3a649cdead4d24e10309aeb7c164f9eda9533d44cedee4fbe6c704",
-          "bytes": 383
+          "sha256": "97f3cb2033cfcf320cfb49fec162765e1db2bec1d213c75a3e71416aff15e071",
+          "bytes": 450
         },
         {
-          "path": "scripts/baseline.mjs",
-          "sha256": "1a8c35f60cea88157125afdba4ad370b96ee76ee9300c8b67d076ab68408ffce",
-          "bytes": 3649
+          "path": "scripts/breakout.mjs",
+          "sha256": "34a91129db3040b9afeeafa7e6572b15887527eab7ebcdf728f47008e200f437",
+          "bytes": 2603
+        },
+        {
+          "path": "scripts/moving-average.mjs",
+          "sha256": "71b7216a3526605a3831d0b91e3efd81cc6d422875ec8235e2eb535b652b7cc2",
+          "bytes": 2380
         },
         {
           "path": "scripts/runtime.mjs",
@@ -1515,19 +589,79 @@
           "bytes": 10092
         },
         {
-          "path": "skills/abu-trend-pullback/SKILL.md",
-          "sha256": "65b541f44541f95bc8f928716f92ce3a23c2b5fe5c34433b108db0c73fcbb511",
-          "bytes": 1887
+          "path": "scripts/seasonality.mjs",
+          "sha256": "455cc20fc203111d4c79ea01f028d716b744f77d791d583cb4cae33c16260d2a",
+          "bytes": 2284
+        },
+        {
+          "path": "scripts/stock-screening.mjs",
+          "sha256": "25455dfa1aadba49a5f55a44dfc4a19217735332689dddbc10bf6acb121963a0",
+          "bytes": 6228
+        },
+        {
+          "path": "scripts/trend-pullback.mjs",
+          "sha256": "1a8c35f60cea88157125afdba4ad370b96ee76ee9300c8b67d076ab68408ffce",
+          "bytes": 3649
+        },
+        {
+          "path": "skills/abu-signals/SKILL.md",
+          "sha256": "d20033d5c9a6ce215a67692758c273e6aa62dff75c333195c5fe55cd75bd6105",
+          "bytes": 1780
+        },
+        {
+          "path": "skills/abu-signals/references/breakout-method.md",
+          "sha256": "dafad2ac8fd6e3df683980b55d907919a81edfe88fb6560c22c330e9bbebe265",
+          "bytes": 2472
+        },
+        {
+          "path": "skills/abu-signals/references/moving-average-method.md",
+          "sha256": "955b44d616ee9a212fca767a2b5b2c07c8458d5f4e235caf6cdfdb9d4b48d5a2",
+          "bytes": 1976
+        },
+        {
+          "path": "skills/abu-signals/references/seasonality-method.md",
+          "sha256": "5e4ea91d1de93d4a2910f8571400f47adf2f5ca7df7269be277a142ef17aa155",
+          "bytes": 1902
+        },
+        {
+          "path": "skills/abu-signals/references/stock-screening-method.md",
+          "sha256": "4d1e9428791c3cfdabceb84def56637f8aab0f9c92ce0c74d3c47276e02a878a",
+          "bytes": 1089
+        },
+        {
+          "path": "skills/abu-signals/references/trend-pullback-method.md",
+          "sha256": "309bf16e9f2602df7b4cab4f8fbcd9d198aaa1042a74c23242c4c7d55d53e3c5",
+          "bytes": 2168
         },
         {
           "path": "surface.lock.json",
-          "sha256": "6ad1baeadf4652991923e46cb5022b89873580030e548ab46825890985cad41e",
-          "bytes": 2099
+          "sha256": "732be401c95f08274da7da8aa51fa0c2525438a078b1f85fae79cb0d0974f240",
+          "bytes": 6610
         },
         {
           "path": "tests/baseline.test.mjs",
-          "sha256": "8a9e3af066d181e3f5785443cc7b50c7546c53b62c6cd412e492aa449b54dd95",
-          "bytes": 1429
+          "sha256": "3bc09eb70de980eefbfbf686831f6220619ef52b320ad0d12668ea6397e88368",
+          "bytes": 9315
+        },
+        {
+          "path": "tools/abu_breakout_analyze.yaml",
+          "sha256": "97ec013e114bfc6930a74407f0aa2e85fec9e2f3027d63f81dedff3888825af5",
+          "bytes": 7626
+        },
+        {
+          "path": "tools/abu_moving_average_analyze.yaml",
+          "sha256": "ed25006b034d480da45e5cd9a8f2b835ea7a2b0cc85aa02f5a6652fbdf219e4e",
+          "bytes": 7468
+        },
+        {
+          "path": "tools/abu_seasonality_analyze.yaml",
+          "sha256": "1566d442d1634edd53b914d03c3bcd46ad09d7d58cf2d496848c17931d7cb324",
+          "bytes": 7448
+        },
+        {
+          "path": "tools/abu_stock_screening_analyze.yaml",
+          "sha256": "d54a53279069a6e1b0fe7aba0248e91399d639e897bb82f64608b4d86fc047c5",
+          "bytes": 9597
         },
         {
           "path": "tools/abu_trend_pullback_analyze.yaml",
@@ -1537,95 +671,190 @@
       ]
     },
     {
-      "id": "sesame/abu-volatility",
-      "version": "2.0.2",
-      "directory": "abu-volatility",
-      "treeDigest": "sha256:c7e2279e0113e17e490208cd56364c490e883e1079fd8fb6c4e25915b748600c",
+      "id": "sesame/active-trading",
+      "version": "1.0.0",
+      "directory": "active-trading",
+      "treeDigest": "sha256:79d6028b5beb23c87dc9baabb112a62a677e72c34372fda288a646d320751c5c",
       "files": [
         {
           "path": "LICENSE",
-          "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
-          "bytes": 35121
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "b473b63238e179dedf8a8da5a5b4abb4c6cb7688d6a5578874ed01b441cc8177",
-          "bytes": 1306
+          "sha256": "2681aaf69ad3f8a595707e154e1e065a0077db9f1d25f8f5df73c02c5657477a",
+          "bytes": 1063
         },
         {
           "path": "README.md",
-          "sha256": "87e0231504a40e32c5aec5e47e404ce3726c249255c3a9fc458c6eb8bce26866",
-          "bytes": 5419
+          "sha256": "981443003ae4b47e940eabe7ebdecbd7080d21506afeb9923a23bdabc33bd455",
+          "bytes": 1732
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "9d05fde8e6a9e3e334d91ab4d288f17bf3254dd4f5bf0c8be8aaf1f2f59749b9",
-          "bytes": 5921
+          "sha256": "17df112fef17b8f0b44aab0f89e0ff3b739d66aa4ae51f189fa6438a94f109b7",
+          "bytes": 489
         },
         {
-          "path": "examples/input.json",
-          "sha256": "c75ca622b827c48f5aac5ff2ef2d375c019a90161ec8717d01d22c40fcd914d1",
-          "bytes": 1177
+          "path": "evals/cases/fast-ips-and-load.yaml",
+          "sha256": "868b9ae6ab34aba544be030bb8b274f34423fbf25cc61143563c8776329c8e64",
+          "bytes": 671
         },
         {
           "path": "index.js",
-          "sha256": "b3c4ab36a5edd2a2e09afae138f59a636a4760224aae6bb294722170b52420ef",
-          "bytes": 533
+          "sha256": "a97c32a0b8d39867668451734b64cff9d83f26b79ae9aaccec27242354025321",
+          "bytes": 1369
         },
         {
           "path": "instructions.md",
-          "sha256": "2d83f79ec39d4ff8d18ee4be57f0503197c8beaf25ad7a49cb69c1980166a9fd",
-          "bytes": 2693
+          "sha256": "d110ce44c8af8c7c5d60c1cacce0d4c313f84fe4123e04bc1c179b8fdefbc1a8",
+          "bytes": 4613
+        },
+        {
+          "path": "lib/account-monitor.js",
+          "sha256": "8046e90f48489efdbb88276f2c6724c57118701629c430a4f32d4bf00bca40d5",
+          "bytes": 3246
+        },
+        {
+          "path": "lib/bindings.js",
+          "sha256": "3dfe27c63a9a1f4769f1a8ea38a210205337634f5d2c30d73570f57177de82bb",
+          "bytes": 8044
+        },
+        {
+          "path": "lib/common.js",
+          "sha256": "a82d2e6a7eec44d09ddae33ad3b42f63cccd229c0824d7167423da91ea1783af",
+          "bytes": 2083
+        },
+        {
+          "path": "lib/ledger.js",
+          "sha256": "3f58b955527b66aa97faedea607a9ed8f84c1dc787e42ffda4afb09341d81db1",
+          "bytes": 3231
+        },
+        {
+          "path": "lib/order-service.js",
+          "sha256": "b348fe17edef994c7a19af909e69a63f6fa8841bf8f6a0214332e08572729500",
+          "bytes": 22251
+        },
+        {
+          "path": "lib/plan-contract.js",
+          "sha256": "5a4df446049c30821bd6baaeec5c56636e9d25591f9c19e5c5c2a23b279b558f",
+          "bytes": 3617
+        },
+        {
+          "path": "lib/plan-driver.js",
+          "sha256": "d9126115e896789801c42b40a9ef739ad4e7c28b47d85d089c525dec052aad4e",
+          "bytes": 27258
+        },
+        {
+          "path": "lib/plan-evidence.js",
+          "sha256": "c795ab3ca6b4f6b5230d455a72ea5a748c73e9965e65194aa4a7cdd0ac6fde75",
+          "bytes": 3657
+        },
+        {
+          "path": "lib/plan-inputs.js",
+          "sha256": "cfb0b44eea797c42bb14e918de6f459fe66ab73a0bde37184afab8b6565c23d9",
+          "bytes": 18976
+        },
+        {
+          "path": "lib/plan-news.js",
+          "sha256": "0faa9b930d3567615c6283dbdced4948f99d19bec6d704821b873068f7fd3625",
+          "bytes": 9402
+        },
+        {
+          "path": "lib/plan-review.js",
+          "sha256": "e507765d0666b020d07f5f63f87f2666e60441c382224b3eba5a74667193c9b4",
+          "bytes": 9590
+        },
+        {
+          "path": "lib/plan-runtime.js",
+          "sha256": "bd1ae6f7eba6e1a93d2d6b0fe067865c96385931938d4f96d75e07ec8c35d916",
+          "bytes": 39101
+        },
+        {
+          "path": "lib/protection.js",
+          "sha256": "e89c5c0f61d79e130b76076c9d87f4d71bdda16ac508a9f156d0f03e95c1c974",
+          "bytes": 13934
+        },
+        {
+          "path": "lib/reconcile.js",
+          "sha256": "19d0f74744452cd73c06a6ebba543b7d71c68431e6abcaa341177c719bdeaed6",
+          "bytes": 18433
+        },
+        {
+          "path": "lib/review.js",
+          "sha256": "70cdcb119055a208b42b29d7a97880a08c1589dd5a25abf0c2e961e7f59d41d6",
+          "bytes": 10026
+        },
+        {
+          "path": "lib/service.js",
+          "sha256": "4ca49975f7bf7c796d311e2b4cb4d5d254ea53ea8891e9a70de4a6f96e2439ea",
+          "bytes": 2438
+        },
+        {
+          "path": "lib/sizing-risk.js",
+          "sha256": "dbf6aeb5ba8ce89d6d38e1833aa2c71bc06000dd2fbbe52b42827c634061c4ef",
+          "bytes": 15207
         },
         {
           "path": "package.json",
-          "sha256": "f6ee82b47a69dba4bf4890ff0ce345a2d131ef44273c1b149bc38024c91f6720",
-          "bytes": 117
+          "sha256": "83b6a7371d7da918560c52c6cb6f2cd4561076af274c487e6f35a1d6f864ab2e",
+          "bytes": 99
         },
         {
           "path": "plugin.yaml",
-          "sha256": "d2cae382632d68ca70db960ccd55ef676baecae8622df7a793d9ca61452affdf",
-          "bytes": 3480
-        },
-        {
-          "path": "references/method.md",
-          "sha256": "590d5cf5dda0afff901f5d5cb61afbb540cd17a697d164150fc0ebf14ee9a7c7",
-          "bytes": 2257
+          "sha256": "6939016c5609959dae41dbbaec4da3df8dab06911ecd09418236370fc1c135ae",
+          "bytes": 9835
         },
         {
           "path": "requirements.yaml",
-          "sha256": "544beba100b8b806e240404bc84a6022005027ea587b6c2378dee292440f44dc",
-          "bytes": 392
+          "sha256": "fd8bdd60e450edc7bce2361d343da91d2551b42ff1e0b934cc265b67550244f7",
+          "bytes": 388
         },
         {
-          "path": "scripts/baseline.mjs",
-          "sha256": "336c0f67d09b5336edaca3826ffcad1d23e61e8a05cfb52f91c7d0d9195e1608",
-          "bytes": 3886
+          "path": "scripts/build-contracts.mjs",
+          "sha256": "76bea7e70b399d5ac61727e4531692af704511017057e1fcc8ca6bdafe8e8993",
+          "bytes": 10247
         },
         {
-          "path": "scripts/runtime.mjs",
-          "sha256": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
-          "bytes": 10092
-        },
-        {
-          "path": "skills/abu-volatility/SKILL.md",
-          "sha256": "15bec5ca606a53974265e938863a4e0a5a73c35a9b802c6203077a6858118aff",
-          "bytes": 3378
+          "path": "skills/active-trading/SKILL.md",
+          "sha256": "a102fed1ea91761d552e93b846efb3c2ee19a3da0c2e498ba9b5a523ee1fd1c1",
+          "bytes": 5661
         },
         {
           "path": "surface.lock.json",
-          "sha256": "94a7d90cbaf9b337db74fdec8c1f68565d8077459a03fe5b5ba958f40ce769e7",
-          "bytes": 2015
+          "sha256": "4693b0b057acef522681c1506e4b0d13dcec48f8b261832347911db609b44fc7",
+          "bytes": 4449
         },
         {
-          "path": "tests/baseline.test.mjs",
-          "sha256": "3ad51614c5c9fefac7117bbf28985195642a2cd3e7547b551861c1894ccaeffd",
-          "bytes": 1877
+          "path": "tools/trade_account.yaml",
+          "sha256": "f629a24d5ce44a975307aaad10342d06a705898db54c92c7e8b57d30c0add96c",
+          "bytes": 2188
         },
         {
-          "path": "tools/abu_volatility_analyze.yaml",
-          "sha256": "8f0e22006eaf85444875a750ccc35bfd6482e7404540354091b77f496a9e48f4",
-          "bytes": 11377
+          "path": "tools/trade_bind.yaml",
+          "sha256": "02ee6e936bd5a787adefefdfe3411d39069c53a3379eeda7bb7b3a77ef06aa3c",
+          "bytes": 2904
+        },
+        {
+          "path": "tools/trade_event.yaml",
+          "sha256": "f102fb6b1a487179d73637f1d99a04dca9017605841e91caacf9a57e6326d2fc",
+          "bytes": 5973
+        },
+        {
+          "path": "tools/trade_plan.yaml",
+          "sha256": "7dc00da1f33e3a9fbf87bf99341ad748764fb47250d9de7d69d8ce0cfbd8f08a",
+          "bytes": 27756
+        },
+        {
+          "path": "tools/trade_review.yaml",
+          "sha256": "5aafdb9ee9ea9f1bb2fd91e545ffd79512836558f3d9888f81263c35fde7b28e",
+          "bytes": 3154
+        },
+        {
+          "path": "tools/trade_status.yaml",
+          "sha256": "ce8df062c3625706bf45de716d2f5aa78da9da6d345f530522a93398c561438d",
+          "bytes": 2450
+        },
+        {
+          "path": "workflows/trade.execution.yaml",
+          "sha256": "f484a2138d88cc4929bcf0931a53d14d2119de4e92d72c29a96fa5c3a8cf2606",
+          "bytes": 1481
         }
       ]
     },
@@ -1786,7 +1015,7 @@
       "id": "sesame/auto-factor-mining",
       "version": "3.1.3",
       "directory": "auto-factor-mining",
-      "treeDigest": "sha256:ba26f31adbe51f9ca32a279828a437275878c33130e90ba6624b4daecb1ae72d",
+      "treeDigest": "sha256:de43fd41c8014fcc7bc8cd37d4f3625de52eba2dee25fa5d86027478cab7b406",
       "files": [
         {
           "path": "LICENSE",
@@ -1860,8 +1089,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "f0a424b8116cf2b518d6e93ed0cf8b1ac9dc0520b81fc088287971ff3623f9a6",
-          "bytes": 3282
+          "sha256": "decb1a5365d4d8714ff62ca07ae5a5097b8ce5e4de3733379b52865f1f6e09c0",
+          "bytes": 3581
         },
         {
           "path": "journal.js",
@@ -1985,7 +1214,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "bf50af97f846df9e8580a81e6f294b80a442ba71a83852e5d82fb28d5356d15b",
+          "sha256": "1b3861c43bf1cd10c51153de07df61abaa591af6e171a0833191978d683259c0",
           "bytes": 6988
         },
         {
@@ -2162,14 +1391,14 @@
     },
     {
       "id": "sesame/backtrader",
-      "version": "2.1.1",
+      "version": "2.2.3",
       "directory": "backtrader",
-      "treeDigest": "sha256:fb6648f00c34547e506668b71fba66ee8b6565c3933ac1b2abf03d0399076ce0",
+      "treeDigest": "sha256:6f1d008d62c52b4dc63a53823d6a2ebf8f670f94bd6933ee140101a52aeb8fdd",
       "files": [
         {
           "path": "INTERFACES.md",
-          "sha256": "5fd345e94fd42bb04a281892d65c0615aaac8004a796ddac7e4b5a81f76e25f8",
-          "bytes": 5312
+          "sha256": "6d0c7681bfa31fde64a21faccfd4b0390ca6ffa13405d1e81e7e85b190e740d3",
+          "bytes": 10290
         },
         {
           "path": "LICENSE",
@@ -2188,18 +1417,18 @@
         },
         {
           "path": "backtest.js",
-          "sha256": "d8a1fc9fa1c7b7243c2bca2f5940c9ff6873c8dfa156da34a87c8b4140543b23",
-          "bytes": 6858
+          "sha256": "1e5c83f011318250f8c2255b46bcc6a017e1d22084b2764cffe6272f01e40d4c",
+          "bytes": 7835
         },
         {
           "path": "environment.js",
-          "sha256": "e0a0e773ef485e53ac96310384d4cafc6cad8f4db71de0a781736ccb2cff0b6d",
-          "bytes": 7942
+          "sha256": "239afa13b34194be430b4ef8eef873ecf9930a75aeb91e189cb47ea243279961",
+          "bytes": 8017
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "34f3ec88588141f45054c194584aba81f2fe25b8dba3ae8b69b1db3ec9004e7f",
-          "bytes": 3545
+          "sha256": "fe8389a459baf782c8aef7f9504543555781cdd1a1471cd1c6f2c3d2f01d9669",
+          "bytes": 5499
         },
         {
           "path": "execution.js",
@@ -2213,18 +1442,18 @@
         },
         {
           "path": "fixed-input.js",
-          "sha256": "2c90c8e6164e3e5b73a08d92cf906221abaeb72e5c4d50ff01ea09b0a7b21243",
-          "bytes": 2355
+          "sha256": "3b44f9b350901faf2559206d655d79eb5620a9ef95c00840d3331f04d907b07e",
+          "bytes": 4135
         },
         {
           "path": "index.js",
-          "sha256": "c28116c15e0848f5bebd2e122de75e0098198fcccea8a118d707d2a41c452c01",
-          "bytes": 1073
+          "sha256": "763556a4e6437bf0c94fd8b48247169a22cae45266d165d6c946709338e09c09",
+          "bytes": 1569
         },
         {
           "path": "instructions.md",
-          "sha256": "1f18301e8fac0e3fc4e038d3bbcd64ed26f858ea99884abbf7fb4cb5dfed0d04",
-          "bytes": 1645
+          "sha256": "491a03a9078e5eeafafb517679b322d7508fad299665cb80dcf849dd5d7d80e6",
+          "bytes": 2250
         },
         {
           "path": "operation.js",
@@ -2233,13 +1462,28 @@
         },
         {
           "path": "package.json",
-          "sha256": "d0e1c32c1d312eb66dc2d421743bc049e721992fa954433dae60571758bbec0e",
+          "sha256": "480b7689657931cbd96988fc7d6e19a6cc1ee43198930663b13db2fe85579ac6",
           "bytes": 136
         },
         {
           "path": "plugin.yaml",
-          "sha256": "9996b7a9ec27a1784bd373859536ae8322f373a3ff4f1c73da7786468e094dbc",
-          "bytes": 5172
+          "sha256": "81a0f3b066c62a3f06da599bf5a1182de5563ad5812ece83399ddac3b5c169ba",
+          "bytes": 6059
+        },
+        {
+          "path": "program-inputs.js",
+          "sha256": "48114df08cef9956e778f0bda77ca151f8c624bd7d7201a9472d1a6e368fd29b",
+          "bytes": 8798
+        },
+        {
+          "path": "program-step.js",
+          "sha256": "389b4021802f79ecf728f82ef8a31dff1646001111afe71a46114243d55b7b0a",
+          "bytes": 3497
+        },
+        {
+          "path": "program_step.py",
+          "sha256": "9a7f0018d6b50ce90aeb05389d75e4688d650c3dc42a450adde00318fc80f38b",
+          "bytes": 10873
         },
         {
           "path": "records.js",
@@ -2248,23 +1492,33 @@
         },
         {
           "path": "requirements.yaml",
-          "sha256": "44085729a0ed06871834770db2624ff409c04ab9500b1169b3ef3f861627d400",
-          "bytes": 470
+          "sha256": "57e553d90c234ada59a3ff654df4326f092fa367819e27748fca9782c3eb1f40",
+          "bytes": 537
+        },
+        {
+          "path": "resident-step.js",
+          "sha256": "84c5a7174e69c159cccbcf24ba8841b070ef7164c207afa7250a54fae758e8a7",
+          "bytes": 9782
+        },
+        {
+          "path": "resident_step.py",
+          "sha256": "1ab15081d8e08baf3fe0259ec7246a6835772ea9fe76a92205300448a174ec68",
+          "bytes": 5200
         },
         {
           "path": "resource-files.js",
-          "sha256": "9e2dcba2cd88be7029e6d3af6214d5cafa6d4e2e8f6a2af7e86803d2cbac6290",
-          "bytes": 2177
+          "sha256": "dfff11b3f01989d36a7c6ebb9cdc45832cd74031dae2a90b2c66ec08c1aca671",
+          "bytes": 2306
         },
         {
           "path": "results.js",
-          "sha256": "a2e586c39c25287a47804f60a768af3942572e8f98419047268c367eb0413c37",
-          "bytes": 4517
+          "sha256": "f7d8a1c38ae437d60abe0bb7ff788ea4a9350e7f881aeefd96df1b744e0679ce",
+          "bytes": 4977
         },
         {
           "path": "runner.py",
-          "sha256": "3af00d7acab93504c6fcde90e8f489381351adc863ff009c6820502fd0b01c61",
-          "bytes": 8977
+          "sha256": "10f7e9f11e4d9570c6e8b7ecceee5c84d478521c5c63522b5a2c92d0f8e7f9ed",
+          "bytes": 10596
         },
         {
           "path": "skills/backtrader-fixed-research/SKILL.md",
@@ -2272,14 +1526,54 @@
           "bytes": 3631
         },
         {
+          "path": "strategy_adapter.py",
+          "sha256": "2a264166b6153f9d88696e411d6b4957b54fdf9ed831d10ca4606821b04c0803",
+          "bytes": 26127
+        },
+        {
+          "path": "strategy_context.py",
+          "sha256": "4391fbc1beccde01ee85c1ce91977f885d3e63b67309e4e3a4ad8d00471f209f",
+          "bytes": 16220
+        },
+        {
           "path": "surface.lock.json",
-          "sha256": "fe4d368c652f9731324da2638b706637e05526410acc5abcf70a005902595f12",
-          "bytes": 3561
+          "sha256": "14d489503656466c35e254584be98abee22826f4942ad9f58c54af41d1123210",
+          "bytes": 4641
+        },
+        {
+          "path": "tests/program-inputs.test.mjs",
+          "sha256": "a08932d63e3dfb499d6a26c8e0d5b62256d6f2c379b25c25859d7dcb5136b5bd",
+          "bytes": 4389
+        },
+        {
+          "path": "tests/program-step-host.test.mjs",
+          "sha256": "4c341a7e1c8515c7fd24efbc5fbe92c2d5d3cd6cc048b88d4d6e14c7f7bd02bf",
+          "bytes": 8519
+        },
+        {
+          "path": "tests/program_step_test.py",
+          "sha256": "853623108a3986c897bd9659f4b7b82e291f91f834ed89fc735a75bdca2f0691",
+          "bytes": 16651
+        },
+        {
+          "path": "tests/resident-step.test.mjs",
+          "sha256": "db9e4b23bc8304a2e8949e0d08cfc4180dfedf1824383cdb0ae6369ec311721f",
+          "bytes": 7900
+        },
+        {
+          "path": "tests/resident_transport_test.py",
+          "sha256": "2ea3427621b8bff0ebee0dc6efcef39bed95c56288fb5b6cf51446cd3b7a79db",
+          "bytes": 2214
+        },
+        {
+          "path": "tests/strategy_program_test.py",
+          "sha256": "89bdc678476b9ad5e5ece56f1b368206550a1fb655936291f41c29d59202935f",
+          "bytes": 8456
         },
         {
           "path": "tools/backtrader_backtest.yaml",
-          "sha256": "ad95187bab8f0c74842e55e72a19ff8a3f9d0fd0c25860908f40c688ec71a99c",
-          "bytes": 5294
+          "sha256": "9f76fbdb2c0bb943bf0b183b12adadef99928e4d93142546a99d69d33e2651a7",
+          "bytes": 7099
         },
         {
           "path": "tools/backtrader_environment.yaml",
@@ -2293,8 +1587,18 @@
         },
         {
           "path": "tools/backtrader_optimize.yaml",
-          "sha256": "990dbf28f17e2422196cc7c9d73faeca84d3b6ae7316bcd5eb5127713b737a73",
-          "bytes": 4643
+          "sha256": "894c969b8c1c6fbeceb4e3dc9af1b850a07ba07832e94991c6291f86385062bd",
+          "bytes": 6514
+        },
+        {
+          "path": "tools/backtrader_program_runtime.yaml",
+          "sha256": "d54d783b138a84151271ad87c1269dc49f93b9527b25e868b936574c52a5ca0e",
+          "bytes": 1098
+        },
+        {
+          "path": "tools/backtrader_program_step.yaml",
+          "sha256": "547c0164c58f7bbadd0cc42fedcc61f68f902b230d4d4037639002083f2c5842",
+          "bytes": 4064
         },
         {
           "path": "tools/backtrader_result.yaml",
@@ -2388,14 +1692,14 @@
     },
     {
       "id": "sesame/binance",
-      "version": "1.0.5",
+      "version": "1.1.2",
       "directory": "binance",
-      "treeDigest": "sha256:273b7380961d0e6dd136405146a1c84c309283e3f9a04a97c0fc53b20e84b00d",
+      "treeDigest": "sha256:e0e02c797897a41a352cf2ef2d3c8989e0fd550c149988a6f6ec8834ea20b6c8",
       "files": [
         {
           "path": "INTERFACES.md",
-          "sha256": "efcd3a359955349152cc9f79b31bc42f7432ef9f9127f7df23723ed06f8b2376",
-          "bytes": 5013
+          "sha256": "f88d263553dcab9563f3168bdc1b969bb4a54cb08a90843c18613ca33aa11d34",
+          "bytes": 4655
         },
         {
           "path": "LICENSE",
@@ -2409,8 +1713,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "6edcff96c5851ba1a7ba70210363f86fdee3b906cc114550008b9884817597dc",
-          "bytes": 7609
+          "sha256": "ae720b8e1aab6b25d09cf0b2c9f13fa5709a2ebcff9621c0adf9fbf834990a4c",
+          "bytes": 7398
         },
         {
           "path": "VALIDATION.md",
@@ -2424,23 +1728,23 @@
         },
         {
           "path": "index.js",
-          "sha256": "6cb5dbbc1e1345e70a354cc0495707128aaa049de05deb7ecad03bd5c80eed15",
-          "bytes": 3023
+          "sha256": "42359d8afb82cfd74b8ba5f4540a32877cf99d156e107aad9ac7c07e761aa123",
+          "bytes": 2825
         },
         {
           "path": "instructions.md",
-          "sha256": "0ebfb2da6dc6354b35f55984d3b6b988ac0ef2d1e6cc4a231f2dd4a2cbf7d298",
-          "bytes": 3089
+          "sha256": "aead5023620819da43bfb73d46e681e526e5a9f99e1f37d2cdc87c938739c984",
+          "bytes": 2209
         },
         {
           "path": "package.json",
-          "sha256": "ab1b2bca4f09e4e706b25d457e1c384d98fce4e8f7186fe803a220b6573daff5",
+          "sha256": "d5269a7f39a2d4887c70df4f09d1e75779b6e5acb2342154c2609aad1e1ba81a",
           "bytes": 120
         },
         {
           "path": "plugin.yaml",
-          "sha256": "0e53b72ed50a162834d3898ffe98cd5e89012e1d26de3b8869214ccfed49f8ec",
-          "bytes": 51758
+          "sha256": "35c7206c3a4c262b89e2a8e050d28befd74ea79311aa6a1d153d424ace513506",
+          "bytes": 83288
         },
         {
           "path": "requirements.yaml",
@@ -2449,8 +1753,8 @@
         },
         {
           "path": "skills/binance-spot/SKILL.md",
-          "sha256": "9db542af189cab56b206d90dfd6e8f42520dd354b0242e0d327fff6ee694614d",
-          "bytes": 1099
+          "sha256": "0bedf57848ff280ce2b3000f51fd90d6598a9d041d8435f379085d996cb72268",
+          "bytes": 1131
         },
         {
           "path": "src/account.js",
@@ -2466,6 +1770,11 @@
           "path": "src/common.js",
           "sha256": "a8e6e31d4a53d924bef847629bdf742deeea0daaf2203ac1f74d74ea00c247c6",
           "bytes": 3887
+        },
+        {
+          "path": "src/execution-v2.js",
+          "sha256": "17e57dfca26c1c4c7b5532d7e4b17bf29ac383881f178eb636b3ebb74fc2fde4",
+          "bytes": 11181
         },
         {
           "path": "src/execution.js",
@@ -2504,8 +1813,8 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "2320bb2230f5a8d48914e1bf31214cd0fcc7af7f99e206b4dcca38e9e309793b",
-          "bytes": 8181
+          "sha256": "94fd527e431ab287085dc76b856c9e926a2f735e452b37ca2c45728bc74b8e68",
+          "bytes": 5679
         },
         {
           "path": "tools/binance_account.yaml",
@@ -2513,59 +1822,34 @@
           "bytes": 1807
         },
         {
-          "path": "tools/binance_amend.yaml",
-          "sha256": "175417412f4c7673a747baf458795c9f6b6ee286de3c83a0716e65db5db01ea9",
-          "bytes": 2290
-        },
-        {
-          "path": "tools/binance_cancel.yaml",
-          "sha256": "e523ffb2f3dbc9928304bc33cbae3968cdc3767b413c05e7d26495f25f968d98",
-          "bytes": 2165
-        },
-        {
           "path": "tools/binance_catalog.yaml",
           "sha256": "82c94da451094197a2ddf7f7e89d61eedeea441d6f7c41cd71b0ffff549d8cb4",
           "bytes": 1255
         },
         {
-          "path": "tools/binance_execution_cancel.yaml",
-          "sha256": "8be0c45abede8aeab22ea8b57a870457252da51c7545e6b9787ba6823d12b025",
-          "bytes": 2828
-        },
-        {
           "path": "tools/binance_execution_command.yaml",
-          "sha256": "d2eaa6079c649aeba9a9269f1c56a59452ae66ec82f8622628b444b28bdd118b",
-          "bytes": 2735
+          "sha256": "fe179892721f64c21ee31e612451fc338e30f8a0fc1421c3ac272989f989f314",
+          "bytes": 2714
         },
         {
           "path": "tools/binance_execution_identity.yaml",
-          "sha256": "eb1869380720b1072ee6940a4f8cfa6413db790cf82800b02763d7c229d6f412",
-          "bytes": 1910
+          "sha256": "e75d53a2505abb3e9fdcdade5cb62d68ed901bc858733be10ab9c0dda0ba8a80",
+          "bytes": 1889
         },
         {
           "path": "tools/binance_execution_prepare.yaml",
-          "sha256": "064765443803ee1e17bbea9134be46b557290fb8fb2148f2c63fd1ad03b82292",
-          "bytes": 2600
+          "sha256": "d7d4172d14f7886c5fbf1a4e6a9fc7f14cadfae599701f5219fc4d71891fb25c",
+          "bytes": 2579
         },
         {
           "path": "tools/binance_execution_recover.yaml",
-          "sha256": "273b95751d2400222da6d86a9c30ea195bfad12a15cf04d946c0d9259ab0dc2f",
-          "bytes": 3177
+          "sha256": "5fe77f57e059e8b15c5da32d8a5e42ae5a5e3e6451fafe17808611687641721c",
+          "bytes": 3156
         },
         {
           "path": "tools/binance_execution_snapshot.yaml",
-          "sha256": "3d2e5733e96a330865190a095eaf8c8a468b130a1964c8e59682b5257967eb2b",
-          "bytes": 1978
-        },
-        {
-          "path": "tools/binance_execution_submit.yaml",
-          "sha256": "c530712b46d0eccd7bd5d7e179d12a923bed6e07e5b6f2edf6a3cedf5a55bc3e",
-          "bytes": 3955
-        },
-        {
-          "path": "tools/binance_order.yaml",
-          "sha256": "180cacf9940aca61e95c9235b67dce258efcf10dab18728f08548b6ea68148cd",
-          "bytes": 3358
+          "sha256": "3c4ec5bc24b6c632400ef8ad47be6001b2d9872f08f3b71e94f8ccfce0344379",
+          "bytes": 1957
         },
         {
           "path": "tools/binance_order_status.yaml",
@@ -2844,7 +2128,7 @@
       "id": "sesame/dow-theory",
       "version": "2.0.2",
       "directory": "dow-theory",
-      "treeDigest": "sha256:412260089fdabd417f139de73836f53d64749ce43020ad7b67410084f7b43c94",
+      "treeDigest": "sha256:c53e60267a258bcf37f4c4350e348429bdb231fe2479e3e58ac3cc768b3f2626",
       "files": [
         {
           "path": "LICENSE",
@@ -2913,12 +2197,12 @@
         },
         {
           "path": "skills/dow-theory/SKILL.md",
-          "sha256": "5d10b5252a3b8cdd96d99e6a6881b0629c71492a5a66f0abc606a6bbb59123f7",
-          "bytes": 3201
+          "sha256": "e8c384ab476c96a5b71c7c0e5ccc262e9d40035b3fb0d63cca6246eb7b031b95",
+          "bytes": 3229
         },
         {
           "path": "surface.lock.json",
-          "sha256": "a7ef8d5a67d626aeecbfbb3cc6c8cf1a45463d7477537bccb3fc11aca0093a36",
+          "sha256": "b9157e222b4bf640ce7d9d703da44053de7898978eec23503e588a8c039542be",
           "bytes": 1421
         }
       ]
@@ -2927,7 +2211,7 @@
       "id": "sesame/elliott-wave",
       "version": "2.0.2",
       "directory": "elliott-wave",
-      "treeDigest": "sha256:14a557145f873e7d2d2b07141397c3f9a1a0022892d0fa3734070f03cac393d2",
+      "treeDigest": "sha256:ed7bfdfa715c43d6a6ea954c6b50a580190c2269b8369e8058d917e2b3cda4e8",
       "files": [
         {
           "path": "LICENSE",
@@ -2996,141 +2280,13 @@
         },
         {
           "path": "skills/elliott-wave/SKILL.md",
-          "sha256": "26a6e3c910caf9aabe4bd39977f3a33e54836841596ef97e2aa6f474e67ca5d6",
-          "bytes": 3241
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "6f7f9efde0126209f8d03a0f2e642c834498030d47953ec3cb1c3e13a325f21b",
-          "bytes": 1447
-        }
-      ]
-    },
-    {
-      "id": "sesame/financial-research",
-      "version": "2.1.2",
-      "directory": "financial-research",
-      "treeDigest": "sha256:5b09577a5068f640f94e500d72efcd4675fa1d980555a097d178d979905571f7",
-      "files": [
-        {
-          "path": "INTERFACES.md",
-          "sha256": "7396c3e62dc84535c259e7ae3f15920bc8a374083eb8ffae280a1274af1d45b8",
-          "bytes": 7415
-        },
-        {
-          "path": "LICENSE",
-          "sha256": "2681aaf69ad3f8a595707e154e1e065a0077db9f1d25f8f5df73c02c5657477a",
-          "bytes": 1063
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "7554ec013eda6e31d7e65f90d5c6fa2398856314065598069adc7416f7c3b481",
+          "sha256": "71477f6b6537a45ad0b39489df08157a1dd5fa959703d2f124666691d574dc1c",
           "bytes": 3269
         },
         {
-          "path": "README.md",
-          "sha256": "93fa14f23787ffc7cfe24b17b010e8ad754b00217f79c8b168c0a8bef82f460a",
-          "bytes": 10973
-        },
-        {
-          "path": "artifact-files.js",
-          "sha256": "3e9e5f229834dc4486bcc7e1610d27cf6eabc6060fe865aa2599ebebc8d5a5fb",
-          "bytes": 1921
-        },
-        {
-          "path": "configuration.js",
-          "sha256": "f02f9187f05d233e17da559f6f9a3f28126877bef52fb017d6c519aee996f223",
-          "bytes": 4808
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "6f8d06140b3c38b1b0638096f4588a445f8bd42fb7d5eaaf650b49b1576edab5",
-          "bytes": 3835
-        },
-        {
-          "path": "evidence.js",
-          "sha256": "9e4d461961af99d7d7d3001e73f204a6cbd3933f1b5feb2835844a1a9d8a45f7",
-          "bytes": 14214
-        },
-        {
-          "path": "index.js",
-          "sha256": "57c4904d9f1d9e22c6f6f36d10c6e412c95628086993f87276c9cbeb6788dd6f",
-          "bytes": 651
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "7be3fbeaca99373bd3e106a478398fab5fe044082bdc4039feaccb633557b67d",
-          "bytes": 2093
-        },
-        {
-          "path": "package.json",
-          "sha256": "1c18068aa22b868ed1c312b34fb26af333913e5234110d6f2ad0714158ade978",
-          "bytes": 112
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "1f0694ebfa2c0aa5c69ffaf8332430c5fe7e97a5436de594ba7bca1bd849ee67",
-          "bytes": 11167
-        },
-        {
-          "path": "records.js",
-          "sha256": "803b492f943b9286b4630300043cf0b3f08368c2e0ab78905c7fa5ec9cc6b6c3",
-          "bytes": 2743
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "0ace9b944b7ce0eb1a63195b85c95fd6c589694aacdb7584cb6cd33ce16258fb",
-          "bytes": 433
-        },
-        {
-          "path": "resource-files.js",
-          "sha256": "8276015c1f1246c67e6d76204a7dfccadb83ffa8c4ac987d01d5fe585254be7f",
-          "bytes": 481
-        },
-        {
-          "path": "schema.js",
-          "sha256": "c6e6e9001beb486c4c9867569dd8adfb9a67735b65e51e0c310cdc1092cddcf0",
-          "bytes": 5912
-        },
-        {
-          "path": "service.js",
-          "sha256": "b5e7a80e60d57fdb711e6d42f04f354b8a9eff720323639fd73667ef36fbbb28",
-          "bytes": 1027
-        },
-        {
-          "path": "sources.js",
-          "sha256": "5be2818de505045c3e7cac6a78df73b9b82a3017592c3aafb69f1ef7685ff66e",
-          "bytes": 15801
-        },
-        {
           "path": "surface.lock.json",
-          "sha256": "eb58211f14b5d3a51255878f689a7379fa133b33ef1b3a7ac581157588e407d3",
-          "bytes": 3032
-        },
-        {
-          "path": "tools/financial_research_configure.yaml",
-          "sha256": "c5624798fa434e48bebd2da6333f47603171ec53cfa2373f628aa2aeb6acdf30",
-          "bytes": 7939
-        },
-        {
-          "path": "tools/financial_research_query.yaml",
-          "sha256": "c7fd9ee1633cefd162241dbc2a30c344a20c5cea6c42b98a8d3dbdefc5601f1c",
-          "bytes": 12084
-        },
-        {
-          "path": "tools/financial_research_read.yaml",
-          "sha256": "9c0b9db81931480a27a209b2ae66d2639d080c7422e886ec87d7b5bedfe07450",
-          "bytes": 1666
-        },
-        {
-          "path": "tools/financial_research_status.yaml",
-          "sha256": "6b5e5eb9fe6f6a2edabd925072a87c6c447ad3a4037f685b4c0423f4d72e5320",
-          "bytes": 4387
-        },
-        {
-          "path": "transport.js",
-          "sha256": "301952cdba2f83918ddddf68f6e029b9171e6881916e6e5d2765a5d6f16520aa",
-          "bytes": 6302
+          "sha256": "81d8d8545c03099aa0de51edbe99a859e92004f97f99ac11babe1b9c64c6452e",
+          "bytes": 1447
         }
       ]
     },
@@ -3286,7 +2442,7 @@
       "id": "sesame/ict",
       "version": "2.0.2",
       "directory": "ict",
-      "treeDigest": "sha256:1d2a2d919738ffc1dbc54e552003f5c61234db019b84e171bd5c1a501760fae6",
+      "treeDigest": "sha256:5e1d6074ed89fa84319bdccd81d1cba6ddf1a84ed83feb2f4a380b1ff0346db9",
       "files": [
         {
           "path": "LICENSE",
@@ -3375,12 +2531,12 @@
         },
         {
           "path": "skills/ict/SKILL.md",
-          "sha256": "bf21c44f7eee716a41542db770104bfbb50f3ebe526ad1484b7a6a046d892b0e",
-          "bytes": 3346
+          "sha256": "9784dcf37ac4ec9d815c4eb361ac4d86d3e3af69c755bb44aede45b5c43c90b0",
+          "bytes": 3374
         },
         {
           "path": "surface.lock.json",
-          "sha256": "aa2e05d4d8bc09952c56e297cd368aed02e37023131103f1c6ce7589b8cb3ce7",
+          "sha256": "32a6b5a124437abf83c672496a74ec37520f3d4d0bc8af64db9661d0102c6e94",
           "bytes": 1795
         }
       ]
@@ -3470,9 +2626,9 @@
     },
     {
       "id": "sesame/investment-research",
-      "version": "4.0.3",
+      "version": "4.1.0",
       "directory": "investment-research",
-      "treeDigest": "sha256:51f015fc3f8f9f537928e74af29cfdd3c91b039001447925231050a0287d211d",
+      "treeDigest": "sha256:9ff5442cf899aad7a181c85e9bc47ff14c09b537602953d95a136d2de0474dd8",
       "files": [
         {
           "path": "HISTORY.md",
@@ -3491,8 +2647,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "249bb10198a9490f62a910bbac1d2a9e64649a8fd8e90ee03674f2abe2f901ce",
-          "bytes": 21079
+          "sha256": "17aadfe26242b595a92d4f3a4edee53041d6b3743024ee135ea5858fdd734980",
+          "bytes": 21389
         },
         {
           "path": "WORKFLOW.md",
@@ -3511,17 +2667,17 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "124f830b395d92e0f09362cd36b12167aad4a4788bb31f4c65fa30bc6c702738",
-          "bytes": 14075
+          "sha256": "6786669dc716f2a90eb5f52388a8961e1de452edab419b5b27686badc66ded6d",
+          "bytes": 13616
         },
         {
           "path": "package.json",
-          "sha256": "8a204f6e9aeb1dd98a146a2e7a58eb8e554751d9a6043e18774847690c651863",
+          "sha256": "ab50b8e0c78cf4def42ed9c05e31ded554101eaea803a14a9118ee15253c2017",
           "bytes": 125
         },
         {
           "path": "plugin.yaml",
-          "sha256": "1c28c15f3c78b2634b1a0496358020c7406f062668e4d57397a9cdb89edec767",
+          "sha256": "7ede769b67a0b547aeb36651d58d79f6eed8010078fc41187dbe7546994f81f6",
           "bytes": 3888
         },
         {
@@ -3536,8 +2692,8 @@
         },
         {
           "path": "src/composition.js",
-          "sha256": "0eb332da393146531106379e4574997b1e052175f17eab42e83a7275562dd38a",
-          "bytes": 7026
+          "sha256": "a12c9409124b977ad351761c4aba280fee4483cff95d28ee13d4c7c655149962",
+          "bytes": 7025
         },
         {
           "path": "src/event-outcomes.js",
@@ -3556,8 +2712,8 @@
         },
         {
           "path": "src/qa.js",
-          "sha256": "45d480e9145e3604e8466a76cbaf852dd014b8e1346f36d7cee95210021b660e",
-          "bytes": 5572
+          "sha256": "495d9aabf45440a21ebac99e5c2e2765ea84d01ffcc226361ea352a07452a157",
+          "bytes": 5536
         },
         {
           "path": "src/report-research.js",
@@ -3571,13 +2727,13 @@
         },
         {
           "path": "src/runtime.js",
-          "sha256": "fd70e4048ea32a607e713f815d4c4746bd5620f1f050a5393b061938dad9f1f4",
-          "bytes": 12264
+          "sha256": "869bd1bb8063ee4906a7d0f0ce250122601338415252b1fcdfae18327d54b025",
+          "bytes": 12228
         },
         {
           "path": "src/team.js",
-          "sha256": "58ddb97829d1fc17a91014d335936e1f3a2449611594486a7141bba83d6f844a",
-          "bytes": 22869
+          "sha256": "75f46c922b346f72fef94e7d64f5019e5f772a5a4ad16339aa00087cba2f5f1c",
+          "bytes": 23072
         },
         {
           "path": "src/workflow-mechanics.js",
@@ -3591,7 +2747,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "eed067f3653f5d30e78313c070899b922e8ffb75ec802a2ccbd1ed4aa3434d32",
+          "sha256": "2d946bd8562b7770085881c55b5a5817523d2875272f8522fb17476f5ba78eb1",
           "bytes": 3803
         },
         {
@@ -3625,7 +2781,7 @@
       "id": "sesame/judgment-evolution",
       "version": "3.0.4",
       "directory": "judgment-evolution",
-      "treeDigest": "sha256:624c96f57e2bd8d6fd3796edb6d401f3c533e7658fbf236dcabee09e95d111b8",
+      "treeDigest": "sha256:efaa254d033eecdfe8788b392290ecd88302bda378d82a6cab4144bc08130e7b",
       "files": [
         {
           "path": "LICENSE",
@@ -3644,8 +2800,8 @@
         },
         {
           "path": "dataset-snapshot.js",
-          "sha256": "4a672ec68cfc16d801f98acddf7cf656cfe624e88107af98bc8b6d3357d6c88a",
-          "bytes": 7411
+          "sha256": "edbfb506b2bb89f0a0a6ffbd2cb5f29aa20bb42655c0e515f34ec74336a3f4ff",
+          "bytes": 9149
         },
         {
           "path": "evals/cases/discovery.yaml",
@@ -3669,8 +2825,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "45a6e0e8914933f0ba7d8fbe4df5e2c8209519d9580723c485317ab1680409fe",
-          "bytes": 2453
+          "sha256": "c1e26bec9189db3a5ff8aaac159ede49ff9d2a5acf5464302159601edd61a805",
+          "bytes": 2518
         },
         {
           "path": "package.json",
@@ -3704,8 +2860,8 @@
         },
         {
           "path": "skills/judgment-review/SKILL.md",
-          "sha256": "2e21bcb887458a5a99d34f09cf770d1f9b484f4e49b8fcf44f2d9567986e8359",
-          "bytes": 5133
+          "sha256": "515bc404ae1cbc3c9a7db10e84c1be8f7f573e0eab670fe687d6b2dc139a31e7",
+          "bytes": 5145
         },
         {
           "path": "state.js",
@@ -3719,7 +2875,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "6bf099da32434b7db91c16c95508f47f5b4cc9d9c4802b4f0b76a3799e2b258b",
+          "sha256": "ea5f1c3fb17fcab996997878e6b80fce446edaa79fd8d00c4a1c14d4edabb457",
           "bytes": 7765
         },
         {
@@ -3803,7 +2959,7 @@
       "id": "sesame/kurumi-replay",
       "version": "0.1.3-dev.3.10",
       "directory": "kurumi-replay",
-      "treeDigest": "sha256:4549038b4862844efe9bc7d7b7b5a9f2afad6606217791e61efdba35a7aef12e",
+      "treeDigest": "sha256:12e81beaefa260e821ed3b18df1f681b8d1c96e8d02f6fb328531a7f1fe62914",
       "files": [
         {
           "path": "COMMITTED-PROOF-FIX-HANDOFF.md",
@@ -3882,8 +3038,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "184004a8a10398cae0226858ae4740887ae549a7c1db706e353cf2e95e694f97",
-          "bytes": 22762
+          "sha256": "c2a923f92bcf994b3b64d570717e8dfcc2f05f2a4380c1cdee25384c826c1b9e",
+          "bytes": 22765
         },
         {
           "path": "ROUND2-CORE.md",
@@ -3997,8 +3153,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "4dcbeae1d2956eceaaae57567591cfc8292299f610b086529112669593e7e557",
-          "bytes": 2331
+          "sha256": "0118c12b2de6d43397227e3a4c2903a6cd9ea55e64cf2cf2e045ae04f76f3de7",
+          "bytes": 2334
         },
         {
           "path": "ledger.js",
@@ -4197,7 +3353,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "8dfbfd0e71310fdf78f40b475b934cd029a6de3d13fbf3dcc15dd9693e9a401b",
+          "sha256": "c786506094490dba7bc535c41cb4ba059e964edd6d9ce476d8c60b0a9427befb",
           "bytes": 18071
         },
         {
@@ -4593,108 +3749,15 @@
       ]
     },
     {
-      "id": "sesame/market-data-parser",
-      "version": "3.0.3",
-      "directory": "market-data-parser",
-      "treeDigest": "sha256:e2dad8d0dbf83609b080c91dbc5083bb39821cb5f636538fa052e2f2b5139272",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "37d4371b17ed6fe130c052db7815916eb2418f2bafa5f0cfd8817f9c5f041bb7",
-          "bytes": 1324
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "e921e4839ac1acc12c9d0a8aab54d71827973b07c95f40d831a085b0a2489999",
-          "bytes": 2570
-        },
-        {
-          "path": "evals/cases/market-data-parser-recorded-call.json",
-          "sha256": "f87f75e962262bd28e24dceec20e36803bacb8d05b18b279b6ff81f194673e92",
-          "bytes": 674
-        },
-        {
-          "path": "index.js",
-          "sha256": "d43e9fb53fc0814e39aaa550a633f3b8b6061a375b383a0a3d9c035d5774b762",
-          "bytes": 365
-        },
-        {
-          "path": "package.json",
-          "sha256": "1101a340b21f1029317cb773592182b0371435ce112e9ab071c31b5249a15237",
-          "bytes": 131
-        },
-        {
-          "path": "parser.js",
-          "sha256": "dd8fde49d3bf13e1947ba6761b045ece3daf76ad9767d502f5e7f88c34242adf",
-          "bytes": 7879
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "a600f21c5d4f627b30b9ebfc84732435682c53c82812a05c88e5dfcbff14ceef",
-          "bytes": 2595
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "d8ab0fb31de8ff10f2205a60980485f78b5830dbde9587452d426e69c28b1ae9",
-          "bytes": 414
-        },
-        {
-          "path": "sample_fx.json",
-          "sha256": "dacbf7fa69c1ce1b7c9d3ac2f22ddeb2050d55fdead4af78af3c880831f004c7",
-          "bytes": 2223
-        },
-        {
-          "path": "sample_fx.xml",
-          "sha256": "bfaa6d1b41cdb0ed7bbf0dfda3a5c940dd3c65be0a81a8e13bae6dedd889abf6",
-          "bytes": 9096
-        },
-        {
-          "path": "samples.json",
-          "sha256": "787d5978dd967bd37e53f772562054eac6b869722cdc0098c6a8104765daf1d4",
-          "bytes": 1398
-        },
-        {
-          "path": "server.py",
-          "sha256": "b751d7439d0ede91516666afc09f3472bbdb6ef97dd4eee88895e030f01d077b",
-          "bytes": 4217
-        },
-        {
-          "path": "skills/market-data-parser/PROVENANCE.md",
-          "sha256": "a75e24b3050577887e98f13bef6eaea9d0b66e830b33e709a7e3e6cd9fe3ea45",
-          "bytes": 2285
-        },
-        {
-          "path": "skills/market-data-parser/SKILL.md",
-          "sha256": "49f7c5a34a4751142f418ffafcafd86d2e2ec541f3102f938281cc554a2818aa",
-          "bytes": 4133
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "331ccbc5bdf9c5ab8fbfbfa32e17ba3a990b13438bf701a1d83dd2a2d55e716f",
-          "bytes": 1857
-        },
-        {
-          "path": "tools/parse_fx_json.yaml",
-          "sha256": "92593c7c18f3fb92c433f31263a5f0919ef9a6036e88126ba9c6308d4d382669",
-          "bytes": 8181
-        },
-        {
-          "path": "tools/parse_fx_xml.yaml",
-          "sha256": "4df540498db78575584e1ba5992a4eba29f0acc7c8fba41123a66828abe75517",
-          "bytes": 8389
-        }
-      ]
-    },
-    {
       "id": "sesame/mt5",
-      "version": "2.2.6",
+      "version": "2.3.2",
       "directory": "mt5",
-      "treeDigest": "sha256:fcb2a5e6fc364df4da17d3f7cb9538c6d6b9999aa5838fa41d33679e38e82bcb",
+      "treeDigest": "sha256:36e59fb2519142f89424509b30b8cf31890cc967d2da46015b0221f6889c6e38",
       "files": [
         {
           "path": "INTERFACES.md",
-          "sha256": "3746dca834de23dad9596f1021163925a48358684a0313b3802f3334f633ae1e",
-          "bytes": 66174
+          "sha256": "5d6bbe330f27bd1ddbb1582fb105944b33bbbb6a69870530eaf141d0aa623a2f",
+          "bytes": 66735
         },
         {
           "path": "LICENSE",
@@ -4703,13 +3766,13 @@
         },
         {
           "path": "README.md",
-          "sha256": "19886e8f7108055e646e459b20e37145309ce4d5fd59d2d2ad913c2b45e22210",
-          "bytes": 7744
+          "sha256": "e4af55db5d9fbf9fbb38db2199859ff878a836c5de5d65d6629a34090d6ff677",
+          "bytes": 8048
         },
         {
           "path": "TRADING.md",
-          "sha256": "fcfa0a1059b974616da48353692f27ca60a25981a83fdd0ae3187789362e5120",
-          "bytes": 13750
+          "sha256": "779d901d86fcefeba2cac0745f577de5a3b22eea196d10145d35d020217d7482",
+          "bytes": 1156
         },
         {
           "path": "backend/README.md",
@@ -4720,6 +3783,11 @@
           "path": "backend/auto-connect.js",
           "sha256": "8aea8191f757c04b489049e1dc47b7f5233e6588e2008ff1f5fed275f8fdfa39",
           "bytes": 3836
+        },
+        {
+          "path": "backend/chart-clock.js",
+          "sha256": "ffcb1145aca98902b2dc1fd4e118b2cb19b5c068b7dbb521904c32bdfb2e0d0e",
+          "bytes": 2460
         },
         {
           "path": "backend/compiler-worker.js",
@@ -4788,18 +3856,23 @@
         },
         {
           "path": "backend/execution-adapter.js",
-          "sha256": "7e84846925172aabcffa724055d0987aaa1fe7cbe8c189e73a478ae8a961736d",
-          "bytes": 17047
+          "sha256": "a9b62bfadc6efde7b9c1aecb3141716c8f55c1e0d91010c9719f0a099f6a11f0",
+          "bytes": 28679
         },
         {
           "path": "backend/execution-evidence.js",
-          "sha256": "fa2b791157c795d646268e4dfee686840fbd56217b92bfa391382f21ab33d20c",
-          "bytes": 9744
+          "sha256": "0c7563ffb682d1cbbc7f6c4f0423a9337012e59c7db0363af6b58d132a277672",
+          "bytes": 15287
+        },
+        {
+          "path": "backend/execution-v2.js",
+          "sha256": "162646eb44740b5022426793ce24069acf7be6314677ecb99249570e0a2d67ef",
+          "bytes": 21787
         },
         {
           "path": "backend/execution_guard.py",
-          "sha256": "031d142b8da6084dfa0b95cff3bacaab5a5d3d51d72996e8deeeedc04da531c2",
-          "bytes": 13420
+          "sha256": "06b45722bee1bcb9c38b85940f6c2518fedfcbeb4fa95c999ad401ae84f87643",
+          "bytes": 20987
         },
         {
           "path": "backend/external-inputs.js",
@@ -4863,8 +3936,13 @@
         },
         {
           "path": "backend/official.js",
-          "sha256": "6bbd61fb98087de7fe9b34710f5deba1426623b76265e2a594af70f6e792c818",
-          "bytes": 28230
+          "sha256": "62041106b061b2daf431d0ba7d02c52afea4aa3bb98bc4db6a2ea967771c4aaf",
+          "bytes": 28803
+        },
+        {
+          "path": "backend/online-controller.js",
+          "sha256": "64a521d8f752b08cbcb6d31c3081d849674146225668d058c905710030d00f82",
+          "bytes": 2272
         },
         {
           "path": "backend/parameters.js",
@@ -4883,13 +3961,13 @@
         },
         {
           "path": "backend/plugin-runtime.js",
-          "sha256": "ae60df1fdb9fc53b5b3d614771307e6b11a641a62c0668ddc1129cd049a3f008",
-          "bytes": 5977
+          "sha256": "6312f774275631e94c70326ddf4192aead35a5b7153f261f1c6c3a04425d6338",
+          "bytes": 6486
         },
         {
           "path": "backend/plugin-tools.js",
-          "sha256": "c0166d74489226dbcd0ec34b7f310b400dd51525b16bfc143544b89bf733958e",
-          "bytes": 911
+          "sha256": "834fa08e8da3c7b3bb02470c70ca84e3f1104d1ec6112e26b278a23e5fe18e7f",
+          "bytes": 1251
         },
         {
           "path": "backend/prerequisites.js",
@@ -4908,18 +3986,18 @@
         },
         {
           "path": "backend/providers.js",
-          "sha256": "56803218ceee383693e546dfed868318d3552c25da60a5fcd5df16df70aaf0d2",
-          "bytes": 34559
+          "sha256": "ac5c96253c5ddb01f198aa8ffe04bc22907cf0e7f0076e2d5d770b7d624d6347",
+          "bytes": 38405
         },
         {
           "path": "backend/python-tools.js",
-          "sha256": "db0a3af912ef0ebabc4e43e587ae7b3760ce9032cb5f6af7ae2750b4142a53c8",
-          "bytes": 8759
+          "sha256": "c1d58a22a9096b868294f264c0ffb5a60b818a48612e67cc7e3ea4603c74950c",
+          "bytes": 11090
         },
         {
           "path": "backend/python-worker.py",
-          "sha256": "e7cd9bfa395798c9051b2a19ccf69ade3db58b27bc2dc7590e8fd0f4dc98926f",
-          "bytes": 8561
+          "sha256": "9c0d1fb448f682fc80b36b5eb20b65d1a6aac51da0525b2bc64d149c73b96795",
+          "bytes": 13421
         },
         {
           "path": "backend/quote-clock-proof.js",
@@ -4998,8 +4076,8 @@
         },
         {
           "path": "backend/sources.js",
-          "sha256": "b46492172133e14b92448adc03981a7aa19b856d6d1936f6d18f1e6d981e9151",
-          "bytes": 4965
+          "sha256": "0a5226f070d130e0229629deeb3a632b203ec2eb6a3e47471ce0249286989d18",
+          "bytes": 4984
         },
         {
           "path": "backend/strategy.js",
@@ -5162,29 +4240,34 @@
           "bytes": 3632
         },
         {
+          "path": "evals/cases/execution-v2-fast-path.yaml",
+          "sha256": "cd06bb9b93078c8a6775afc5206385289562a616fceaf6799537e6c1e85efe91",
+          "bytes": 441
+        },
+        {
           "path": "index.js",
           "sha256": "ddb7036e38b6db333853eff8ea452d79ce2503647f84815287b81e911bec83c5",
           "bytes": 515
         },
         {
           "path": "instructions.md",
-          "sha256": "801652c56ad030b1d7a0f30f8e4777b8f20bf25f586dab07b41b4550f919539c",
-          "bytes": 7960
+          "sha256": "2c5a2ac905bc02ead83a27d1b6021765ab887176c8b7fe810452fa0aa2d288e0",
+          "bytes": 9184
         },
         {
           "path": "package.json",
-          "sha256": "572a676b6bab6752c4cb9801b5ad7a5a184a8136de7b01c7220c71ad82802d03",
+          "sha256": "5ce0e87638a62b40947c4556ef207f2e5777454827113840a2b1369dbd483ade",
           "bytes": 97
         },
         {
           "path": "plugin.yaml",
-          "sha256": "8a91c1fe9aae0fec9a395de522c504a65bc2249c8170f431b89d01f168b3b098",
-          "bytes": 117914
+          "sha256": "5edd86cee50e53cf99857738da8a39cc4b40eb4960bfc7d16958236d630507d7",
+          "bytes": 158678
         },
         {
           "path": "positions.js",
-          "sha256": "c05d26823c6536116ab501bf0c9562e37b5995041f88aefa2e519133f5d03fc5",
-          "bytes": 15763
+          "sha256": "1fcb855159bf0da12ba38f83cc230a0b65cdea59e3424f975ce55e61683a172a",
+          "bytes": 15632
         },
         {
           "path": "references/language.md",
@@ -5223,8 +4306,8 @@
         },
         {
           "path": "skills/dependencies/SKILL.md",
-          "sha256": "aa4051baed27f9ef750c9664cdfe22350625f77992905238cc51d28fbc625587",
-          "bytes": 7695
+          "sha256": "a1f6fcf444ebead1cd47a4b517e6c14b16ac9503b7010fd485ee3f88332fdf92",
+          "bytes": 7795
         },
         {
           "path": "skills/mt5-official/SKILL.md",
@@ -5253,8 +4336,8 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "6a7e7d8882f016ae29b3b9aadc3ebf8e9b8eac9c69a081e9743919fdd7680d88",
-          "bytes": 24869
+          "sha256": "05150484a1a79a63c20241fac572dac75a2fbd90e0d5cdb65b82d231610cd425",
+          "bytes": 23889
         },
         {
           "path": "target/README.md",
@@ -5292,6 +4375,11 @@
           "bytes": 4104
         },
         {
+          "path": "tests/chart-clock.test.js",
+          "sha256": "a2b81767692c35b2b68a5151b5f64dff8a43ac6e37ba9aa44db119aa1346bef8",
+          "bytes": 3074
+        },
+        {
           "path": "tests/configuration-bindings.test.js",
           "sha256": "ea5c2b275e09207cb8899fde18eb97488f89ce02a196ea1da3dc682c87078598",
           "bytes": 9162
@@ -5318,8 +4406,8 @@
         },
         {
           "path": "tests/python-worker-dispatch.test.py",
-          "sha256": "960c4aa25f7bafc2f88899f63350d2de399c6238a961058d9ed4bb8d7b2a1d2b",
-          "bytes": 12581
+          "sha256": "831219f9723e3cf18f7799e5dab29579ed338071aec8126718cb4ed30a49446f",
+          "bytes": 16742
         },
         {
           "path": "tests/terminal-process.test.js",
@@ -5343,8 +4431,8 @@
         },
         {
           "path": "tests/v2-boundary.test.js",
-          "sha256": "29fef8020a1b8857cbe559c2e95f8865a96567c543bd1d1df36dd57846fbbece",
-          "bytes": 3715
+          "sha256": "342614390aad6c1b8923cc33b764df42567d6816bbf434afc0852828b73fa7a0",
+          "bytes": 4894
         },
         {
           "path": "tests/v2-sources.test.js",
@@ -5383,13 +4471,13 @@
         },
         {
           "path": "tools/deployment/index.js",
-          "sha256": "f31c07a5c3069d5dc8bb400ad5f4ae3d736d05713c6a07e7034875aad1f2111f",
-          "bytes": 895
+          "sha256": "fdbddfa90cfd1c9f124c4a242af2e0c3a2d22c94785ea4a7470218c0b082c68e",
+          "bytes": 998
         },
         {
           "path": "tools/deployment/prompt.md",
-          "sha256": "ba69aa5a0e5d6ac6414a3858da934cc890e32d0e36f811beb8dc85856ce51a20",
-          "bytes": 1397
+          "sha256": "8ddeb94827962f714ea568ed9bb0d567a13f0c2a7cc5bc73d288990e20d561e7",
+          "bytes": 596
         },
         {
           "path": "tools/editor/index.js",
@@ -5463,8 +4551,8 @@
         },
         {
           "path": "tools/mt5_deployment.yaml",
-          "sha256": "fc7a2067d7b2893ae6d225e7359c6b3d7bf8aad3a5043c8a79ea19be94da9bc2",
-          "bytes": 4085
+          "sha256": "446681261730e6b5d37b657fdbee913aa76084c66142208305ee95ff65ffc246",
+          "bytes": 2649
         },
         {
           "path": "tools/mt5_edit.yaml",
@@ -5472,9 +4560,9 @@
           "bytes": 7302
         },
         {
-          "path": "tools/mt5_execution_cancel.yaml",
-          "sha256": "03f9018e121456f440f47246c874d62f9683fa650ca47f0ae5a92b1e7b37caf7",
-          "bytes": 3163
+          "path": "tools/mt5_execution_check.yaml",
+          "sha256": "c4050d23882b8bc3f5299e64396652ce1f3c80c721d3dd20b6fe499130ddae8f",
+          "bytes": 3162
         },
         {
           "path": "tools/mt5_execution_command.yaml",
@@ -5493,18 +4581,13 @@
         },
         {
           "path": "tools/mt5_execution_recover.yaml",
-          "sha256": "0afb5faade067f8a39e709b304907bc1cd70f1174016c746a1cca8af3bf071bd",
-          "bytes": 4614
+          "sha256": "c6d7a2561e9c7c07162c7fe1ee72db9e20e72d98d309e55674047d4b6b174121",
+          "bytes": 5136
         },
         {
           "path": "tools/mt5_execution_snapshot.yaml",
-          "sha256": "25125bede4130560741e6f46408817d85637ee1fd7e7d1568986e3a7c6799b68",
-          "bytes": 6166
-        },
-        {
-          "path": "tools/mt5_execution_submit.yaml",
-          "sha256": "08e09eb362b2286186dc71771978923b0d027e0f509d78cf5ec42193a504f264",
-          "bytes": 4103
+          "sha256": "5d295f5df0562af77830ca2aca37340e54ba692f320ec491006eb5447ce7a2b9",
+          "bytes": 6314
         },
         {
           "path": "tools/mt5_import_configuration.yaml",
@@ -5558,8 +4641,8 @@
         },
         {
           "path": "tools/mt5_trade.yaml",
-          "sha256": "712becb9d1a1840142cbdf5f5f4df6ba4691b1ad08b9bf4510a9de3ae26af8da",
-          "bytes": 8850
+          "sha256": "aa3b870e7d107266d5da90b4cbaa7ce4e8b80231b91c551b536d5215bf993dfa",
+          "bytes": 8640
         },
         {
           "path": "tools/mt5_trade_detail.yaml",
@@ -5577,11 +4660,6 @@
           "bytes": 8443
         },
         {
-          "path": "tools/mt5_trading_order.yaml",
-          "sha256": "a628b91b368d7a4ce7b1e6e51673888e078715e1e539dff43346f659a578dc56",
-          "bytes": 4032
-        },
-        {
           "path": "tools/mt5_trading_pause.yaml",
           "sha256": "f65215532ff3852e0223dec7f3dce1f724ca441625d1ad970d8a9e17f87180a0",
           "bytes": 3649
@@ -5593,8 +4671,8 @@
         },
         {
           "path": "tools/mt5_trading_prepare.yaml",
-          "sha256": "878d2c7c73c10eb38b21ce742d82043cf52e71de9b2c8d7e7d1f0b3c3140da95",
-          "bytes": 6759
+          "sha256": "79698aaf6de39827c0ac9531dee4f66dd8dcc39644483e29440a864b415689df",
+          "bytes": 6742
         },
         {
           "path": "tools/mt5_translation.yaml",
@@ -5643,8 +4721,8 @@
         },
         {
           "path": "tools/system/prompt.md",
-          "sha256": "84ca9c67bec973879bdac1ff69f55625b9b4e782078f4dc6f59c9c1ab0e2c6a8",
-          "bytes": 803
+          "sha256": "0c8a8b5ea06864e71b55167daaf60ece7afc306c2c138eb189c4b72e817c3dee",
+          "bytes": 818
         },
         {
           "path": "tools/tester/index.js",
@@ -5663,8 +4741,8 @@
         },
         {
           "path": "tools/trading/prompt.md",
-          "sha256": "5a0d748d573ac0cb7fdf1b632408b4da9645d153d73a83a6630423467d225007",
-          "bytes": 1980
+          "sha256": "55a09236558e119bc2e32c91dbf128a4cb862b5d663b58d93d0a55eebfd35c59",
+          "bytes": 606
         },
         {
           "path": "tools/trading-context.js",
@@ -5757,10 +4835,413 @@
       ]
     },
     {
+      "id": "sesame/news-stream",
+      "version": "0.4.1",
+      "directory": "news-stream",
+      "treeDigest": "sha256:cb5b3c97f9077524520945e577289b59f3ed524d9640f19b54839ead11ff0111",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "f63206b9f3be0ded0c6ac5c320fa456d1b68bcd9b752a88d84fac6673894df1f",
+          "bytes": 1076
+        },
+        {
+          "path": "PROVENANCE.md",
+          "sha256": "093edcd252613de3b33ba1b2d97cecde4d9288b152367bbc94e3e52cd383f2a7",
+          "bytes": 3359
+        },
+        {
+          "path": "README.md",
+          "sha256": "43719d28f32c747bccc1d8ce7d9423ed2f6756b8848f3244159e71aa82b63bc2",
+          "bytes": 12769
+        },
+        {
+          "path": "evals/cases/discovery.yaml",
+          "sha256": "45adc6b8fdc8931a9a9d1abf194f4ecf3974ade9f7ffdf64228dd9b9eb25bd26",
+          "bytes": 668
+        },
+        {
+          "path": "evals/cases/on-demand-fast-path.yaml",
+          "sha256": "0498e92e4886ca2c23e9d4fa36823a81642b0dd568d769648069ea9d380a8591",
+          "bytes": 466
+        },
+        {
+          "path": "index.js",
+          "sha256": "4a635119d1ec3914cf15d22c5df9b6bb9fd4ae48b3c6dff76e63856a11ea9ce9",
+          "bytes": 3875
+        },
+        {
+          "path": "instructions.md",
+          "sha256": "10f38ce46ea093df4f83e63a7e7e3f559e6f6e5fa8d742e0b53c1ed78b598a0d",
+          "bytes": 8777
+        },
+        {
+          "path": "migrations/001_initial.sql",
+          "sha256": "9e5ec49c61f558be12f63d8d6bdb00b4444a60e3e4fea854a5d7cf561c0da1ab",
+          "bytes": 2403
+        },
+        {
+          "path": "migrations/002_tombstones.sql",
+          "sha256": "f2635c0463eb9d040cc83c5e62a9411dd161252967e96bf54630934b6929a52a",
+          "bytes": 473
+        },
+        {
+          "path": "migrations/003_subscriptions.sql",
+          "sha256": "0919d7ca5820095938145510ba5d2b29157809add239c7ce36ab097cbd41750b",
+          "bytes": 1503
+        },
+        {
+          "path": "migrations/004_revision_notices.sql",
+          "sha256": "47c21bfc7265f9b51e48f1a6ee1e648d8b8081c6b333ee83fbe4184cdbbc98c4",
+          "bytes": 630
+        },
+        {
+          "path": "package.json",
+          "sha256": "cbd29ff28806d4592d78dfda0519c3256dd9cf338dee3967dee74fdaa4f6f0f3",
+          "bytes": 252
+        },
+        {
+          "path": "plugin.yaml",
+          "sha256": "a4e51119d9c99b7704dc2a369aabec9b86d2e547f89b40196b88f580069f64b2",
+          "bytes": 85922
+        },
+        {
+          "path": "references/connector-authoring.md",
+          "sha256": "3428f7d0b0f09d59bd7ce5bc8f42c9063e42403dd0113d1fae55460ec48ab5ab",
+          "bytes": 3459
+        },
+        {
+          "path": "references/contracts.md",
+          "sha256": "0445053d355a395203005e6ac842bda9c25dac700f90698fdae3419dcae0eec3",
+          "bytes": 1615
+        },
+        {
+          "path": "references/recovery.md",
+          "sha256": "b0867b2113d8e7fae232459d9f966fec3a38be73018422a3342b7914aa4dd3e5",
+          "bytes": 1235
+        },
+        {
+          "path": "requirements.yaml",
+          "sha256": "38bad485d71b0cf7d5ac36edbddc2962df830992aab43a4244f3cdd0986a3f52",
+          "bytes": 227
+        },
+        {
+          "path": "sample.atom",
+          "sha256": "651679918e79bb95a5bcd83e006913796581c35fddb1f54272b566836dc40992",
+          "bytes": 130444
+        },
+        {
+          "path": "schemas/domain.json",
+          "sha256": "9ced30d299c7ca648d53dbb2236c9ddb6fd2b751a38996c67d07af747aff2fbf",
+          "bytes": 59444
+        },
+        {
+          "path": "schemas/tools.json",
+          "sha256": "b79b3f121e3a12388df9cec9e1155841f5d1affbd8a7f8b9ca7a08f1026ad4ae",
+          "bytes": 62882
+        },
+        {
+          "path": "schemas/wire.json",
+          "sha256": "a02c18b2cd0ac6ba46b76e204857998b0de7aaee9041728bc9b64e741ffe8886",
+          "bytes": 12284
+        },
+        {
+          "path": "scripts/build-contracts.mjs",
+          "sha256": "302ea2f9374f691e57012842cc72e04957b7afd75e7ac277bcc4295165b74e43",
+          "bytes": 9988
+        },
+        {
+          "path": "scripts/verify-connector.mjs",
+          "sha256": "e15cd6babfb46d666e60ab9c7918b2804a95bd98143a5afdd94f6ea33899b79d",
+          "bytes": 2606
+        },
+        {
+          "path": "source-options.yaml",
+          "sha256": "92620ca6eb6daadcf2f1a335ef1eddbd61ad7e36cbe1321c81da9acd7a65885c",
+          "bytes": 7331
+        },
+        {
+          "path": "src/catalog.js",
+          "sha256": "51f86d52bfdddc3a2778dc366464f91eb5d7240dda8426722219eecff29a8c1d",
+          "bytes": 19522
+        },
+        {
+          "path": "src/collector.js",
+          "sha256": "5b5cf6cb5e47d90ea15a8af4c65f4d57f83c69f9f44d06875938fb0cc5fce833",
+          "bytes": 68352
+        },
+        {
+          "path": "src/connectors/binance-announcements.js",
+          "sha256": "ca8e121513a328de7a4a9002e4edbc623698abe96bf5652f25bfac3d53702c4e",
+          "bytes": 8321
+        },
+        {
+          "path": "src/connectors/binance-news-stream.py",
+          "sha256": "1f0b8817ccf58b5f0c16bdd0e64b9e724526fda13fad934640f35e740f8d9c62",
+          "bytes": 5952
+        },
+        {
+          "path": "src/connectors/blockbeats-pro.js",
+          "sha256": "fc1feaff3eb56539f93020267223df0e9c0b2add86ebeb84b6dda99ff4570ebd",
+          "bytes": 5737
+        },
+        {
+          "path": "src/connectors/bls-series.js",
+          "sha256": "0a5a7020404d221de943a1978717196c8fa510b6a9213d2912680327a6fffd39",
+          "bytes": 3811
+        },
+        {
+          "path": "src/connectors/bybit-announcements.js",
+          "sha256": "781093761012d9a17d993d4654c8174bed05b494b57de929e79774d24177c7e7",
+          "bytes": 2582
+        },
+        {
+          "path": "src/connectors/cftc-cot.js",
+          "sha256": "27aec09fb4afb8ada30e0eabbc53c47446971a1adf12020064122ac7f285319e",
+          "bytes": 4046
+        },
+        {
+          "path": "src/connectors/china-flash.js",
+          "sha256": "813e3d4af6db82c16830d764958be082e0230ef8673fa0f8b26100f8132cd82b",
+          "bytes": 7440
+        },
+        {
+          "path": "src/connectors/china-wire.js",
+          "sha256": "6abbe2027ad4434f188699577a541548a1a63ec6e7b70887268d71202c1fd17a",
+          "bytes": 5931
+        },
+        {
+          "path": "src/connectors/credential-feeds.js",
+          "sha256": "31318a3e95f85045a3f4f95a7a6b22d1c84ac0a71573e55710df6ab5671889c4",
+          "bytes": 10017
+        },
+        {
+          "path": "src/connectors/domestic-filings.js",
+          "sha256": "34fd1b1febe66177407de118b8c1d26dedf94be8c5c70b136fb95bf2b44ec3ff",
+          "bytes": 11260
+        },
+        {
+          "path": "src/connectors/eastmoney-public.js",
+          "sha256": "0e480436fab019a9b7e0b7f6352f934173aca4543699c7640d2192e476bddaaa",
+          "bytes": 2006
+        },
+        {
+          "path": "src/connectors/exchange-announcements.js",
+          "sha256": "ed109f19c359825fc00145e46f22c559f39ded12ba8dd20bb9e310cc674b693a",
+          "bytes": 11934
+        },
+        {
+          "path": "src/connectors/fmp-stock-news.js",
+          "sha256": "053db16e7e8e2382509dbebc9bf56d5760c6034290a647874e53d0399f93dcbb",
+          "bytes": 3038
+        },
+        {
+          "path": "src/connectors/fred-observations.js",
+          "sha256": "c84c7ffe8cf7bc9b4f8c3e364f5e74c85c03c687681ed71c5e2c142f9da372e2",
+          "bytes": 4249
+        },
+        {
+          "path": "src/connectors/gdelt-doc.js",
+          "sha256": "6cfc0e06e6c3efd86b2d7bf8409251dcfca5311cb58af5dfdaa8dc9cdb3820d2",
+          "bytes": 2397
+        },
+        {
+          "path": "src/connectors/installed.js",
+          "sha256": "07527205f1af8e00fa5120bc1b9b6c2e32648140d01f4d636c2fd42799141c6c",
+          "bytes": 1738
+        },
+        {
+          "path": "src/connectors/jin10-public.js",
+          "sha256": "2c7028ce8db8c126707da45cebc2bb025cfdb90b7774b751905124e2533c756b",
+          "bytes": 4729
+        },
+        {
+          "path": "src/connectors/okx-announcements.js",
+          "sha256": "df18d07c6e85e33f96f28f62f927fdfbf56392e2587d55c705990bc0bcf155b6",
+          "bytes": 2037
+        },
+        {
+          "path": "src/connectors/public-metadata.js",
+          "sha256": "b2188f9e8bb9c941d0e5c053cafca6eb0a79da53204d8266fee1fc101422ca9b",
+          "bytes": 3360
+        },
+        {
+          "path": "src/connectors/public-query-index.js",
+          "sha256": "88326a382155279ee435c3fbb5bdc9327f7b61ecf8dd065b663c3a1ff48b0fad",
+          "bytes": 5560
+        },
+        {
+          "path": "src/connectors/public-rss-url.js",
+          "sha256": "71abc825a37fb6f103d93093f371de041a6bce67890cea111162fa634e560b15",
+          "bytes": 3874
+        },
+        {
+          "path": "src/connectors/reddit-posts.js",
+          "sha256": "af2ef73a7d434933d6b3190fde3dee6af9d12e6fa4041b493e61a30eed96d0c7",
+          "bytes": 6044
+        },
+        {
+          "path": "src/connectors/registry.js",
+          "sha256": "13295a2f7c91f88c2beddf8dd4ac4774390c87806dbee7813221e995dd508491",
+          "bytes": 9653
+        },
+        {
+          "path": "src/connectors/rss-xml.js",
+          "sha256": "b8d67b0a720b4d9ebac2010d23bd8a02b07b6645883cb381bde4549b2c172e88",
+          "bytes": 17095
+        },
+        {
+          "path": "src/connectors/rss.js",
+          "sha256": "f682d6b8bc389b3b446964bf6321f67bf005992845d0f8061db4161417462c08",
+          "bytes": 12802
+        },
+        {
+          "path": "src/connectors/sec-edgar.js",
+          "sha256": "3945f4d23a049b4471d8664823e5b72cc18796b589c10b9a21bb41dd288ac66e",
+          "bytes": 6585
+        },
+        {
+          "path": "src/connectors/sec-market-index.js",
+          "sha256": "37cd29f4fb3356aefb3f0726eb52f5576b35adcad868fd38b542e7d9dceb2e1e",
+          "bytes": 6848
+        },
+        {
+          "path": "src/connectors/telegram-posts.js",
+          "sha256": "37cca0c996b691d96e26bc1824aab7ddaa58467dfd3a97318f82098220e7adc7",
+          "bytes": 9403
+        },
+        {
+          "path": "src/connectors/wscn-public.js",
+          "sha256": "735c0018a048b947cfac9d8e9add94a7686c797021c95d926d3ca5b60b7e3948",
+          "bytes": 2114
+        },
+        {
+          "path": "src/connectors/yahoo-finance.js",
+          "sha256": "053c0c211d96d31c58fdd64f138a2566bf52f18d3b3fddc09496287d8adbf9d4",
+          "bytes": 4774
+        },
+        {
+          "path": "src/coverage.js",
+          "sha256": "8416f674491785f4aa2efc2f0e9857d73a8552b8f9de2be2d7ef62ec5bd05872",
+          "bytes": 2157
+        },
+        {
+          "path": "src/feed.js",
+          "sha256": "7330755caec2151431e6db438636e6e4d29861c9bd7efa932d8422d372f04a68",
+          "bytes": 16562
+        },
+        {
+          "path": "src/inbox-contract.js",
+          "sha256": "69f3fa08bcd521eecbf9dca37ea6ed419b7017873a0b60b274d25dc96ae51361",
+          "bytes": 3204
+        },
+        {
+          "path": "src/normalize.js",
+          "sha256": "7f9058eb0b6285686eb06148fa2cb87e2d7fa7b90344f17ebbd517b67d4a3379",
+          "bytes": 13667
+        },
+        {
+          "path": "src/on-demand.js",
+          "sha256": "2d35835eab9494780f9d4c136177c88287bd43fbd4e93d2705734dc98ae6a9f1",
+          "bytes": 3776
+        },
+        {
+          "path": "src/page-evidence.js",
+          "sha256": "6a9d1ff559d8c45a48f6027e0a1e07ee1b079df2168ec5aaedf5db3c21f05291",
+          "bytes": 1688
+        },
+        {
+          "path": "src/parse-feed.js",
+          "sha256": "dbf828ddb82d6fca771e62bb2f5d069bc4ba0b5e822c276e493ed91ba5f1e33f",
+          "bytes": 7084
+        },
+        {
+          "path": "src/replay-data.js",
+          "sha256": "5da0af1c95d19bd351c831034915dab630eb6ef019407489d31c19b3a0bbf7ff",
+          "bytes": 4038
+        },
+        {
+          "path": "src/scenario.js",
+          "sha256": "24f741d3a76d3ed061b7a4c825d23836104e690e6ea46c5d9f377179109228aa",
+          "bytes": 3227
+        },
+        {
+          "path": "src/selector-polls.js",
+          "sha256": "b60767d7de7abfd9f8b50fff1fe199cc6086c0bb11c076cb1a01e45911fbab7a",
+          "bytes": 3494
+        },
+        {
+          "path": "src/source-options.js",
+          "sha256": "f49d0b14290c6f75bde9c0ed34c95d15620d96b88742c7f7d734daefb9b33faa",
+          "bytes": 2094
+        },
+        {
+          "path": "src/storage.js",
+          "sha256": "f4382ef017ef520916c3892137090e67795f476659bf194f0449afc6ca42a031",
+          "bytes": 28496
+        },
+        {
+          "path": "src/subscriptions.js",
+          "sha256": "eb5893a9e6af4a86ccdfa00956fcabc808d079a4e202a1da7a53454d694cedf7",
+          "bytes": 15230
+        },
+        {
+          "path": "src/transport.js",
+          "sha256": "c16c74fdaef1b7b272cf10c06ddf5c8c8c8a3775d7ad203d16f04797f6c9203e",
+          "bytes": 15252
+        },
+        {
+          "path": "src/window.js",
+          "sha256": "63bee7b19ef75d6eb6041a3624beaeed61bb1e4e53280e692947805654b195e7",
+          "bytes": 33522
+        },
+        {
+          "path": "surface.lock.json",
+          "sha256": "7cc91d2ee47abcae248bd4f0505fc6864d865e7bdac6cdf954493d74432994f5",
+          "bytes": 4753
+        },
+        {
+          "path": "tools/news_channels.yaml",
+          "sha256": "7ea4301ad305fa40a1836471be6e6511eceffe498b64393b6ac6a8b68638e91c",
+          "bytes": 34996
+        },
+        {
+          "path": "tools/news_collect.yaml",
+          "sha256": "5df6e63632b8bce4c9fd6d44993e8df9670c930a3fb8802c57e3e822cf0bb496",
+          "bytes": 55106
+        },
+        {
+          "path": "tools/news_fetch.yaml",
+          "sha256": "1934bafb77f0a7e8dc5f9e2cd4f8f463b3438bb225f962bfd9856cc1af9654aa",
+          "bytes": 11601
+        },
+        {
+          "path": "tools/news_inbox.yaml",
+          "sha256": "a8c625b08db3bdeb0c035b36ed68cc8eefebae347076b5fca29d412c85327cd9",
+          "bytes": 23053
+        },
+        {
+          "path": "tools/news_parse_feed.yaml",
+          "sha256": "63feffb0d51eb68e709220ed6b19f4c4f14a1c7787ee81f6f23cb3751e815bd3",
+          "bytes": 6392
+        },
+        {
+          "path": "tools/news_query.yaml",
+          "sha256": "915ff759d46172a67f4773165592b0341c97de360c5bb2c6b1bd8aefc99a7889",
+          "bytes": 47803
+        },
+        {
+          "path": "workflows/news.monitoring.yaml",
+          "sha256": "42ad61de2a4ef6b2eeb9a397a47ad858d4f59f701aee4dd8c9946f6f2899f5ba",
+          "bytes": 1145
+        }
+      ]
+    },
+    {
       "id": "sesame/plugin-optimizer",
       "version": "1.0.1",
       "directory": "plugin-optimizer",
-      "treeDigest": "sha256:8cec645dbb8df19db725e89a6aa2466b4a4f1ff2bac893f4228ddc4352194e95",
+      "treeDigest": "sha256:768759415f4cf1d57b0f153a5815a41deae84cd07e12dc120c335de117f182a4",
       "files": [
         {
           "path": "LICENSE",
@@ -5773,14 +5254,24 @@
           "bytes": 279
         },
         {
+          "path": "evals/cases/routing-audit.yaml",
+          "sha256": "102b01a6f1ed096e0677e2075d729ddc3ddb4b012ab7c1ab4cf834eed418ca0d",
+          "bytes": 815
+        },
+        {
           "path": "index.js",
-          "sha256": "7cb10412beada02e0cbe1515eaf4b9f58e0b26fb8ba94c64d9ee18c47615276f",
-          "bytes": 1137
+          "sha256": "7112aa6bd2f7398ea7b277f58a33f13ac1d322bff140b38e97dd7d79e104ca62",
+          "bytes": 7183
         },
         {
           "path": "instructions.md",
-          "sha256": "b71b1d271b90b279ff7469a09688ee1b9a148edca7071b492d7754dac84ce82b",
-          "bytes": 164
+          "sha256": "14116e2b82670d65633ce23001db458569fe8bd5cbb28d9c4d0793c10524c53e",
+          "bytes": 500
+        },
+        {
+          "path": "lib/routing-audit.js",
+          "sha256": "144dc156509fe2a615341618e261d622f0b7d21765f3805d2ab299efda114143",
+          "bytes": 38318
         },
         {
           "path": "package.json",
@@ -5789,8 +5280,8 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "a65717442c39b34aff697d0e9d507f7d524100d6da0bd4d1780b37e283087818",
-          "bytes": 3498
+          "sha256": "425b1631d4ec4311180486587705b197615aeb2fb8b7fa76c9d8b6504e828293",
+          "bytes": 3842
         },
         {
           "path": "requirements.yaml",
@@ -5801,6 +5292,11 @@
           "path": "skills/attribute-finding/SKILL.md",
           "sha256": "1181e7936d5c493dc924ff17534202fc463e231d0d792dc3b8e0f3813c357798",
           "bytes": 288
+        },
+        {
+          "path": "skills/audit-plugin-routing/SKILL.md",
+          "sha256": "8ec1e49ee9c370794908865ab6f3aab9c635103cfdbf02775504c18fe824a4a6",
+          "bytes": 1537
         },
         {
           "path": "skills/build-case/SKILL.md",
@@ -5829,8 +5325,8 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "18d6f8b8855a8b1d92a45cd063637fd8bc1efb4d188690b92f5135a3dfbe0e0c",
-          "bytes": 14684
+          "sha256": "f9ccad2f2e5e001c63e59e7fb5af20eacbd9b118fcf6fd824a9c64093878d38e",
+          "bytes": 16204
         },
         {
           "path": "tools/optimizer_case_new.yaml",
@@ -5881,6 +5377,16 @@
           "path": "tools/optimizer_init.yaml",
           "sha256": "19ffaf999cf98d21c2a062ae7b923abcce1f07a270eabcc4d8c89ada89c9ec8d",
           "bytes": 1025
+        },
+        {
+          "path": "tools/optimizer_routing_audit.yaml",
+          "sha256": "36c8b13604f656df49f9a8adec237b409324801306ad8f7d5dea4de96d7f230b",
+          "bytes": 2238
+        },
+        {
+          "path": "tools/optimizer_routing_rules.yaml",
+          "sha256": "c4daae660aa355b693d843fbd07c23c1cc4eda27c7463e2c8629da1e3fc3e8c7",
+          "bytes": 1120
         },
         {
           "path": "tools/optimizer_surface_add.yaml",
@@ -5949,151 +5455,8 @@
         },
         {
           "path": "workflows/plugin.optimize.yaml",
-          "sha256": "31d1bca80fcca0106b4d7b23c104a1f49f8d371aa9eaf22b525797bbbe92cd0b",
-          "bytes": 560
-        }
-      ]
-    },
-    {
-      "id": "sesame/portfolio-execution",
-      "version": "2.1.3",
-      "directory": "portfolio-execution",
-      "treeDigest": "sha256:ff27bf269a94244df4766d1e72b6694fecf261532430b830a902b03f36dd3691",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "2681aaf69ad3f8a595707e154e1e065a0077db9f1d25f8f5df73c02c5657477a",
-          "bytes": 1063
-        },
-        {
-          "path": "README.md",
-          "sha256": "37d3954ed5d40b30bd74bf20cce234f09f7208fe2ec7a1d4fe8a40c206c79dcd",
-          "bytes": 5380
-        },
-        {
-          "path": "adapter-contract.js",
-          "sha256": "25b3265c42b2ddf146cc61627c2c581a87f2b68e90da34afe30df0d33eadc0da",
-          "bytes": 5354
-        },
-        {
-          "path": "adapters.js",
-          "sha256": "660249f240a8978869448a0fbd93dc1f1ed09fb52075fbdcd038b4547f8f6bef",
-          "bytes": 4139
-        },
-        {
-          "path": "bindings.js",
-          "sha256": "d767d75a3b20b3b650315b69013741be97d5094e8d78ca7523bed2359dc72072",
-          "bytes": 14068
-        },
-        {
-          "path": "calls.js",
-          "sha256": "706465feb965a1c9154e0948e4c9786c5dcab75c557124c9ed1d9c551b273de1",
-          "bytes": 972
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "299140752b3e3e2b876270bd690b66e58e1fbc7d9970fad849aaf4124371ff2c",
-          "bytes": 1027
-        },
-        {
-          "path": "execution-lock.js",
-          "sha256": "8b2c07ca7810da1afa5d2a6ae86e031592aec3a6b912457bdef5cb2e86848676",
-          "bytes": 1118
-        },
-        {
-          "path": "index.js",
-          "sha256": "17c5e511edc46d7fe995823a888f3bec13fc0b37098d1108cf5770fe0e8e381a",
-          "bytes": 1115
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "7f6b9391883982f80ad06fdcd6082a9ce9732c322eb54f47a355b73e7db7d54d",
-          "bytes": 5202
-        },
-        {
-          "path": "package.json",
-          "sha256": "2f62b4b013b46b4e91101cc58b2514c0bc46de6a1ddb6bd034c0ed9499ff0879",
-          "bytes": 113
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "cd158b24252c6d5cdbacb8c1b6b4fb83666a7dd9763b8db3137b84ec3f1375a5",
-          "bytes": 4501
-        },
-        {
-          "path": "portfolio.js",
-          "sha256": "1a847136562674de15b4f9a036b04f389bc181edbd2e4f8c6108ac8d0db0db55",
-          "bytes": 9433
-        },
-        {
-          "path": "records.js",
-          "sha256": "803b492f943b9286b4630300043cf0b3f08368c2e0ab78905c7fa5ec9cc6b6c3",
-          "bytes": 2743
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "fcae321e47d878fcc8b1ca1e5a8ee71c0e7d0b043a9d37e52303c33d718aa292",
-          "bytes": 596
-        },
-        {
-          "path": "service.js",
-          "sha256": "628a72f861953bfb8b90c449c9dfec2e020c2c95c557c30d9560f7664c3fc09d",
-          "bytes": 21929
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "c11b35ee0ccb95e99dfd5f2cbd81defe20cfa634baaa7370866cdd4e00baa111",
-          "bytes": 6353
-        },
-        {
-          "path": "tools/manual_trade_cancel.yaml",
-          "sha256": "61585b8f31b5ba21b1a0cd6c57616bf837fc2300388bb41e24ff52286114d02a",
-          "bytes": 2213
-        },
-        {
-          "path": "tools/manual_trade_execute.yaml",
-          "sha256": "03ca48f912e3c17328dd8139bfd851f130bff16725efb3160f45ed9325d5ffba",
-          "bytes": 5743
-        },
-        {
-          "path": "tools/manual_trade_inspect.yaml",
-          "sha256": "952413d69203556b035263456b9337d36541dc54fd29838c576741b7e59ae3bc",
-          "bytes": 1169
-        },
-        {
-          "path": "tools/manual_trade_observe.yaml",
-          "sha256": "fe3c93f81ae691e98fb7d54a573e29eaaf9ee0f4e38e1147a403567412a3673d",
-          "bytes": 2227
-        },
-        {
-          "path": "tools/manual_trade_prepare.yaml",
-          "sha256": "0a54a4315bcd0973ee27a41a73b8681d4db408b4a4a972747568cd1e36452bc1",
-          "bytes": 3312
-        },
-        {
-          "path": "tools/manual_trade_status.yaml",
-          "sha256": "eaaa4dcac3682bfafd51de7b3395b32f01ddd44076d940858c7923d7d164a7ea",
-          "bytes": 1678
-        },
-        {
-          "path": "tools/portfolio_execution_apply.yaml",
-          "sha256": "de687a92ed956fc7a45218fe1eafef364880584c8401926036d219fabc097a80",
-          "bytes": 5851
-        },
-        {
-          "path": "tools/portfolio_execution_configure.yaml",
-          "sha256": "4c1a7cf9901bd0b101ab9e845ff612b13e8ae0b22e826fd82758138c24072391",
-          "bytes": 2306
-        },
-        {
-          "path": "tools/portfolio_execution_context.yaml",
-          "sha256": "b0ba0edf00e0b4db5477e544bfd7f52181919a7a32675e3ce16b86544ef4807f",
-          "bytes": 3262
-        },
-        {
-          "path": "tools/portfolio_execution_status.yaml",
-          "sha256": "01f78dbc475be3c316c81440f43602ecbb7b78a02a4e1e3175792efc5afb20b5",
-          "bytes": 1907
+          "sha256": "9b83aa9676d5799f50ba0b9c04e64b1fd8d4903b19a8031bc42c1e28907a5762",
+          "bytes": 934
         }
       ]
     },
@@ -6101,7 +5464,7 @@
       "id": "sesame/price-action",
       "version": "2.0.2",
       "directory": "price-action",
-      "treeDigest": "sha256:7513c89a15b598189f4d5fec78ea253ee6b616c068012e0db88d5e92f1e5ecf2",
+      "treeDigest": "sha256:de6f4d5b2165196332328eb6704ec8ec7ee966d6a6e142f8668a3bc7936e4c22",
       "files": [
         {
           "path": "LICENSE",
@@ -6190,26 +5553,26 @@
         },
         {
           "path": "skills/price-action/SKILL.md",
-          "sha256": "5a167263c21d107d44b99713b8e3bc961d453f44f4b99bf79817b489b9105aef",
-          "bytes": 3781
+          "sha256": "b87d67e80307fe904142f5b92377a5f58209ff371371cef9f79573c5128b97e0",
+          "bytes": 3842
         },
         {
           "path": "surface.lock.json",
-          "sha256": "a41c7eaf270b5b682a3f7ccc30d972f08a43de9581553bf0fab952b010ad83d0",
+          "sha256": "6a73d9b47ef5f114aae87377e63a98aa956dad5f98056d7d93efe278a7952afd",
           "bytes": 1948
         }
       ]
     },
     {
       "id": "sesame/qmt",
-      "version": "2.1.2",
+      "version": "2.2.2",
       "directory": "qmt",
-      "treeDigest": "sha256:b8402cc00fbe8cff5ceccdeb973cac27f9bee8386baeeb15cab1b9e10b586956",
+      "treeDigest": "sha256:801c2fefd46f84a127bf341334dac5243330658e2528bef5dd1d4e3622f05583",
       "files": [
         {
           "path": "INTERFACES.md",
-          "sha256": "2944269c961bc35c1b96b6acbc89848191d9d30ce146406329aeaa2be5a6251d",
-          "bytes": 27460
+          "sha256": "e47ca288c2f11e54a7b99a2fe3a38d2c7b1fa96ab8ce9411e7273900cd3391f4",
+          "bytes": 24004
         },
         {
           "path": "LICENSE",
@@ -6218,13 +5581,13 @@
         },
         {
           "path": "README.md",
-          "sha256": "d3260c4492b4207c820b9400cb4a50843978e79ca55bf2562000b6a47948b7ec",
-          "bytes": 11546
+          "sha256": "9587fa59e492d80042b33814dc21d4140294389429a47998f08f149a383ec9e5",
+          "bytes": 11212
         },
         {
           "path": "TRADING.md",
-          "sha256": "8c1ad8d78fa359cc7ac793a79c28c2160c59773559d9a334cfdddfd00d7363bc",
-          "bytes": 7741
+          "sha256": "e4f5fd94d093e401b0b7ff7de3cb0dc1af312ed8176f2588cd49cd76d6d16dc0",
+          "bytes": 969
         },
         {
           "path": "VALIDATION.md",
@@ -6233,13 +5596,13 @@
         },
         {
           "path": "account.js",
-          "sha256": "8e3d3084cb030131a65ff04716d21604803c066520b1d4d9ac46ef378f3d1e4b",
-          "bytes": 2403
+          "sha256": "dee4c6d43c7272c70971b9136cb2684743dd36de7e19e7a1fc4a7ced440b9926",
+          "bytes": 5188
         },
         {
           "path": "bridge.py",
-          "sha256": "324aeec014d4ba47356c16fb5854703ea7e2c92d6eb29c23f046a12815c17f6d",
-          "bytes": 17548
+          "sha256": "c9d5ca20c15dc1650cf63784130386544ec514ef67361f2bd7e01e7f21be3d99",
+          "bytes": 18335
         },
         {
           "path": "commands.js",
@@ -6253,8 +5616,8 @@
         },
         {
           "path": "configuration.js",
-          "sha256": "ff2021fd988dc7211bcc0997090dac9daac1cfe0d81f8b7519ab8faec79f15cd",
-          "bytes": 5304
+          "sha256": "6593d9f6fb400bbc2adb67f8c8959515cadc879d1a63f723d6ced63cf852bdef",
+          "bytes": 5495
         },
         {
           "path": "connection.js",
@@ -6263,18 +5626,23 @@
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "52269eea8c45dcd0af49c70bc79c3f81d02c08bda94307c73c76ff91d89ddcab",
-          "bytes": 1592
+          "sha256": "d68494fb147e91f7fa879789c0c05fec40b0f8e3e8f14b84bbb283f5fb2d743c",
+          "bytes": 616
         },
         {
           "path": "execution-adapter.js",
-          "sha256": "35ec56c66e6f3a0f136f99b4c984e29f5cdae1e287280ad494a4a40899318e38",
-          "bytes": 10791
+          "sha256": "4386c8153ec7c150248ff82a54da719ada16f74fb2c3dea5a716b5cdd9a36d19",
+          "bytes": 10771
         },
         {
           "path": "execution-evidence.js",
           "sha256": "e6e1ca0881fbc43db0578af0fdf310c1c328d8d07b016ba56fab393de78c240b",
           "bytes": 5425
+        },
+        {
+          "path": "execution-v2.js",
+          "sha256": "8b2d99528ea262491b91c97e68df3adb36d8fd1b01350fe88db1a289cdee4a74",
+          "bytes": 10589
         },
         {
           "path": "execution.js",
@@ -6283,23 +5651,23 @@
         },
         {
           "path": "execution_guard.py",
-          "sha256": "39a90c0b4b6865415055c91457f8f728ee491a095962c40f9992ecafdd91dbb4",
-          "bytes": 7623
+          "sha256": "47aaacd1c27cc95ff630414a6e6ff2d11f62bd2ec98d5bb4861ff15522feb928",
+          "bytes": 8146
         },
         {
           "path": "index.js",
-          "sha256": "8ec6d56945626802376abd697aaf4fd5bb4ebb6c6932e7f902ba964f2abd373c",
-          "bytes": 2107
+          "sha256": "ed3e2968983a6931f8dc0a95e0eab8040a1efa91b34234f9c49216028313887f",
+          "bytes": 1997
         },
         {
           "path": "instructions.md",
-          "sha256": "b2a4c59d19ba17dc00918f5e7aec441b1d1bdf3972efc91b36a3b3bc39cbc6a2",
-          "bytes": 2553
+          "sha256": "1e210771048e3e56c02704a90225d25dd90246bd7166f4eecd0385c3c62bb27a",
+          "bytes": 3176
         },
         {
           "path": "mapping.js",
-          "sha256": "cad1795c382037353d78f03a6144e464612443f120441287fac809c7469ccea3",
-          "bytes": 7532
+          "sha256": "1c5c0b53d17244ca1fb9317e70d15a4452202070eab1e66b38f921289d1f8c96",
+          "bytes": 10218
         },
         {
           "path": "market.js",
@@ -6313,18 +5681,18 @@
         },
         {
           "path": "package.json",
-          "sha256": "e1c5d5fe67bb03814cab0c3d9031c4c4d8151154d48344980238ed7720c6d508",
+          "sha256": "1d9089cfa15ca1320b60242700a0306baebac5717cd0f581c611143aea93dccb",
           "bytes": 137
         },
         {
           "path": "plugin.yaml",
-          "sha256": "2ac7a521e39ca9a1dc7551837d51795a32a99c347346e8a71ee8be9ad7c92b3d",
-          "bytes": 68715
+          "sha256": "d9189d7a55c0871baab38bef76822867d1e9c6476ff42640ce037d7f79d14617",
+          "bytes": 93293
         },
         {
           "path": "positions.js",
-          "sha256": "b84c8b37c4cd71cefb12427ea98c084a97f21de72cb76b9155d8bd973a5e5f19",
-          "bytes": 10436
+          "sha256": "3fd3f320289c9b57dcbc6a788c7686e505b8c2259782d582d83d1f18e0ecbda5",
+          "bytes": 10318
         },
         {
           "path": "provider-state.js",
@@ -6348,8 +5716,8 @@
         },
         {
           "path": "service.js",
-          "sha256": "43034ea1178cd2d3157f92a750b20373666f132ace3a5eb21f46b2d46a041fa1",
-          "bytes": 1008
+          "sha256": "ac6e1bfd8193b7dbdd04687bb2b03c1e2f02bae06e0259202aa2ebd08b1f775d",
+          "bytes": 1449
         },
         {
           "path": "skills/qmt-readonly/SKILL.md",
@@ -6363,18 +5731,13 @@
         },
         {
           "path": "source.js",
-          "sha256": "d5cd21b3210ce896cfc51f95ca577bbd20bbdf638f98c98dab05dfe39a16b4ad",
-          "bytes": 1582
+          "sha256": "c7c60802afb68314fb8488ce315c7605ea9705ee1552611193592953ef49bc23",
+          "bytes": 1719
         },
         {
           "path": "surface.lock.json",
-          "sha256": "1f554ec7a6dcc97114897510082fd2cd7634e6d537011808e74b46489bb21792",
-          "bytes": 9782
-        },
-        {
-          "path": "tools/qmt_cancel.yaml",
-          "sha256": "8320d955b98dd1bc25a0cd43b631ac26f01d3cdbdd80f21fc49e536a9ba087e3",
-          "bytes": 3362
+          "sha256": "86d8dffd2b31ba94b3b3ea3707c011575afc79ed2f8176740d1fea3d7718c15e",
+          "bytes": 6922
         },
         {
           "path": "tools/qmt_command.yaml",
@@ -6383,8 +5746,8 @@
         },
         {
           "path": "tools/qmt_configure.yaml",
-          "sha256": "464f355cb8a69b198867ac7710d828611b062b430bdafc313a21dd1798073f8e",
-          "bytes": 2751
+          "sha256": "f7722ff48c333ce831a2511530fda77040a9fd6d6be875668f1989229c46bb79",
+          "bytes": 2944
         },
         {
           "path": "tools/qmt_download_history.yaml",
@@ -6395,11 +5758,6 @@
           "path": "tools/qmt_environment.yaml",
           "sha256": "25797199dc506430087c17e82561cf4d008a6ddca2a8cbd48b9e478daecca244",
           "bytes": 2908
-        },
-        {
-          "path": "tools/qmt_execution_cancel.yaml",
-          "sha256": "77681a3589f4e302fee403e88b1bc983ef0b7688d19a968559766e08f2313ec0",
-          "bytes": 3175
         },
         {
           "path": "tools/qmt_execution_command.yaml",
@@ -6423,28 +5781,13 @@
         },
         {
           "path": "tools/qmt_execution_snapshot.yaml",
-          "sha256": "c58ff6c6d52be1c80c182e0ffb8c4583ac1d9d6f5201bf8778efaf4d73ec1d3c",
-          "bytes": 7073
-        },
-        {
-          "path": "tools/qmt_execution_submit.yaml",
-          "sha256": "b07896305ed33b89de8a59a33f237d7e7dea9f257d672939dff775516bc130b9",
-          "bytes": 4115
-        },
-        {
-          "path": "tools/qmt_order.yaml",
-          "sha256": "48bf688ef84d0867cd4b0d14c0f0d557c02c031364f7e10bee0599a4085e9cda",
-          "bytes": 5554
+          "sha256": "af57ea6b2ca090588c8a7e9b8e4bef4a6f4ebbbc37b964125e84f207b532f3e4",
+          "bytes": 7014
         },
         {
           "path": "tools/qmt_read.yaml",
-          "sha256": "25d5c8c2cb5969cd4282b34c7e36f966025d3e2b93a5d883ceb4183660e7977f",
-          "bytes": 4520
-        },
-        {
-          "path": "tools/qmt_trading_cancel.yaml",
-          "sha256": "11c48706b1f0fc6c031395a8faae0030cedecf1d8078dc341f247b4479dfa416",
-          "bytes": 3446
+          "sha256": "65fd8b7519914d33bb084bc1ff7bd4071896c7d45c2362efc83e091d8b94e29c",
+          "bytes": 4471
         },
         {
           "path": "tools/qmt_trading_command.yaml",
@@ -6457,14 +5800,9 @@
           "bytes": 6612
         },
         {
-          "path": "tools/qmt_trading_order.yaml",
-          "sha256": "246e64949176dc7a51e7a99285b126bb2a1c6f5c1c15b8d4e658335c4cabb8cc",
-          "bytes": 5749
-        },
-        {
           "path": "trading-context.js",
-          "sha256": "b013579ed3c6b848683a2b0b13daac75d0f9391e765ee9da2a64bca07ac0ad31",
-          "bytes": 6314
+          "sha256": "c23c4f2013dc8f969f6e33ca6ed5255280442dc645b4d522e0158990d2555563",
+          "bytes": 6082
         },
         {
           "path": "worker-call.js",
@@ -6482,7 +5820,7 @@
       "id": "sesame/quantskills-catalog",
       "version": "4.2.1",
       "directory": "quantskills-catalog",
-      "treeDigest": "sha256:1d1c77c22b9b319b656a881abc1112434cdfbadb81b3fe03e58e1222f6a5e0ec",
+      "treeDigest": "sha256:4cb48dc3281a5d678081df8be3cc8d8637b033cfe63dfe0a22be0b611abf3301",
       "files": [
         {
           "path": "LICENSE",
@@ -6516,8 +5854,8 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "0549180a24d44c0915d178062a39edf66c397b59c0fcd6daacabe3c15141cb3e",
-          "bytes": 14020
+          "sha256": "2a84ea4d0ab3bc3187db3e6345ee1b2fb0bd183c4074f14f5f142dde58e341e3",
+          "bytes": 14005
         },
         {
           "path": "protocol/directory.mjs",
@@ -6571,8 +5909,8 @@
         },
         {
           "path": "tests/usage_examples.test.py",
-          "sha256": "b8caf41a670c6acdd469282929f3650b3f7eeaba1ebe69d1f87752e726c9b01c",
-          "bytes": 2245
+          "sha256": "887da29175416996aa983f1983aae80aafaa95b17b168257ea7ab51ada9b7901",
+          "bytes": 2230
         },
         {
           "path": "tools/catalog_filter.yaml",
@@ -6601,99 +5939,16 @@
         },
         {
           "path": "workflows.json",
-          "sha256": "2677e3e4e69c719d06b875bcd4fbee68192b40ad19af6464d33f2adbed124179",
-          "bytes": 9403
-        }
-      ]
-    },
-    {
-      "id": "sesame/rss-collect",
-      "version": "3.0.3",
-      "directory": "rss-collect",
-      "treeDigest": "sha256:fb152c163fe9512e6c3cd327b16b95ca6d911c7034defa0b95c2b9f4a786b7e3",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "cfd46e60071f3b18ea8e6428838c89df49e39e550763196074c022aa4c039a88",
-          "bytes": 1265
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "1ea7e98dfb1b245f51a9722c63c284a517d0aecdc4a8fde15369d3b4bf0d725f",
-          "bytes": 3937
-        },
-        {
-          "path": "evals/cases/rss-collect-recorded-call.json",
-          "sha256": "5ad04aec074a2668bdbe40fc8d4c90ddc7ef50cd7b03d9ddf13872e131776c7b",
-          "bytes": 2249
-        },
-        {
-          "path": "index.js",
-          "sha256": "b65bcaaf5cf06bc66f83eaff289d444eced2db2e08a9b7525cadc7910d373258",
-          "bytes": 245
-        },
-        {
-          "path": "package.json",
-          "sha256": "6fa4050860d0b62867c91efc51aa17ac10eddb5813f16a6718c26f9fa3e37017",
-          "bytes": 124
-        },
-        {
-          "path": "parser.js",
-          "sha256": "dd8fde49d3bf13e1947ba6761b045ece3daf76ad9767d502f5e7f88c34242adf",
-          "bytes": 7879
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "a321ef6515f4dab7f65cc286763767fcca95ed055d66f57931f0057018e32b60",
-          "bytes": 2467
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "ff38384b24d6d7ea8aad389af840b7a60c0d212c135a3d0e3c415c5b7e039ce1",
-          "bytes": 376
-        },
-        {
-          "path": "sample.atom",
-          "sha256": "651679918e79bb95a5bcd83e006913796581c35fddb1f54272b566836dc40992",
-          "bytes": 130444
-        },
-        {
-          "path": "samples.json",
-          "sha256": "74453fb3d2588482049faaef4f4e43f887d958b2c97937439aa0473bff8b1c0d",
-          "bytes": 3519
-        },
-        {
-          "path": "server.py",
-          "sha256": "0d61814aa552908e45947f19e97496be1bb6fc9245a0a5e7038c2fe1fe7b6e35",
-          "bytes": 4362
-        },
-        {
-          "path": "skills/rss-collect/PROVENANCE.md",
-          "sha256": "97406cadf511c6203b75d967d80a3ad57d710e20ba886c982b0df4a02ac94890",
-          "bytes": 2044
-        },
-        {
-          "path": "skills/rss-collect/SKILL.md",
-          "sha256": "40c7fd79cd7aa95abe154256f74a49e96dd39ac3cd6c8684a96322580a5ad2c3",
-          "bytes": 3819
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "ba29800dc4b28566dcb9b6aa56197c48bfb512c1b013557dd5b6b4e96aec2635",
-          "bytes": 1232
-        },
-        {
-          "path": "tools/parse_feed.yaml",
-          "sha256": "f38bca8db9338d15a425ce155ae9e04795011e34ea517e451a9fd443e18fc5a8",
-          "bytes": 10852
+          "sha256": "0f11a0891ce03b8eacff14a2b4c78de338e8233f512882c0f18657838077e809",
+          "bytes": 9388
         }
       ]
     },
     {
       "id": "sesame/strategy-development",
-      "version": "1.1.1",
+      "version": "1.3.1",
       "directory": "strategy-development",
-      "treeDigest": "sha256:4e9773a8f902d7d917263b77bf1a0eb7039b88c68ea8f987ae957028cf5303b0",
+      "treeDigest": "sha256:48f3c68502a2f519b13ea25c84c3a64dd3b182ff0e8cfb250d2a1fee25e684f6",
       "files": [
         {
           "path": "LICENSE",
@@ -6707,8 +5962,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "1251f7d69d16d6d1f5776ad4772ba719d5b9a20a6d85a1db8527922a8e46cb86",
-          "bytes": 10254
+          "sha256": "cdd35c0bdc7172d0dcd5641c13d928594605f4f17224a32c2eebcc0c8c379dd9",
+          "bytes": 10990
         },
         {
           "path": "breakout-study.js",
@@ -6722,18 +5977,23 @@
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "9fce11c92db9f7d1c151f837a987605c80e425982da36a7f04dd02e516bc62de",
-          "bytes": 11964
+          "sha256": "43be68cabb44dbf8973c71c9a1426615de459c7858e3ef210b7182043cbc107c",
+          "bytes": 17531
+        },
+        {
+          "path": "evals/cases/single-strategy-fast-path.yaml",
+          "sha256": "6530aff4ae5c798a83d68a7ce75070a7ccb72724a5d6424f5423d33f97e6554d",
+          "bytes": 473
         },
         {
           "path": "experiments.js",
-          "sha256": "3451a5dc53f8bd7b83920b5c4b4a7f44f3fe6712161eaa3b77fade1bf4ebf8b7",
-          "bytes": 28777
+          "sha256": "72e8b37fff29879e91270ca8c99984c094156f1842bc8158fb4f8d413e1a1baf",
+          "bytes": 32969
         },
         {
           "path": "implementation.js",
-          "sha256": "9d2c461ec592cccc8bda7fcc6529c49fb862b4cb3a37005de8ee9c70f29078a2",
-          "bytes": 7444
+          "sha256": "add3d5db6a813b00e46559f55adc67ab2224f211c198a7d36bcbe858cc35ccab",
+          "bytes": 9200
         },
         {
           "path": "index.js",
@@ -6742,8 +6002,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "9f42cd0f581e635d9e672dfb21fe44ba32a898baa6e58484518e5325bd77be3e",
-          "bytes": 4086
+          "sha256": "3072175ed9b6840bf04ab56be71bf9bd67c4e5953b2bb634734b341ffe97d9d7",
+          "bytes": 9103
         },
         {
           "path": "mandate.js",
@@ -6752,8 +6012,8 @@
         },
         {
           "path": "methods.js",
-          "sha256": "0010e3a17618c5a7e94e61c8b27036e3f0c0a7519fe91e2b87e1f08263a8fabb",
-          "bytes": 23234
+          "sha256": "7b0febc148eae847d9fd2afa11a00e6a897afc4c347655f68619157de1d3928c",
+          "bytes": 24066
         },
         {
           "path": "neighborhood.js",
@@ -6762,7 +6022,7 @@
         },
         {
           "path": "package.json",
-          "sha256": "3e3f6a7fd23651e0861f80c5769eb843eda457b84ca812cb1ccb191662dc8c68",
+          "sha256": "312f9a78e39cdeb77f26fb936fc5b415db9e8116fd583af1d1d2c6e5764fdc89",
           "bytes": 126
         },
         {
@@ -6772,18 +6032,23 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "64276e21575ac00820f0cb5f04195daf09ad98fd6477dd056bea860e75d4ca3c",
-          "bytes": 6505
+          "sha256": "9db49e056f622e2fe169e2eaf71fa0f92f04266eef99b89d4f7e4d2132eb2517",
+          "bytes": 6975
+        },
+        {
+          "path": "program.js",
+          "sha256": "dff0a332e012d1e820af9006e98620ad79d0b111233d55241a83bac55fd0bb8a",
+          "bytes": 10961
         },
         {
           "path": "project.js",
-          "sha256": "1642055ed9a7ba864981411b5dd648339e19e0d61b73cde92eb0e7ff35bd75a7",
-          "bytes": 14168
+          "sha256": "e0512408485592e06ba6382b50f80f38d3304ec7b40543b2b05f6d2fbec16f36",
+          "bytes": 15156
         },
         {
           "path": "records.js",
-          "sha256": "a7b0219611adf5160ddf875bc0146dbc6ddba4bb92793a75c91029cb53b694a5",
-          "bytes": 3600
+          "sha256": "75cdbb355e1d6e5ea6f60e704e2089a39b41dcfa50fd2d8de4daee39326479b8",
+          "bytes": 3658
         },
         {
           "path": "references/baseline-construction.md",
@@ -6797,8 +6062,8 @@
         },
         {
           "path": "references/design-and-build.md",
-          "sha256": "7f06510d96b7cca57663416b5ac126c681a69e3350d5ba1f12b378763ffe5b5e",
-          "bytes": 3590
+          "sha256": "b7890b1eec98373c8d58215e1bf71e193dcf716578f6166ab46dd08f003eb8c8",
+          "bytes": 9845
         },
         {
           "path": "references/factor-integration.md",
@@ -6837,8 +6102,8 @@
         },
         {
           "path": "requirements.yaml",
-          "sha256": "0f46ad9b71d17584ef4ce57fbb9c3e3ba146cc97b261e6a327fa342f90225914",
-          "bytes": 662
+          "sha256": "c85dc0139d72a6cb636cdb82293533cbb1ed2ac01c3e88b17c77afc22672ca7f",
+          "bytes": 551
         },
         {
           "path": "research-method.js",
@@ -6847,8 +6112,8 @@
         },
         {
           "path": "revision-trial.js",
-          "sha256": "7f92502b69882e4429e22943c53648812bcb419050912997a9d25b3ba93dd26e",
-          "bytes": 9884
+          "sha256": "af841450eb1e7c86d6e185f2da5dd84a5a530da0f38fb4a844a405ab18f1ccdd",
+          "bytes": 10005
         },
         {
           "path": "structure.js",
@@ -6857,7 +6122,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "d2d73b2490d405c9f8509046b753b890a19c2baeb52ffe082ef5f6ab57724784",
+          "sha256": "3669b457994732e58c1db6860cb6b8cd79323e49c2df59af18a451e17c241659",
           "bytes": 8118
         },
         {
@@ -6867,8 +6132,8 @@
         },
         {
           "path": "temporal-verification.js",
-          "sha256": "90ee1afd7532a116e666aecdbd092fb1c71bf233f88e819104362db543dbd30c",
-          "bytes": 12318
+          "sha256": "0f57a2a11c31d5427fc2bd69dd35632a87aaacd5dda20bcd8e03d7c21666e7db",
+          "bytes": 17437
         },
         {
           "path": "tests/breakout-study.test.mjs",
@@ -6916,6 +6181,11 @@
           "bytes": 6648
         },
         {
+          "path": "tests/program-native.test.mjs",
+          "sha256": "1ecb8c8f2accaf160c8be3964f84cdedf0f32cbe2ec768b61ea36b41340cde6b",
+          "bytes": 14619
+        },
+        {
           "path": "tests/revision-trial.test.mjs",
           "sha256": "885d51ad69d174a1efeb280f723271cabc274a6d05388ea941d6165be163298e",
           "bytes": 4096
@@ -6932,13 +6202,13 @@
         },
         {
           "path": "tools/strategy_development_backtest.yaml",
-          "sha256": "56373d154af8f852340b6ed881a8a0eb53418d041ccf6da6526015b38e80c216",
-          "bytes": 12993
+          "sha256": "f0f1fdf98de3b6f8fb320719a9aaeda06a2901c38992950b2413ca09be0280a2",
+          "bytes": 16694
         },
         {
           "path": "tools/strategy_development_build.yaml",
-          "sha256": "d915f752ef7fbe489cce75aa7beddbf67ef1e17b205a7b070ae35fc0a2a1df1e",
-          "bytes": 3729
+          "sha256": "4b4eee29a35bbeffd8ef977c79aafef9862f990b089686faf50c1c3c41804368",
+          "bytes": 4525
         },
         {
           "path": "tools/strategy_development_compare.yaml",
@@ -6952,8 +6222,8 @@
         },
         {
           "path": "tools/strategy_development_plan.yaml",
-          "sha256": "88e2609f826eb1c8888c122f732d5e5afe9a8f03d6f3d6f41cf2ce5cdf9c98b3",
-          "bytes": 26885
+          "sha256": "78313f1db28213e45bad3b65cad1d6f2395cb4faa5892bcdbc9dbaeb436a58cc",
+          "bytes": 27359
         },
         {
           "path": "tools/strategy_development_read.yaml",
@@ -6967,8 +6237,8 @@
         },
         {
           "path": "tools/strategy_development_verify.yaml",
-          "sha256": "ecface24cfa83d2ee2ca5fa1d5be85b25b38d09f21ee845a6a438822fa0b8d4c",
-          "bytes": 3705
+          "sha256": "935e671cb6cc45461bd15adf7d454edb76b6ac060c3c647d30107da30b34ff4e",
+          "bytes": 7597
         },
         {
           "path": "trade-path.js",
@@ -6976,237 +6246,19 @@
           "bytes": 11586
         },
         {
+          "path": "validate-program.py",
+          "sha256": "7cf9b42711a0cb4d34377d553cec64fd985cf8af9096c13178ff88346bd7c64e",
+          "bytes": 2211
+        },
+        {
           "path": "workflow.js",
-          "sha256": "043493828f545316a757229e6eb651d76c49f5e8e8db5928cf4b734b13d72c70",
-          "bytes": 6501
+          "sha256": "a24e72701898cbb0600c0029d73292c842ec9f64d94e55e317ac64064af22dbc",
+          "bytes": 6957
         },
         {
           "path": "workflows/strategy.development.yaml",
           "sha256": "cd0c84f5aefbb9f7ba66830fb8ba52aa0e33040fc978dffd660e20d2790d999e",
           "bytes": 2274
-        }
-      ]
-    },
-    {
-      "id": "sesame/trading-decision",
-      "version": "3.4.4",
-      "directory": "trading-decision",
-      "treeDigest": "sha256:f874d15d3cd96259d6d0b0bcbdfdee41e342e64f016c46110795d5acb9dfd880",
-      "files": [
-        {
-          "path": "COMPOSITION.md",
-          "sha256": "aa4bce03b1d7beefd77eebe6245390f0546c741d77c00b60a96c39ab1b0b2dd1",
-          "bytes": 6554
-        },
-        {
-          "path": "LICENSE",
-          "sha256": "2681aaf69ad3f8a595707e154e1e065a0077db9f1d25f8f5df73c02c5657477a",
-          "bytes": 1063
-        },
-        {
-          "path": "PROVENANCE.md",
-          "sha256": "08f21bcb3ecd8f12273776d030556f2af68141fa3520f686bf63ed0c164524ce",
-          "bytes": 2338
-        },
-        {
-          "path": "README.md",
-          "sha256": "56acbbbda23f4a440375664a7fd0d30de56d2da0e222f110071f1b03f40bb293",
-          "bytes": 8225
-        },
-        {
-          "path": "agent-tools.js",
-          "sha256": "c930888553f83f6fe6e43aab4352837bbed50a29ac3d59590361a8bd38a7e927",
-          "bytes": 3937
-        },
-        {
-          "path": "composition.js",
-          "sha256": "a2babf1593ec15023dc810e07962f4f4f710a3bea0a45490847be6844ac5fffd",
-          "bytes": 6739
-        },
-        {
-          "path": "data.js",
-          "sha256": "183f551213ebba9c6a9fed4841df94d0a1f4da0ff72935ee04fe0cf9a7e67bbe",
-          "bytes": 928
-        },
-        {
-          "path": "dataset-snapshot.js",
-          "sha256": "4a672ec68cfc16d801f98acddf7cf656cfe624e88107af98bc8b6d3357d6c88a",
-          "bytes": 7411
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "fdedb32724b3b3a23a5a39171be5d97ccf6bf6bf15b4291d034aec3f1993203d",
-          "bytes": 815
-        },
-        {
-          "path": "evidence.js",
-          "sha256": "1779edadffcc9a2b83e46f3db7d16d37491c018f94eeeb49ff7250af9393dca1",
-          "bytes": 5844
-        },
-        {
-          "path": "index.js",
-          "sha256": "60a88d5b2a31e2351b787cfb862052c92635479af27188f85461ae2e49b94e70",
-          "bytes": 1077
-        },
-        {
-          "path": "instructions.md",
-          "sha256": "8926a3c69e0db64df06d4ae80ad7a7130de8bc51b1377d1dbc7eb013058bd639",
-          "bytes": 7061
-        },
-        {
-          "path": "investment-research-contract.js",
-          "sha256": "e4998e2006cfa46ea94dfbe364d03f0f5b051705ad3b996f6ba434cb8a33dafd",
-          "bytes": 7399
-        },
-        {
-          "path": "memory.js",
-          "sha256": "8d5ab76e2e915fb5b0a61a508fa5984f516090972c63eeeef4ca61f37297f1e7",
-          "bytes": 17618
-        },
-        {
-          "path": "package.json",
-          "sha256": "ed315143eb2bd68b01097c8b21fb8eebc3478e4b1b6824918e2c9ee0ce8fb434",
-          "bytes": 110
-        },
-        {
-          "path": "plans.js",
-          "sha256": "83884f8c8ce10558a8d297bc50f726d8e18076711eaaa746cc75da24110a865d",
-          "bytes": 9538
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "c0ae3e5d1f427ce21fa7cd25dbf48587a7fa3d4108c6a01eec1174c547d392d5",
-          "bytes": 11031
-        },
-        {
-          "path": "records.js",
-          "sha256": "1e27d91ad60f86e46c022cde6cdcfc732a94a13023ab2335d020c40699870ba2",
-          "bytes": 2714
-        },
-        {
-          "path": "report-publication.js",
-          "sha256": "a89678f3fae868f8bde304742655c6a0a68901ff59eaa7b429585ddcdf781747",
-          "bytes": 4503
-        },
-        {
-          "path": "reports.js",
-          "sha256": "ec1f89152c68347cd27d31c965d1667a8021f076d297585f69739092fe74665c",
-          "bytes": 2415
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "9ff16ca97b66b0fbf8686d48d4ee2c65160e9b4a119dad0a3a34da01ec35f40f",
-          "bytes": 660
-        },
-        {
-          "path": "research-artifacts.js",
-          "sha256": "af0ee9a52ac728f685ff5f4aa066efec5e6a678c311f8e8600db1d8043fb667f",
-          "bytes": 5173
-        },
-        {
-          "path": "runtime.js",
-          "sha256": "9b476875181285ed8a1c57ffe5e2fc4ad09fdafa8c9a4de4e9d70a0735ad1e51",
-          "bytes": 42154
-        },
-        {
-          "path": "scheduler.js",
-          "sha256": "dc2dd4cc9d9a6b585410bd5e92b9860bdba6d60120145a5c398d4c99582a6724",
-          "bytes": 10081
-        },
-        {
-          "path": "shared.js",
-          "sha256": "f46f2d5fc2eace90ab6f2d9d46516e16ec3cec7210b3c7ab134fa1558d043253",
-          "bytes": 693
-        },
-        {
-          "path": "skills/trading-decision/SKILL.md",
-          "sha256": "6591de7d8a2923f36548cf13e40bf4c8570b2857a87fe824713657a2a3838c34",
-          "bytes": 4994
-        },
-        {
-          "path": "state.js",
-          "sha256": "fa9b51da5e5f80a67f678d1beaf4c9e24f5e07656a1f98d3a2ad983d6e102c63",
-          "bytes": 353
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "91eaed66bc2d246b465ddf5c544ee4ed26c0005cbf8792b268ecb104124343c9",
-          "bytes": 7656
-        },
-        {
-          "path": "team.js",
-          "sha256": "f9f561e96a004e4b70032e5b3da4f7e097d5f3e1040e868b36cc77f152f80cf3",
-          "bytes": 6681
-        },
-        {
-          "path": "tools/trading_decision_activity.yaml",
-          "sha256": "6f695c71bef1987b68d3792316dd4f4c3938da8868030606c4b6bcc48cc4868a",
-          "bytes": 1245
-        },
-        {
-          "path": "tools/trading_decision_apply.yaml",
-          "sha256": "ef89ef51b2dae176c0dfea4b66339810a38a4589329b49cd489240788cf92f38",
-          "bytes": 2138
-        },
-        {
-          "path": "tools/trading_decision_check.yaml",
-          "sha256": "7577f432e0b1be6e216157666e85cb40c9fcf2450b2fe296f290ddf6ee5a78d4",
-          "bytes": 1672
-        },
-        {
-          "path": "tools/trading_decision_context.yaml",
-          "sha256": "1d02bf5f5b9618f1070613c32a6900367a58ddd1cf35048aab0648bad950e210",
-          "bytes": 3336
-        },
-        {
-          "path": "tools/trading_decision_decide.yaml",
-          "sha256": "290773b5b46f47a02e02bad8245c6509fdb3fa7bdaef170951a7d075b9770954",
-          "bytes": 6939
-        },
-        {
-          "path": "tools/trading_decision_event.yaml",
-          "sha256": "7be813562468790b46c816c0a23ee46a7f30589232335f8f59203e02726f3f78",
-          "bytes": 2356
-        },
-        {
-          "path": "tools/trading_decision_models.yaml",
-          "sha256": "dbf01084042ec0f4ca6b475e84a9e031a2b7e6bd466310df8b64afa7fbad3e6d",
-          "bytes": 1695
-        },
-        {
-          "path": "tools/trading_decision_plan.yaml",
-          "sha256": "52aebe6b9afcd3a0da1fa7033cbbb72d61f1fe37e27cd9dd2593fd996fc581e0",
-          "bytes": 15073
-        },
-        {
-          "path": "tools/trading_decision_report.yaml",
-          "sha256": "477b6842960a9e62f3ecd52959327b289668c843e6faf0a7c6d195142cad7718",
-          "bytes": 1730
-        },
-        {
-          "path": "tools/trading_decision_review.yaml",
-          "sha256": "f8bce385445fd0c3ed54d3f00e52bfa148cdbe6a3ceb826eff34be971aa00c61",
-          "bytes": 5328
-        },
-        {
-          "path": "tools/trading_decision_run.yaml",
-          "sha256": "459df92a89d5c41b198595a902c75eadaaba63623f07f2f7c79e091fc2457edc",
-          "bytes": 2274
-        },
-        {
-          "path": "tools/trading_decision_runs.yaml",
-          "sha256": "1e76530d414c9f8fe4799e7acb2131ca2e04236d4e675980d3c74696697205a1",
-          "bytes": 4184
-        },
-        {
-          "path": "workflow-mechanics.js",
-          "sha256": "561d1ef23ca21c4a0cd3ea9e4672b7e8e182cb08a1d362599d15f54ac4fbabc1",
-          "bytes": 4793
-        },
-        {
-          "path": "workflow.js",
-          "sha256": "28551dc700cc2d6937cd139ecd070e5315f3f93201f8fab1708bb929b94990af",
-          "bytes": 1596
         }
       ]
     },
@@ -7374,98 +6426,15 @@
       ]
     },
     {
-      "id": "sesame/web-extract",
-      "version": "3.0.3",
-      "directory": "web-extract",
-      "treeDigest": "sha256:546e2c0177dc3ca2005344cc929c831909473f669c7a55a2111dbf6ac9f5cb92",
-      "files": [
-        {
-          "path": "LICENSE",
-          "sha256": "2f612650ad746f9f2b62845b124ab93e79a155e8b33c207e812a2b1878ce36db",
-          "bytes": 1261
-        },
-        {
-          "path": "evals/cases/discovery.yaml",
-          "sha256": "2fbcc5342a01f4636379725846f7f2730b0cbf4db378c5de7d251b33f1c04018",
-          "bytes": 6091
-        },
-        {
-          "path": "evals/cases/web-extract-recorded-call.json",
-          "sha256": "73ddafb6176eb7e9a37900f404eecf905f9a1c2d09788d53ff9cfee915167b18",
-          "bytes": 4344
-        },
-        {
-          "path": "index.js",
-          "sha256": "282f38aeda2c9829889d043577996337c6351ca22ce6e4227022c8ae6bddbf29",
-          "bytes": 256
-        },
-        {
-          "path": "package.json",
-          "sha256": "49509ac86492ce0682c31a3d10d731689e02c1e9f7ed07ebf621363876edde7b",
-          "bytes": 124
-        },
-        {
-          "path": "parser.js",
-          "sha256": "dd8fde49d3bf13e1947ba6761b045ece3daf76ad9767d502f5e7f88c34242adf",
-          "bytes": 7879
-        },
-        {
-          "path": "plugin.yaml",
-          "sha256": "d7b38b1210fc0c5964de6dd938ca47f5272269f970994e1e44d5f8e0869f2963",
-          "bytes": 2571
-        },
-        {
-          "path": "requirements.yaml",
-          "sha256": "7dbf91312a7b30fdf2bbed418cae833c13774b96e78593f43087cce40a554c23",
-          "bytes": 434
-        },
-        {
-          "path": "sample.html",
-          "sha256": "3f324f9914742e62cf082861ba03b207282dba781c3349bee9d7c1b5ef8e0bfe",
-          "bytes": 3741
-        },
-        {
-          "path": "samples.json",
-          "sha256": "a2aa9ef4e3350da34aaf688a35e70d38fd207b1967b445d69d3fe0549f65aa05",
-          "bytes": 5087
-        },
-        {
-          "path": "server.py",
-          "sha256": "7aa4860e8d53a58fefb7996922be43d87e3c0ca0e5d92561b108d0230e13418d",
-          "bytes": 4447
-        },
-        {
-          "path": "skills/web-extract/PROVENANCE.md",
-          "sha256": "4b1dd9f237b19ad0f25288a67c7856c001ac5d2632b7c6e7ec9a1ff452494b8f",
-          "bytes": 1992
-        },
-        {
-          "path": "skills/web-extract/SKILL.md",
-          "sha256": "d315efc39f6de37cf0fa1ae59e48279d809d9f1f256a0ab2b10bb470f881a573",
-          "bytes": 4046
-        },
-        {
-          "path": "surface.lock.json",
-          "sha256": "fc3087c00d66bab333ec14caaad11e160b9e5a18f2e662caf471c9af6d8b468b",
-          "bytes": 1252
-        },
-        {
-          "path": "tools/extract_webpage.yaml",
-          "sha256": "486a9b0a7b8123a1ba2a33f791908bef9cdc4fafc01181100f0ab4878ff23329",
-          "bytes": 12410
-        }
-      ]
-    },
-    {
       "id": "sesame/web-sources",
-      "version": "3.1.1",
+      "version": "4.0.0",
       "directory": "web-sources",
-      "treeDigest": "sha256:3383cca4984024c5fe257667de81abea5be747f19093de0564fcc7ac859583ba",
+      "treeDigest": "sha256:b76da4053c33bc58709328625910ff0a88bd578ebef36d0f1f88baee3e2b9f9e",
       "files": [
         {
           "path": "INTERFACES.md",
-          "sha256": "699cefa9cf77ea89c9bbdf0f96f2d92075fe7382bd1a32068efd8f4fe02bdb15",
-          "bytes": 7186
+          "sha256": "1b9b0875223fdc6219c897414521a3aefe98281c6c49cc641c003712ec71c0c0",
+          "bytes": 11408
         },
         {
           "path": "LICENSE",
@@ -7474,13 +6443,48 @@
         },
         {
           "path": "SEARCH.md",
-          "sha256": "79ed3a28e13c668f19b6ef24527c2009d6d3a37d4d821c814a5e611166e05ea0",
-          "bytes": 4607
+          "sha256": "c501ba20f8eb33adfa94f951bbbc911f1ef71ceda4ba00102c45342b713a71c9",
+          "bytes": 5016
         },
         {
           "path": "artifact-files.js",
           "sha256": "3e9e5f229834dc4486bcc7e1610d27cf6eabc6060fe865aa2599ebebc8d5a5fb",
           "bytes": 1921
+        },
+        {
+          "path": "channels/common.js",
+          "sha256": "3e2b8c7264353e746e3166c0dba2ffd2f80d8720a4cbcd86071c072ebb17e096",
+          "bytes": 1081
+        },
+        {
+          "path": "channels/duckduckgo_lite.js",
+          "sha256": "d34d0d5e205c28236def9b1491f03c26cc16fc781656d90cd85efdec9db33ebb",
+          "bytes": 121
+        },
+        {
+          "path": "channels/fmp.js",
+          "sha256": "11ae40d644c4ef5af91c8d527b0eb36b13a06de929bcabaf386c3aff565de6e3",
+          "bytes": 2836
+        },
+        {
+          "path": "channels/http.js",
+          "sha256": "62cfb3fff1dff107fc037a169790291e9f0ff851a74f8f8c9a285894acaf13da",
+          "bytes": 126
+        },
+        {
+          "path": "channels/registry.js",
+          "sha256": "038cdeab092515efd228ee5f9779f9e05ff3410e05b2733844496ebb41e62e2d",
+          "bytes": 4340
+        },
+        {
+          "path": "channels/sec.js",
+          "sha256": "0f9b3d62f0191c914e17c980fd23fdd002dd719f0eac8847b5068f2dc979bf39",
+          "bytes": 3892
+        },
+        {
+          "path": "configuration.js",
+          "sha256": "29802ea9b493b3ab990615861dd1a4627fa77dd48d860bc22482c764191e9de9",
+          "bytes": 1244
         },
         {
           "path": "data.js",
@@ -7489,38 +6493,78 @@
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "4f5ed7239d8e8f6ff2bb6ee76e069e63e7a749b62297b6358b145c6a00f5bdf8",
-          "bytes": 761
+          "sha256": "7b79a7057b026bd413f31b411d5f69c837b8d4301cdc39fb288fdae95edfe0b5",
+          "bytes": 1365
+        },
+        {
+          "path": "evals/cases/offline-calls.json",
+          "sha256": "76b8b225a80307e5f07ccd042e07881aba752f5c871d3f1c3dc9312e63a69a6a",
+          "bytes": 5328
+        },
+        {
+          "path": "evals/cases/offline.yaml",
+          "sha256": "79a508d7c33171cadea5933c03f6ed6c21f98e5a8b7499c2243248abefb57a34",
+          "bytes": 1915
+        },
+        {
+          "path": "evidence-store.js",
+          "sha256": "928a6e5c3b0f31616300aacc222690af3cfb49cd0911bd652e672d2398984d18",
+          "bytes": 12818
+        },
+        {
+          "path": "extract-fx.js",
+          "sha256": "86e45db969e9c83b8315fe5b6e4f736a27ceb2ada5fccaac0c6fb7721e8d5a3a",
+          "bytes": 5570
+        },
+        {
+          "path": "extract-html.js",
+          "sha256": "d73999cca7b02de12f0731cadc3a0e41d4706dc9ec53cdbf6d016151e7fd310c",
+          "bytes": 5372
+        },
+        {
+          "path": "extract.js",
+          "sha256": "44fd0d9bf47a0f6448fb82f36494c519234acf1a7149be8ab9796370b9c76188",
+          "bytes": 9070
         },
         {
           "path": "fetch.js",
-          "sha256": "260532ce4f3d193fdf3b8bf6dca3eb7982fc2aeaf631ba18d994c401dfba66e9",
-          "bytes": 7362
+          "sha256": "df709d76843dd9cdae35e37dd31efbc0d80d73c8c1340a1461d42bde1b0d122f",
+          "bytes": 7369
+        },
+        {
+          "path": "html-entities.json",
+          "sha256": "d1ad7751e41c747aaa0e6f2ba6966888432f2feecc0f48ce1f0bedd79b951159",
+          "bytes": 45381
         },
         {
           "path": "index.js",
-          "sha256": "b2f2790d24f6aea96a42e1371ab4b3b10c59186a2908d75bf34d1b982ffb8228",
-          "bytes": 2794
+          "sha256": "225b2cd0d027615b15f82454844ea0127c178c2efdd6fc0e7078a6961bbbb628",
+          "bytes": 5045
         },
         {
           "path": "instructions.md",
-          "sha256": "46a252edc3e97b4c67c993e93ffb0f05a615919ec2d323d39a5ba2a8f29ec192",
-          "bytes": 3113
+          "sha256": "f10e3564b458d539ddd2ee76f44a47c8e9873606aa886416827fb71f7952e5f5",
+          "bytes": 3584
         },
         {
           "path": "package.json",
-          "sha256": "fb23043104ff158280fcc4719c22a5c363fd34e9be9d57a94d7e882604f7f4c6",
+          "sha256": "0afa754de25714568c367563c4a873df297b5405175f49855cc04b8915984565",
           "bytes": 105
         },
         {
           "path": "plugin.yaml",
-          "sha256": "112a65f4624e496a7fb7774197a1d26c683d6c4de764aa4560e757adddb4c60d",
-          "bytes": 8071
+          "sha256": "d191a1c5d872abe4fef31264d4c7ac2db11522dd4893304ed6fd9e76a3b50af2",
+          "bytes": 13947
+        },
+        {
+          "path": "records.js",
+          "sha256": "4a892b1daee109b8de56824b493366f03864fcba7ed3851aac129a84993f36f6",
+          "bytes": 3627
         },
         {
           "path": "requirements.yaml",
-          "sha256": "8a7a48ae5515c13c8c9a010b0e40ad7426180bb6045e155caff8c7ae6ca71752",
-          "bytes": 308
+          "sha256": "b78df9ade7ffbb722646cfcdc47f36d3c5e9087b41ecc3d34c19fc56d3805137",
+          "bytes": 330
         },
         {
           "path": "resource-files.js",
@@ -7528,9 +6572,34 @@
           "bytes": 763
         },
         {
+          "path": "sample.html",
+          "sha256": "3f324f9914742e62cf082861ba03b207282dba781c3349bee9d7c1b5ef8e0bfe",
+          "bytes": 3741
+        },
+        {
+          "path": "sample_fx.json",
+          "sha256": "dacbf7fa69c1ce1b7c9d3ac2f22ddeb2050d55fdead4af78af3c880831f004c7",
+          "bytes": 2223
+        },
+        {
+          "path": "sample_fx.xml",
+          "sha256": "bfaa6d1b41cdb0ed7bbf0dfda3a5c940dd3c65be0a81a8e13bae6dedd889abf6",
+          "bytes": 9096
+        },
+        {
+          "path": "samples.json",
+          "sha256": "93ae872439c3da2542cbf074953bb2e4a7fb2ca441119cb6a6ed2cc896dc7f65",
+          "bytes": 6484
+        },
+        {
           "path": "search.js",
           "sha256": "aeafe16afca45c76d3e0748b8a8c76e7cc70a828f44f195a4e8c3ba87253b5f5",
           "bytes": 5806
+        },
+        {
+          "path": "source-options.yaml",
+          "sha256": "14dfb091a6aeca06a29917435b0eccd24cc1a0c2463465732f5711a22c89f797",
+          "bytes": 1270
         },
         {
           "path": "support.js",
@@ -7539,18 +6608,38 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "550a328bd3623366a31abd4b124f4fa76dfd6e9992c43a9c14f0af08d5a0a8d8",
-          "bytes": 1584
+          "sha256": "5890726c4b81a932124f6d7dc1c1c5715c4fae4555f38c669431d94c281a043f",
+          "bytes": 2829
+        },
+        {
+          "path": "tools/sources_channels.yaml",
+          "sha256": "9c6a52997d85a0d3d1ea93a84b7b3796f33e4e137842cd9966bdf8378c6c696a",
+          "bytes": 1474
+        },
+        {
+          "path": "tools/sources_extract.yaml",
+          "sha256": "77ea0ac32ef91348ee599da773cf5014b6c47362f2d4512c9dcbb22b40a7c7b0",
+          "bytes": 4096
         },
         {
           "path": "tools/sources_fetch.yaml",
-          "sha256": "e6eb3204eab945016e61929797d891c864cc0fcbe7dd6a454c319f257df2c721",
-          "bytes": 5705
+          "sha256": "43be602c36631eb0d4c89ceae23a57e0fa64e26967dd4f83255437190ea1bd15",
+          "bytes": 5018
+        },
+        {
+          "path": "tools/sources_query.yaml",
+          "sha256": "6b6c330f1c54b0214460693ae58a119c3e879804526205ffb9272c5705d3b39f",
+          "bytes": 3647
         },
         {
           "path": "tools/sources_search.yaml",
-          "sha256": "116e328181c39e04ab5bf17acc7dff48f998d89be7350349a9ef6bac61d7425d",
-          "bytes": 7257
+          "sha256": "476e3381e77030a045f03903ff4a9a88c2e34f56b782014e726c51c7ad17eb8d",
+          "bytes": 7452
+        },
+        {
+          "path": "transport.js",
+          "sha256": "cbb33045a104e4b544b272af94bbad93ec241ec2d3d7a6723153fed29ce52a0f",
+          "bytes": 6385
         }
       ]
     },
@@ -7558,7 +6647,7 @@
       "id": "sesame/wyckoff",
       "version": "2.0.2",
       "directory": "wyckoff",
-      "treeDigest": "sha256:a69434e3061cf38e83730d3027b8d714e753c0a542ac11235f898b9d8ee86c0d",
+      "treeDigest": "sha256:b176208d4dc22cf7c658f0ad01476eb4d813a1d788b2ebe5b30703eee053c9f1",
       "files": [
         {
           "path": "LICENSE",
@@ -7627,12 +6716,12 @@
         },
         {
           "path": "skills/wyckoff/SKILL.md",
-          "sha256": "9a88a48027be6ff759d9760caf38df08c12cf69d31702cb1f0e6d3073f338634",
-          "bytes": 3197
+          "sha256": "5ac774706b4a6773c26a7dd84eb33937566a3bc7dbd2be83466a13b2b218de93",
+          "bytes": 3225
         },
         {
           "path": "surface.lock.json",
-          "sha256": "28cf72b384367ca2dfde2685c17d32b311cb257ff3ddd4a3cb9afce0a97f73e7",
+          "sha256": "f6dbb1b98fb13f1829168ab810b5a7b4671e0c462fac6bb2755ca5176dd8f0d1",
           "bytes": 1382
         }
       ]

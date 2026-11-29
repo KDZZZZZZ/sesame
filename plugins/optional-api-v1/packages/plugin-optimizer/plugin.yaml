@@ -55,6 +55,8 @@ x-sesame:
       - tool/optimizer_findings_ls
       - tool/optimizer_findings_add
       - tool/optimizer_findings_triage
+      - tool/optimizer_routing_audit
+      - tool/optimizer_routing_rules
       - tool/optimizer_case_new
       - tool/optimizer_case_run
       - tool/optimizer_eval_run
@@ -67,6 +69,10 @@ x-sesame:
     views: []
     services: []
     knowledge:
+      - id: audit-plugin-routing
+        kind: skill
+        path: skills/audit-plugin-routing/SKILL.md
+        description: 核查会话或评估轨迹是否在对应场景下调用设计使用的插件与工作流工具，拦截绕行与空转并闭环登记发现。
       - id: elicit-requirements
         kind: skill
         path: skills/elicit-requirements/SKILL.md

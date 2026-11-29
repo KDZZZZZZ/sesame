@@ -157,7 +157,7 @@ x-sesame:
     - may-restart-terminal
     - plugin.state.write
   usage:
-    purpose: 把授权后必要的技术准备收敛到一次调用，缩短手动交易关键路径；业务意图、数量、限价和末端执行由 portfolio-execution 负责。
+    purpose: 一次调用准备已授权的 MT5 账户、权限与品种快照。交易数量、限价和执行交由 sesame/active-trading 的 trade_plan 管理。
     inputs: "{symbol:<准确品种>,command_id:<稳定16–128位ID>,user_authorized:true,expected_account?:{accountId,server,revision}}。直接复用用户已有授权，无需先读配置版本或目录。"
     outputs: "{account:{accountId,server,revision},summary,terminal,spec,positions,orders,tick,quote_clock,readStartedAt,capturedAt,preparation:{commandId,status,applicationPermissionChanged,algorithmPermissionChanged,restarted,initialized,stages,readScheduling}}。原生数组限定当前品种，原始报价时间不改写；readStartedAt/capturedAt为宿主UTC epoch毫秒。 quote_clock保留实际账户/服务器、rawTimeMs、sourceTimeMs、basis、offsetMinutes、ruleId与ruleRevision；未知时间域拒绝ready，sourceTimeMs才供UTC验龄。"
     prerequisites:

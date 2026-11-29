@@ -221,7 +221,7 @@ x-sesame:
         workflow:
           purpose: 诊断已有交易结果：权益绩效与逐笔订单/成交审计独立计算。
           primary_plugins:
-            - sesame/abu-trade-metrics
+            - sesame/abu-risk-eval
           shared_plugins:
             - sesame/data-access
             - sesame/reports
@@ -262,7 +262,7 @@ x-sesame:
         workflow:
           purpose: 整理已有参数试验的开发期排名、固定选择及所选留出证据。
           primary_plugins:
-            - sesame/abu-parameter-search
+            - sesame/abu-risk-eval
           shared_plugins: []
           selection: abu_parameter_search_analyze 是 input-only 搜索空间与证据校验工具，不运行策略或优化器。先按用户/未来交易平台选真实引擎；所选引擎有原生 optimizer 则优先，特殊参数组记录假说。只用开发结果选参，冻结后核对所选参数的独立留出结果。
           reference_names:
@@ -293,7 +293,7 @@ x-sesame:
         workflow:
           purpose: 比较同期收益序列的相关、秩相关与方向一致率。
           primary_plugins:
-            - sesame/abu-similarity
+            - sesame/abu-market
           shared_plugins: []
           selection: abu_similarity_analyze 只比较相同收益起止时点，不填补缺失交易日；相关和方向一致率不是历史同类事件检索、预测胜率或校准概率。需要历史情景结果时独立选择 historical-evidence；重叠收益证据不能重复计票。
           reference_names: []

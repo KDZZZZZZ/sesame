@@ -21,9 +21,10 @@ export async function configure(host, args) {
   return exclusive(host,() => once(host,`configuration:${args.operation_id}`, digest(args), () => {
     const prior = configuration(host);
     check(args.expected_version === prior.version, 'QMT configuration changed', 'STALE_REVISION');
-    const allowed = new Set(['python_path','userdata_directory','account_id','broker','market_port','sector']);
+    const allowed = new Set(['python_path','userdata_directory','account_id','broker','market_port','sector','execution_environment']);
     check(args.changes && Object.keys(args.changes).length > 0 && Object.keys(args.changes).every(key => allowed.has(key)), 'Unsupported configuration fields', 'INVALID_ARGUMENT');
     const next = { ...prior, ...args.changes, version: prior.version + 1, connection_id: prior.connection_id ?? `qmt-${randomUUID()}` };
+    check(next.execution_environment==null || next.execution_environment==='live','QMT only supports an explicit live-risk execution environment','INVALID_ARGUMENT');
     for (const key of ['python_path','userdata_directory']) if (next[key] !== null) {
       check(typeof next[key] === 'string' && isAbsolute(next[key]) && existsSync(next[key]), `Provide an existing absolute ${key}`, 'PREREQUISITE_REQUIRED');
       check(key === 'python_path' ? statSync(next[key]).isFile() : statSync(next[key]).isDirectory(), `Invalid ${key}`, 'INVALID_ARGUMENT');

@@ -3,7 +3,7 @@ protocolVersion: 2026-07-28
 id: sesame/backtrader
 title: BACKTRADER optional backend
 description: 计算验证能力：消费固定数据与已编写策略运行Cerebro回测或有界optstrategy原生优化，保留各次实际结果与引用；参数选择由工作流负责，不连接实盘。
-version: 2.1.1
+version: 2.2.3
 license: GPL-3.0-or-later
 engines:
   sesame: ">=0.3.0-dev.1 <0.4.0"
@@ -46,9 +46,21 @@ x-sesame:
       additionalProperties: false
     capabilities:
       - tool/backtrader_environment
+      - tool/backtrader_program_runtime
+      - tool/backtrader_program_step
       - tool/backtrader_backtest
       - tool/backtrader_optimize
       - tool/backtrader_result
+      - id: backtrader_activate
+        kind: function
+        consumers: [host]
+        description: Own bounded resident step processes across individual tool calls.
+        inputSchema: {type: object, additionalProperties: true}
+        outputSchema: {type: object}
+        execution: immediate
+        effects: [plugin.state.write]
+        usage: {purpose: Start the private step worker supervisor., inputs: Lifecycle envelope., outputs: Readiness., prerequisites: [], limitations: []}
+        binding: {type: native, name: backtrader_activate}
       - id: backtrader_dispose
         kind: function
         consumers:
@@ -108,6 +120,12 @@ x-sesame:
         description: "Every declared capability: concrete inputs/outputs, dependency entrypoints, effects, completion evidence and recovery boundaries."
         kind: reference
     hooks:
+      - id: activate
+        event: lifecycle.activate
+        contract: sesame.lifecycle/1
+        consumer: host
+        configSchema: {type: object, properties: {}, required: [], additionalProperties: false}
+        operations: {handle: backtrader_activate}
       - id: dispose
         event: lifecycle.dispose
         contract: sesame.lifecycle/1

@@ -4,10 +4,9 @@
 
 | 插件 | 输入 → 结果 | 边界 |
 | --- | --- | --- |
-| web-sources | sources_search 关键词 → 候选链接；sources_fetch URL → 完整原始字节与固定 ref | 搜索摘要不是原文；无自动订阅后台或全网历史库 |
-| rss-collect | parse_feed({source_ref}) → 有限 RSS/Atom 条目 | 不联网，不获取每篇全文，不推断市场影响 |
-| web-extract | extract_webpage({source_ref}) → 标题、正文与链接 | 不联网、不执行 JS；导航/横幅可能残留；不解析链接里的 PDF |
-| financial-research | 具体 provider/kind → 固定金融、公告、宏观、持仓或讨论证据 | 配置只约束使用它的来源；不从数据缺失推导市场结论 |
+| web-sources | sources_channels 发现渠道；sources_search 关键词 → 候选链接；sources_fetch URL → 原始字节和 ref；sources_extract → 正文、链接或汇率行；sources_query → 冻结及复读结构化证据 | 一次调用选取一次来源或读取既有快照。搜索候选需回到原文核实 |
+| news-stream | `news_channels` / `news_fetch` / `news_collect` / `news_query` / `news_parse_feed` → 新闻、公告、宏观（FRED/BLS）、CFTC COT、SEC 公告与 RSS/Atom 事件 | 统一消息与结构化事件入口；区分发布、接收与可得时间，不推断市场影响 |
+| data-access 与券商/行情适配器 | 市场品种、K 线和盘口 → 可交易或回测的市场数据 | 保留报价口径与市场时间 |
 
 ## 按问题取证
 
@@ -25,13 +24,13 @@ DuckDuckGo Lite 是公开非 JavaScript 网页入口，不是稳定的商业搜�
 
 | 资料 | 获取方式 | 解释边界 |
 | --- | --- | --- |
-| Fed 货币政策公告 | sources_fetch: https://www.federalreserve.gov/feeds/press_monetary.xml → parse_feed | 条目保留原始发布时间；全文另取链接，PDF 需要相应解析能力 |
-| Fed 演讲与证词 | sources_fetch: https://www.federalreserve.gov/feeds/speeches_and_testimony.xml → parse_feed | 发言文本与市场反应分别取证 |
-| BLS 最新指标入口 | sources_fetch: https://www.bls.gov/feed/bls_latest.rss → parse_feed | 当前 feed 不是完整发布日历或历史事件库，不含市场预期 |
-| Census 指标消息 | sources_fetch: https://www.census.gov/economic-indicators/indicator.xml → parse_feed | 明确观测期、公布时间与修订；不可把时期当发布时间 |
-| CFTC 分类持仓 | financial_research_query({kind:"cot",market_code:"088691",limit:12}) | 无 Key；观测日不等于发布日；合约数不等于实时资金流 |
-| SEC 公告/财报 | financial-research 的 SEC 分支 | 统一配置 sec_user_agent；版本可知性需按原来源判断 |
-| FRED 宏观序列 | financial-research 的 macro 分支 | 统一配置 fred_api_key；宏观观测不是新闻原文或市场预期 |
+| Fed 货币政策公告 | sources_fetch: https://www.federalreserve.gov/feeds/press_monetary.xml → news_parse_feed | 条目保留原始发布时间；全文另取链接，PDF 需要相应解析能力 |
+| Fed 演讲与证词 | sources_fetch: https://www.federalreserve.gov/feeds/speeches_and_testimony.xml → news_parse_feed | 发言文本与市场反应分别取证 |
+| BLS 最新指标入口 | sources_fetch: https://www.bls.gov/feed/bls_latest.rss → news_parse_feed | 当前 feed 不是完整发布日历或历史事件库，不含市场预期 |
+| Census 指标消息 | sources_fetch: https://www.census.gov/economic-indicators/indicator.xml → news_parse_feed | 明确观测期、公布时间与修订；不可把时期当发布时间 |
+| CFTC 分类持仓 | `sesame/news-stream`：`cftc-cot`（如黄金 `marketCode:"088691"`）经 `news_collect` / `news_fetch` → `news_query` | 无 Key；观测日不等于发布日；合约数不等于实时资金流 |
+| SEC 公告 / 财报事实 | 公告列表走 `sesame/news-stream` 的 `sec-edgar` / `sec-market-index`（配置 `sec_identity`）。结构化 SEC companyfacts 与 FMP 财报走 `sources_query` 的 sec、fmp 渠道 | SEC companyfacts 使用 sec_user_agent。保留申报日、版本与原记录链接 |
+| FRED 宏观序列 | `sesame/news-stream`：`fred-observations` / `fred-releases` 经 `news_fetch` → `news_query` | 配置 FRED 凭据；宏观观测不是新闻原文或市场预期 |
 
 无需配置的公开来源优先，其次免费但需要配置的来源。缺字段按具体来源能力说明，不把任意网页摘要填入结构化共识、期权链或历史可用时点。不同来源并不自动等价。
 

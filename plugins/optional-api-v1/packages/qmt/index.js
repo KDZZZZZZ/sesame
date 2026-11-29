@@ -7,12 +7,15 @@ import { createConfigurationCapabilities } from './configuration-adapter.js';
 import { createTradingCapabilities } from './trading-context.js';
 import { createPositionCapabilities } from './positions.js';
 import { createExecutionCapabilities } from './execution-adapter.js';
+import { createQmtV2 } from './execution-v2.js';
 
 const services = new Map();
 function service(host) { const key = host.context.storageRoot; if (!services.has(key)) services.set(key, createService(host)); return services.get(key); }
 
+
 export function createCapabilities(host) {
 return [
+    ...createQmtV2(host,()=>service(host)),
  ...createConfigurationCapabilities(host),
  ...sourceCapabilities(host,()=>service(host)),
  ...createPositionCapabilities(host,()=>service(host)),
@@ -22,8 +25,6 @@ return [
     capability('qmt_configure', args => configure(host, args)),
     capability('qmt_read', (args, signal) => service(host).native(args.action, { query: args.query ?? '', ...(args.symbols ? { symbols: args.symbols } : {}), ...(args.page ? { page: args.page } : {}) }, signal)),
     capability('qmt_download_history', (args,signal)=>service(host).download(args,signal)),
-    capability('qmt_order', (args,signal)=>service(host).command('order',args,signal,host.context)),
-    capability('qmt_cancel', (args,signal)=>service(host).command('cancel',args,signal,host.context)),
     capability('qmt_command', args=>service(host).commandRecord(args.operation_id,host.context)),
     ...createTradingCapabilities(host, {native:(...args)=>service(host).native(...args),command:(...args)=>service(host).command(...args),commandRecord:(...args)=>service(host).commandRecord(...args)}),
   ];

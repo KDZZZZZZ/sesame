@@ -1,0 +1,11 @@
+goal: 计算仓位与退出规则，评估权益绩效、订单与成交质量，以及开发选型和留出期表现。 保留可修改的研究基线及其固定输入与结果。
+acceptance:
+  discovery:
+    case: abu-risk-eval-discovery
+    tools:
+      - abu_position_sizing_analyze
+      - abu_exit_rules_analyze
+      - abu_trade_metrics_analyze
+      - abu_trade_results_audit
+      - abu_parameter_search_analyze
+    resource: skills/abu-risk-eval/SKILL.md

@@ -55,9 +55,9 @@ test('all numerical methods declare how to reuse evidence and return it without 
 });
 
 test('the documented ATR reuse has identical values and availability on one fixed input', async () => {
-  const { analyze: indicators } = await import('../packages/abu-indicators/scripts/baseline.mjs');
-  const { analyze: volatility } = await import('../packages/abu-volatility/scripts/baseline.mjs');
-  const input = JSON.parse(await read('abu-indicators', 'examples/input.json'));
+  const { analyze: indicators } = await import('../packages/abu-market/scripts/indicators.mjs');
+  const { analyze: volatility } = await import('../packages/abu-market/scripts/volatility.mjs');
+  const input = JSON.parse(await read('abu-market', 'examples/indicators.json'));
   const before = structuredClone(input);
   const atr = result => result.observations.series.map(({ time, available_at, atr }) => ({ time, available_at, atr }));
   const left = indicators({ ...input, parameters: { atr_window: 3 } });

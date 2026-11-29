@@ -69,7 +69,7 @@ export async function researchQuestion(host, input, signal, execution) {
     const { markdown, run_ref, source_refs } = state.result;
     return { from: state.from, to: input.analyst, question: input.question, markdown, run_ref, source_refs };
   } catch (error) {
-    if (signal?.aborted || error.code === 'RUN_INTERRUPTED') throw error;
+    if (signal?.aborted) throw error;
     return execution.interrupt({ reason: error.message, state, requirements: [{ id: error.code ?? 'RESEARCH_QA_UNAVAILABLE', available: false, reason: error.message }] });
   }
 }

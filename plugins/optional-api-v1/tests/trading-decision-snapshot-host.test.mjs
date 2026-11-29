@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { respond, taskInput, toolResponses } from './fixtures/trading-agent-model.mjs';
+import { registerArchivedMt5 } from './portfolio-adapter-fixture.mjs';
+import { createExecutionAdapter } from '../packages/mt5/backend/execution-adapter.js';
 
 const root = process.env.SESAME_HOST_ROOT ?? fileURLToPath(new URL('../../../../mt5agent/', import.meta.url));
 const fixturePath = join(root, 'tests/fixture-provider.js');
@@ -19,7 +22,7 @@ test('a bound MT5 workflow reads its account, saves a decision from frozen exter
   const summary = 'The simulated account holds its current allocation after review of the fixed research.';
   const decision = { unchanged: true, targets: [], pause_strategies: [], rationale: summary, evidence_dataset_ids: [] };
   const app = await fixture({
-    optionalPlugins: ['mt5', 'portfolio-execution', 'trading-decision', 'investment-research'], reportRenderer: 'electron',
+    optionalPlugins: ['investment-research'], reportRenderer: 'electron',
     responseHandler(body, response) {
       const input = taskInput(body);
       if (input?.role !== 'manager') return false;
@@ -37,6 +40,14 @@ test('a bound MT5 workflow reads its account, saves a decision from frozen exter
   });
   t.after(() => app.dispose());
   const { runtime } = app;
+  for (const name of ['portfolio-execution', 'trading-decision']) {
+    const path = join(runtime.workspaces.root('conv_main'), `archived-${name}`);
+    await cp(new URL(`../packages/${name}/`, import.meta.url), path, { recursive: true });
+    const checked = await runtime.plugins.manager.test('conv_main', { path });
+    assert.ok(checked.passed, JSON.stringify(checked.results));
+    const installed = await runtime.plugins.manager.install('conv_main', { path, digest: checked.digest });
+    assert.equal(installed.runtime_status, 'ready', JSON.stringify(installed.diagnostics));
+  }
   for (const plugin of ['sesame/portfolio-execution', 'sesame/trading-decision', 'sesame/investment-research']) runtime.plugins.activate('conv_main', plugin);
   const producer = runtime.plugins.entry('sesame/investment-research');
   const { publishPacket } = await import(pathToFileURL(join(producer.root, 'src/artifacts.js')));
@@ -47,17 +58,27 @@ test('a bound MT5 workflow reads its account, saves a decision from frozen exter
     members: [{ role: 'reviewer', markdown: summary, source_refs: [], run_ref: { id: 'fixture-research-run' } }], source_refs: [],
   }, 'fixture-publish-research');
   const account = { login: 42, server: 'Snapshot-Fixture' };
-  app.mt5.official.config.account = { ...account };
   const native = {
     account_info: { ...account, balance: 10000, equity: 10000, currency: 'USD' },
     terminal_info: { connected: true }, positions_get: [], orders_get: [], history_deals_get: [], history_orders_get: [],
   };
   const reads = [];
-  app.mt5.official.call = async ({ tool }, sessionId) => {
-    assert.ok(Object.hasOwn(native, tool), `Unexpected native operation: ${tool}`);
-    reads.push({ tool, sessionId });
-    return { status: 'returned', result: { result: structuredClone(native[tool]) } };
+  const official = {
+    settings: () => ({ version: 1, account }),
+    redact: value => value,
+    async call({ tool }, sessionId) {
+      assert.ok(Object.hasOwn(native, tool), `Unexpected native operation: ${tool}`);
+      reads.push({ tool, sessionId });
+      return { status: 'returned', result: { result: structuredClone(native[tool]) } };
+    },
   };
+  registerArchivedMt5(runtime, ['mt5_catalog', 'mt5_call', 'mt5_trading_pause'], (host, capabilities) => {
+    const adapter = createExecutionAdapter(host, { official, deployments: { list: () => [] } });
+    return capabilities.map(({ id }) => ({ name: id, execute(args, signal, context) {
+      assert.ok(['mt5_execution_identity', 'mt5_execution_snapshot'].includes(id), `Unexpected broker capability: ${id}`);
+      return adapter[id.slice('mt5_execution_'.length)](args, signal, context);
+    } }));
+  });
   const main = async (name, args = {}, owner = 'conv_main') => {
     const tool = createTools(runtime, owner).find(item => item.name === name);
     assert.ok(tool, name);

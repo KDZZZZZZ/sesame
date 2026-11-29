@@ -1,4 +1,4 @@
-import {readPackageDirectory} from '../../protocol/directory.mjs';
+import { buildSurfaceLock, readPackageDirectory, readSurfaceFiles, parseYaml, writeYaml } from '../../protocol/directory.mjs';
 /** Actual API2 installation/update over an isolated R2 transport fixture. No live service is used. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import { mkdtemp, cp, rm, realpath, writeFile, readFile } from 'node:fs/promises
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { catalogPackage } from '../scripts/catalog.mjs';
 import { buildLock } from '../scripts/plugin-lock.mjs';
 
 const hostRoot = process.env.SESAME_HOST_ROOT;
@@ -22,29 +23,23 @@ async function call(runtime, name, args) {
   return (await tool.execute(randomUUID(), args)).details;
 }
 
-function catalogForFinancialResearch() {
-  const sourceCommit = 'a'.repeat(40), lock = buildLock(optionalSource), pkg = lock.packages.find(item => item.id === 'sesame/financial-research');
-  assert.ok(pkg, 'financial-research exists in the API2 optional source');
-  const manifest = readPackageDirectory(join(optionalSource, 'packages', pkg.directory)).manifest;
-  const declaration = readPackageDirectory(join(optionalSource, 'packages', pkg.directory)).capabilities;
+function catalogForWebSources() {
+  const sourceCommit = 'a'.repeat(40), lock = buildLock(optionalSource), pkg = lock.packages.find(item => item.id === 'sesame/web-sources');
+  assert.ok(pkg, 'web-sources exists in the API2 optional source');
+  const { manifest, capabilities, surface } = readPackageDirectory(join(optionalSource, 'packages', pkg.directory));
   const release = { transport: 'r2', tag: 'r2-optional-api-v1-dev.99', profile: 'optional', sourceRoot: 'plugins/optional-api-v1', sourceCommit, releaseCommit: 'f'.repeat(40),
     archive: { url: 'https://dl.sesame.bot/plugins/api-v1/releases/dev.99/optional/plugins.tar.gz', sha256: 'a'.repeat(64) },
     lock: { url: 'https://dl.sesame.bot/plugins/api-v1/releases/dev.99/optional/official-plugins.lock.json', sha256: 'b'.repeat(64) },
     review: { url: 'https://dl.sesame.bot/plugins/api-v1/releases/dev.99/review.json', sha256: 'c'.repeat(64) } };
-  const entry = { id: pkg.id, name: pkg.directory, version: pkg.version, apiVersion: '2', format: 'sesame-native', engines: manifest.engines,
-    distribution: 'optional', title: manifest.title, description: manifest.description, license: manifest.license,
-    status: 'active', release: release.tag, source: { repository: 'https://github.com/KDZZZZZZ/sesame', commit: sourceCommit, path: 'plugins/optional-api-v1/packages/financial-research' },
-    package: { treeDigest: pkg.treeDigest, files: pkg.files, baseUrl: `https://dl.sesame.bot/plugins/api-v1/packages/${pkg.treeDigest.slice(7)}` },
-    capabilityManifest: manifest.capability_manifest, capabilities: declaration.capabilities,
-    tools: declaration.capabilities.filter(cap => cap.consumers.includes('agent')).map(cap => cap.id),
-    review: { automated: 'package-static-review', human: 'not-recorded', record: release.review } };
+  const entry = catalogPackage(pkg, manifest, capabilities, release, { surface });
+  entry.package.baseUrl = `https://dl.sesame.bot/plugins/api-v1/packages/${pkg.treeDigest.slice(7)}`;
   const objects = new Map();
   objects.set('plugins/api-v1/catalog.json', jsonBytes({ schemaVersion: 2, apiVersion: '2', channel: 'development', releases: [release], plugins: [entry] }));
   for (const file of pkg.files) objects.set(`plugins/api-v1/packages/${pkg.treeDigest.slice(7)}/${file.path}`, readFileSync(join(optionalSource, 'packages', pkg.directory, file.path)));
   return { catalogDigest: digest(objects.get('plugins/api-v1/catalog.json')), objects, entry };
 }
 
-test('API2 plugin manager self-updates and installs financial-research through fixed R2 package bytes', { skip: !hostRoot, timeout: 90000 }, async () => {
+test('API2 plugin manager self-updates and installs web-sources through fixed R2 package bytes', { skip: !hostRoot, timeout: 90000 }, async () => {
   const load = path => import(pathToFileURL(join(hostRoot, path)));
   const [{ Store }, { Runtime }, { createHostContextV2 }] = await Promise.all([
     load('modules/agent/store.js'), load('modules/agent/runtime.js'), load('modules/plugins/host-v2/context.js'),
@@ -63,10 +58,11 @@ test('API2 plugin manager self-updates and installs financial-research through f
     await cp(join(coreSource, 'packages/plugin-manager'), current, { recursive: true });
     const currentManifest = readPackageDirectory(join(current)).manifest;
     // Only the synthetic version differs. Both sides implement the current API2 boundary.
-    for (const file of ['plugin.json', 'package.json']) {
-      const value = JSON.parse(await readFile(join(previous, file), 'utf8')); value.version = '2.9.9';
-      await writeFile(join(previous, file), jsonBytes(value));
-    }
+    const headerPath = join(previous, 'plugin.yaml'), npmPath = join(previous, 'package.json');
+    const header = parseYaml(await readFile(headerPath));
+    await writeFile(headerPath, writeYaml({ ...header, version: '2.9.9' }));
+    await writeFile(npmPath, jsonBytes({ ...JSON.parse(await readFile(npmPath)), version: '2.9.9' }));
+    await writeFile(join(previous, 'surface.lock.json'), jsonBytes(buildSurfaceLock(readSurfaceFiles(previous))));
     await main.plugins.install({ path: previous });
     await main.plugins.setEnabled('sesame/plugin-manager', true, { scope: 'session' });
     const before = await call(runtime, 'plugin_inspect', { pluginId: 'sesame/plugin-manager' });
@@ -77,7 +73,7 @@ test('API2 plugin manager self-updates and installs financial-research through f
     await close(); const reopened = await open();
     await reopened.plugins.setEnabled('sesame/plugin-manager', true, { scope: 'session' });
     assert.equal((await call(runtime, 'plugin_inspect', { pluginId: 'sesame/plugin-manager' })).version, currentManifest.version);
-    const catalog = catalogForFinancialResearch();
+    const catalog = catalogForWebSources();
     globalThis.fetch = async (url, options = {}) => {
       requests.push(String(url));
       assert.equal(options.redirect, 'error');
@@ -86,20 +82,20 @@ test('API2 plugin manager self-updates and installs financial-research through f
       assert.ok(bytes, `missing fixture object: ${key}`);
       return new Response(bytes);
     };
-    const queried = await call(runtime, 'plugin_catalog', { plugin_id: 'sesame/financial-research' });
+    const queried = await call(runtime, 'plugin_catalog', { plugin_id: 'sesame/web-sources' });
     assert.equal(queried.apiVersion, '2'); assert.equal(queried.schemaVersion, 2);
     assert.equal(queried.catalog_digest, catalog.catalogDigest);
     assert.equal(queried.items[0].package.baseUrl, catalog.entry.package.baseUrl);
-    const installed = await call(runtime, 'plugin_install_catalog', { command_id: 'r2-financial-install', plugin_id: 'sesame/financial-research', catalog_digest: queried.catalog_digest });
+    const installed = await call(runtime, 'plugin_install_catalog', { command_id: 'r2-web-sources-install', plugin_id: 'sesame/web-sources', catalog_digest: queried.catalog_digest });
     assert.equal(installed.status, 'installed'); assert.equal(installed.loaded, true);
     assert.equal(installed.installed.digest, catalog.entry.package.treeDigest);
     assert.equal(installed.installed.version, catalog.entry.version);
     const activeTools = runtime.plugins.activeTools('conv_main');
-    for (const name of ['financial_research_status', 'financial_research_configure', 'financial_research_query', 'financial_research_read']) assert.ok(activeTools.includes(name), name);
+    for (const name of ['sources_channels', 'sources_search', 'sources_fetch', 'sources_extract', 'sources_query']) assert.ok(activeTools.includes(name), name);
     assert.equal(requests.some(url => url.startsWith('https://raw.githubusercontent.com/')), false);
     assert.ok(requests.length > catalog.entry.package.files.length);
     await close(); const restored = await open();
-    assert.equal((await restored.plugins.read('sesame/financial-research', { part: 'status' })).digest, catalog.entry.package.treeDigest);
+    assert.equal((await restored.plugins.read('sesame/web-sources', { part: 'status' })).digest, catalog.entry.package.treeDigest);
   } finally {
     globalThis.fetch = originalFetch;
     await close();

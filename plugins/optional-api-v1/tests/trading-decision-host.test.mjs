@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createExecutionAdapter} from '../packages/mt5/backend/execution-adapter.js';
+import { manifests } from './portfolio-adapter-fixture.mjs';
 const root=process.env.SESAME_HOST_ROOT;
 test('formal portfolio execution package composes current-session tools and a receipt through the actual host without broker I/O',{skip:!root,timeout:60000},async()=>{
   const {Store}=await import(pathToFileURL(join(root,'modules/agent/store.js'))),{Runtime}=await import(pathToFileURL(join(root,'modules/agent/runtime.js'))),{createTools}=await import(pathToFileURL(join(root,'modules/agent/tools.js')));
@@ -18,7 +19,7 @@ test('formal portfolio execution package composes current-session tools and a re
     const packageManifest=readPackageDirectory(new URL('../packages/portfolio-execution/', import.meta.url)).manifest;
     const installed=await runtime.plugins.manager.install('conv_main',{path:draft,digest:checked.digest});assert.equal(installed.runtime_status,'ready');assert.equal(installed.id,'sesame/portfolio-execution');assert.equal(installed.version,packageManifest.version);runtime.plugins.activate('conv_main',installed.id);
     const backendPlugin=readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).manifest;
-    const backendManifest=readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).capabilities;
+    const backendManifest=manifests.mt5;
     const service=backendManifest.services.find(item=>item.contract==='sesame.execution-adapter/1');
     assert.ok(service);
     const names=['mt5_settings','mt5_catalog','mt5_python','mt5_trade','mt5_command',...Object.values(service.operations)];

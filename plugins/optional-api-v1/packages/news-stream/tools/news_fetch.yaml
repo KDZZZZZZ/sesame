@@ -1,0 +1,488 @@
+{
+  "name": "news_fetch",
+  "title": "按需读取消息源",
+  "description": "Read one authorized page for a pinned channel and commit the observed events.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "channel_ref": {
+        "$ref": "#/$defs/EntityRef"
+      },
+      "query": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "operation_id",
+      "channel_ref"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "EntityRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "enum": [
+          "ok",
+          "blocked"
+        ]
+      },
+      "action": {
+        "const": "fetch"
+      },
+      "observedAt": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "sourceRef": {
+                "$ref": "#/$defs/EntityRef"
+              },
+              "channelRef": {
+                "$ref": "#/$defs/EntityRef"
+              },
+              "readCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "insertedVersionCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "duplicateCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lastCommittedPosition": {
+                "$ref": "#/$defs/Position"
+              },
+              "coverageEvidence": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/PageEvidence"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "sourceRef",
+              "channelRef",
+              "readCount",
+              "insertedVersionCount",
+              "duplicateCount",
+              "lastCommittedPosition",
+              "coverageEvidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Error"
+        }
+      }
+    },
+    "required": [
+      "status",
+      "action",
+      "observedAt",
+      "data",
+      "errors"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "EntityRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "Position": {
+        "type": "object",
+        "properties": {
+          "streamId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "epoch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "seq": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "streamId",
+          "epoch",
+          "seq"
+        ],
+        "additionalProperties": false
+      },
+      "PageEvidence": {
+        "type": "object",
+        "properties": {
+          "observedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "channelRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "providerTotal": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oldestPublishedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newestPublishedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cursorDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminalReason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "exhausted",
+                  "rolling_limit",
+                  "provider_cap",
+                  "budget",
+                  "rate_limit",
+                  "blocked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notModified": {
+            "type": "boolean"
+          },
+          "windowGap": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "observedAt",
+          "channelRefs",
+          "itemCount",
+          "providerTotal",
+          "oldestPublishedAt",
+          "newestPublishedAt",
+          "cursorDigest",
+          "terminalReason",
+          "notModified",
+          "windowGap"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "nextAction": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "read_current",
+                      "configure",
+                      "backfill",
+                      "requery",
+                      "adjust_request",
+                      "contact_provider",
+                      "retry_after"
+                    ]
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "target",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "minItems": 0
+          },
+          "statistics": {
+            "type": "object",
+            "properties": {
+              "observedEligibleCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "materializedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "omittedRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/EventRef"
+                }
+              }
+            },
+            "required": [
+              "observedEligibleCount",
+              "materializedCount",
+              "omittedRefs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable",
+          "fieldErrors",
+          "nextAction",
+          "evidenceRefs"
+        ],
+        "additionalProperties": false
+      },
+      "ArtifactRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false
+      },
+      "EventRef": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "sourceId",
+          "eventId",
+          "revision"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Message operation failed.",
+      "recovery": "Inspect the error and the current stored state before retrying."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read",
+      "plugin.state.write"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "news_fetch"
+    },
+    "usage": {
+      "purpose": "Read one authorized page for a pinned channel and commit the observed events.",
+      "inputs": "Supply operation_id, channel_ref and the connector’s optional query parameters.",
+      "outputs": "An idempotent commit receipt with counts and page coverage.",
+      "prerequisites": [],
+      "limitations": [
+        "The installed adapters determine available channels and rights."
+      ]
+    }
+  }
+}

@@ -35,4 +35,10 @@ test('configuration forwards original credentials and rejects display placeholde
   assert.equal(calls.length, 1, 'invalid placeholders never reach the configuration writer');
   await apply.execute({ values: { environment: 'testnet', api_key: null } });
   assert.equal(calls.at(-1)[1].values.api_key, null, 'explicit clearing stays supported');
+  const web = readPackageDirectory(new URL('../../optional-api-v1/packages/web-sources/', import.meta.url)).capabilities;
+  const fields = Object.fromEntries(web.configuration.fields.map(field => [field.id, field.binding.name]));
+  assert.deepEqual(fields, { fmp_api_key: 'SESAME_FINANCIAL_FMP_API_KEY', sec_user_agent: 'SESAME_FINANCIAL_SEC_USER_AGENT' });
+  const input = { plugin_id: 'sesame/web-sources', command_id: 'save-sec-contact-for-research', values: { sec_user_agent: 'Fixture fixture@example.org' } };
+  await apply.execute(input);
+  assert.deepEqual(calls.at(-1).slice(0, 2), ['host.configuration.apply', input]);
 });

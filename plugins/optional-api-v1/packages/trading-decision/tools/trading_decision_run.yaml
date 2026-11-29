@@ -25,6 +25,19 @@ outputSchema:
       type: string
     status:
       type: string
+    blockedBy:
+      type: object
+      properties:
+        runId:
+          type: [string, "null"]
+        planId:
+          type: [string, "null"]
+        status:
+          type: [string, "null"]
+        reason:
+          type: string
+      required: [runId, planId, status, reason]
+      additionalProperties: false
     executionMode:
       enum: [decision_only, target_execution]
     supportsAttachedStops:
@@ -59,7 +72,7 @@ x-sesame:
   usage:
     purpose: Queue one run of a saved enabled plan. Stable request_id deduplicates retries. Returns immediately; read trading_decision_runs for actual targets, role reports, execution receipts and daily-report path.
     inputs: "{plan_id,request_id}; retain request_id for an identical retry."
-    outputs: Returns the business run ID, status and frozen executionMode. decision_only never starts the executor. target_execution permits applying a validated target if the review passes. Read trading_decision_runs for the decision, execution receipt and report. supportsAttachedStops reflects the frozen binding for this run.
+    outputs: Returns the business run ID, status and frozen executionMode. decision_only never starts the executor. target_execution permits applying a validated target if the review passes. Read trading_decision_runs for the decision, execution receipt and report. supportsAttachedStops reflects the frozen binding for this run. When another run holds this account, blockedBy identifies the blocking run, plan, status and reason. Read that run before retrying. Other conversations expose only the reason.
     prerequisites:
       - An owned, enabled saved plan whose frozen execution, fixed research and model inputs remain available.
     limitations:

@@ -9,6 +9,7 @@ import { Decimal } from '@sesame/plugin-sdk/decimal';
 import { selected } from './environment.js';
 import { fixedRows } from './fixed-input.js';
 import { publishInputs, publishResult } from './results.js';
+import { loadProgram } from './program-inputs.js';
 
 export function optimizationPlan(args) {
   const space = args.parameter_space;
@@ -28,23 +29,26 @@ export function optimizationPlan(args) {
 
 export async function backtest(host, args, signal, optimize = false) {
   const optimization = optimize ? optimizationPlan(args) : null;
-  const bytes = await readUserFile(host,
+  const program = args.program_ref ? await loadProgram(host, args, signal) : null;
+  check(program ? !args.strategy_path && !args.class_name : args.strategy_path && args.class_name && !args.program_inputs && !args.model_timeline && !args.adapter_digest && !args.event_stream,
+    'Select either a frozen strategy program or one native strategy_path with class_name');
+  const bytes = program ? null : await readUserFile(host,
     "read",
     args.strategy_path,
     undefined,
     signal,
   );
   check(
-    bytes.length > 0 && bytes.length <= 512 * 1024,
+    program || bytes.length > 0 && bytes.length <= 512 * 1024,
     "One strategy Python file <=512KiB",
   );
-  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes),
-    fixed = await fixedRows(host, args.data, args.columns),
+  const source = program ? program.receipt : new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+    fixed = await fixedRows(host, args.data, args.columns, Boolean(program)),
     fingerprint = digest({
       source,
       data: args.data,
       columns: args.columns ?? {},
-      className: args.class_name,
+      ...(program ? {} : { className: args.class_name }),
       title: args.title,
       parameters: args.parameters ?? {},
       config: args.config,
@@ -120,21 +124,23 @@ export async function backtest(host, args, signal, optimize = false) {
       }
     );
   }
-  const origin = fixed.origin === "demo" ? "demo" : "derived";
+  const origin = fixed.origin === "demo" || program?.demo ? "demo" : "derived";
   let directory,
     run,
     result,
     preserve = false;
   try {
-    const { envRef, sourceRef, inputs } = await publishInputs(host, args, { bytes, fixed, selectedEnv, origin });
+    const { envRef, sourceRef, inputs } = await publishInputs(host, args, { bytes, fixed, selectedEnv, origin, program });
     directory = join(host.context.workspaceRoot, `.backtrader-${randomUUID()}`);
     await mkdir(directory);
-    await writeFile(join(directory, "strategy.py"), bytes);
+    if (!program) await writeFile(join(directory, "strategy.py"), bytes);
     await writeFile(
       join(directory, "request.json"),
       JSON.stringify({
-        strategy_path: join(directory, "strategy.py"),
-        class_name: args.class_name,
+        ...(program ? { program: {
+          ...program.record, ...program.receipt, primary: program.primary, primaryRef: args.data, primaryCoverage: fixed.coverage, primaryTimeframe: fixed.timeframe,
+          side: program.side, timeline: program.timeline?.rows ?? [], eventStreamRows: program.events?.rows ?? [], workdir: directory,
+        } } : { strategy_path: join(directory, "strategy.py"), class_name: args.class_name }),
         rows: fixed.rows,
         parameters: args.parameters ?? {},
         config: args.config,
@@ -153,15 +159,15 @@ export async function backtest(host, args, signal, optimize = false) {
       { cwd: directory, timeout: args.timeout ?? 120, signal },
     );
     signal?.throwIfAborted();
+    check(run.exitCode === 0, 'Native process exited before delivering its receipt', 'PROCESS_EXIT');
     const rawBytes = await readFile(join(directory, "result.json"));
     check(rawBytes.length <= 16 * 1024 * 1024, "Result budget exceeded");
     result = JSON.parse(rawBytes);
     check(
-      ["completed", "failed"].includes(result.status) &&
-        run.exitCode === 0,
+      ["completed", "failed"].includes(result.status),
       "Engine/process status disagree",
     );
-    const answer = await publishResult(host, args, { sourceRef, envRef, inputs, run, result, rawBytes, origin });
+    const answer = await publishResult(host, args, { sourceRef, envRef, inputs, run, result, rawBytes, origin, program });
     records(host).update("backtests", args.operation_id, {
       status: result.status,
       result: answer,

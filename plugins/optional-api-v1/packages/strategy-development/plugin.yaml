@@ -2,28 +2,32 @@ formatVersion: 1
 protocolVersion: 2026-07-28
 id: sesame/strategy-development
 title: 策略开发 · Strategy Development
-description: 从投资委托提出可检验的交易假设，研究入场后能否捕捉到行情，构建可替换的 SVL 策略，通过原生回测、逐笔诊断和对照实验选择参数与改法。按需复用已有因子。提供产物依赖工作流 strategy.development。
-version: 1.1.1
+description: 从投资委托构建可执行的策略模块或 SVL 图。对同一固定 Python 策略接入数值、语义与模型时间线，做原生回测、独立确认和订单接口测试。提供产物依赖工作流 strategy.development。
+version: 1.3.1
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.2 <0.4.0"
 entry: index.js
 x-sesame:
   catalog:
-    category: "strategy"
-    functionalCategory: "business"
-    implementationKinds: ["workflow"]
+    category: strategy
+    functionalCategory: business
+    implementationKinds:
+      - workflow
     title:
-      en: "Strategy development"
-      zh: "策略开发"
+      en: Strategy development
+      zh: 策略开发
     summary:
-      en: "Assemble a versioned research mandate, replace strategy components, compare native parameter experiments and confirm a frozen candidate."
-      zh: "从上下文建立投资委托，组合和替换策略模块，运行原生参数实验、独立确认和归因修订。"
+      en: Assemble a versioned research mandate, replace strategy components, compare native parameter experiments and confirm a frozen candidate.
+      zh: 从上下文建立投资委托，组合和替换策略模块，运行原生参数实验、独立确认和归因修订。
     dependencies:
-      en: "Core SVL authoring and workspace. Native optimization uses an authored Python strategy and Backtrader. Factor research is optional."
-      zh: "复用基础 SVL 与工作区。原生寻优使用已编写的 Python 策略与 Backtrader。按需使用因子研究。"
+      en: Program builds use Python and the Backtrader adapter. Core authoring provides SVL and captured model choices. Online execution uses active-trading.
+      zh: 策略程序使用 Python 和 Backtrader 适配器。核心策略插件提供 SVL 和模型决策采集。在线运行、授权与订单交由 active-trading。
   default_state: discoverable
   agent_scope: all
+  main_tool_names:
+    - strategy_development_plan
+    - strategy_development_build
   permissions:
     scopes:
       - capabilities.compose
@@ -37,8 +41,17 @@ x-sesame:
       - sesame/strategy-authoring#strategy_workflow
       - sesame/auto-factor-mining#factor_library
       - sesame/backtrader#backtrader_environment
+      - sesame/backtrader#backtrader_program_runtime
+      - sesame/strategy-authoring#strategy_decision
+      - sesame/data-access#market_instruments
+      - sesame/data-access#market_read
+      - sesame/news-stream#news_channels
+      - sesame/news-stream#news_collect
+      - sesame/news-stream#news_query
+      - sesame/data-access#data_snapshot
       - sesame/backtrader#backtrader_optimize
       - sesame/backtrader#backtrader_backtest
+      - host.process.exec
       - host.runs.wait
       - host.resources.read
   contributions:

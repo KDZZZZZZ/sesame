@@ -16,26 +16,14 @@ outputSchema:
       properties:
         fmp_key_env:
           type: string
-        fred_key_env:
-          type: string
         sec_user_agent_env:
-          type: string
-        reddit_token_env:
-          type: string
-        reddit_user_agent_env:
           type: string
     credentials:
       type: object
       properties:
         fmp_api_key:
           type: boolean
-        fred_api_key:
-          type: boolean
         sec_user_agent:
-          type: boolean
-        reddit_access_token:
-          type: boolean
-        reddit_user_agent:
           type: boolean
     sources:
       type: array
@@ -83,9 +71,9 @@ outputSchema:
                 status:
                   type: string
                 reason:
-                  type: string
+                  type: [string, 'null']
                 row_count:
-                  type: number
+                  type: [number, 'null']
     recent_snapshots:
       type: array
       items:
@@ -137,7 +125,7 @@ x-sesame:
     outputs: "{plugin_id,configuration:<环境变量名称映射>,sources:[{provider,kinds,configured,required_environment_names,last_checks:[{query,checked_at,status,reason,row_count,series?}]}],recent_snapshots:[{dataset_id,raw_dataset_id,query,retrieved_at,row_count}]}；不返回凭据值。"
     prerequisites: []
     limitations:
-      - configured只表示所需凭据已存在（CFTC无凭据要求）；last_checks是各端点/报表周期最近一次查询的历史结果，带kind、symbol/series_id、日期范围等参数及检查时间，不代表整个provider可用或当前凭据仍有权限。
+      - configured只表示所需凭据已存在；last_checks是各端点/报表周期最近一次查询的历史结果，带kind、symbol/cik、日期范围等参数及检查时间，不代表整个provider可用或当前凭据仍有权限。
       - 状态查询本身不联网；历史快照复用不刷新网络检查。401/402/403或429后不要重复相同请求；凭据、套餐或限流条件改变后再验证。
   binding:
     type: native

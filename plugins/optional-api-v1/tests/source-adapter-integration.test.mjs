@@ -52,8 +52,9 @@ test('Binance installs in the real host with public data discovery and private-o
         assert.equal(field.secret, true);
         assert.equal(field.configured, false);
         assert.equal(Object.hasOwn(field, 'value'), false);
-        assert.ok(field.capabilities.length > 0);
-        assert.ok(field.capabilities.every(capability => !/market|subscribeBars|subscribeQuotes|queryBars/.test(capability.id)));
+        const dependent = field.capabilities.map(capability => capability.id.split('#').at(-1));
+        assert.ok(dependent.includes('binance_execution_v2_subscribeQuotes'), 'The account-bound quote stream requires the binding credentials');
+        assert.ok(dependent.every(capability => !capability.startsWith('market_')), 'Public market operations stay available anonymously');
       }
       const sources = await main.data.sources({ providerId: 'sesame/binance#market' });
       assert.equal(sources.items.length, 1);

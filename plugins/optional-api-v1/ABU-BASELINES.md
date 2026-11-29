@@ -1,37 +1,38 @@
 # ABU 研究基线插件
 
-把 [bbfamily/abu](https://github.com/bbfamily/abu/tree/d602d847677e4c2b77b0a122df30816ea68b5710)
-的实用研究主题翻新为 17 个独立 API 2 包、18 个实际能力。每个计算保留等价 Node.js CLI、
-独立 Skill、合成示例及行为测试。全部按需发现，不进入 11 包核心默认集合。
+ABU 的 18 个研究工具按行情、信号、风险评估和机器学习分为四个按需加载的域包。
+每包提供一个 Skill 和一份运行时。每项计算都有等价的 Node.js CLI、合成示例、方法说明和数值回归用例。
+完整工具 ID、示例路径、模块与上游目录可在[工具清单](abu-plugins.json)中查阅。
 
 **代码是可修改、可验证的基线，不是标准答案。Agent 可以根据需求改进算法、参数、
 特征及验证方法；默认实现和默认参数均不代表最优。**
 
 ## 分类与使用场景
 
-| 分类 | 插件 ID（均以 `sesame/` 开头） | 基线范围 |
+| 域包 ID（前缀为 `sesame/`） | 工具 ID | 基线范围 |
 | --- | --- | --- |
-| 行情 | `abu-indicators` | SMA/EMA、MACD、RSI、布林带、ATR；对照窗口与初始化口径 |
-| 行情 | `abu-trend` | 回归趋势、通道、路径效率；考察尺度敏感性 |
-| 行情 | `abu-price-structure` | 延迟确认摆动、支撑阻力、黄金分割；明确何时知道拐点 |
-| 行情 | `abu-volatility` | 滚动收益波动、跳空、ATR、成交量加权均价 |
-| 行情 | `abu-similarity` | 同期、精确收益端点的 Pearson、Spearman 与方向一致率；不检索历史情景 |
-| 选股 | `abu-stock-screening` | 显式股票池的价格、动量、趋势和路径效率筛选 |
-| 信号 | `abu-breakout` | 历史窗口突破与最早行动时间；收盘观察不冒充同根成交 |
-| 信号 | `abu-moving-average` | 快慢均线交叉，窗口敏感性及震荡中的反复触发 |
-| 信号 | `abu-trend-pullback` | 长趋势与短期回撤/反弹的组合条件 |
-| 信号 | `abu-seasonality` | 已完成历史的星期效应，明确日历与时区假设 |
-| 风控 | `abu-exit-rules` | ATR 止损止盈、入场后峰值回撤和持有期退出 |
-| 风控 | `abu-position-sizing` | ATR 风险预算、分数凯利、价格分位仓位及明确单位 |
-| 评估 | `abu-trade-metrics` | 交易结果诊断：权益绩效与独立逐笔订单/成交审计两个能力 |
-| 评估 | `abu-parameter-search` | input-only 网格、已提供开发指标排名、固定选择与所选留出校验；不执行 optimizer |
-| 特征 | `abu-ml-features` | 按可得时点计算回归、分位、波动、ATR、跳空特征 |
-| 学习 | `abu-trade-judges` | 用历史已结束交易的相似邻居提供评分与拒绝依据 |
-| 学习 | `abu-model-lab` | 轻量可解释模型，训练段拟合与之后的评估分开 |
+| `abu-market` | `abu_indicators_analyze` | SMA/EMA、MACD、RSI、布林带、ATR 的窗口与初始化口径 |
+| `abu-market` | `abu_trend_analyze` | 回归趋势、通道、路径效率与尺度敏感性 |
+| `abu-market` | `abu_price_structure_analyze` | 延迟确认摆动、支撑阻力、黄金分割及拐点确认时刻 |
+| `abu-market` | `abu_volatility_analyze` | 滚动收益波动、跳空、ATR、成交量加权均价 |
+| `abu-market` | `abu_similarity_analyze` | 收益起止时点精确匹配的 Pearson、Spearman 与方向一致率 |
+| `abu-signals` | `abu_stock_screening_analyze` | 显式股票池的价格、动量、趋势和路径效率筛选 |
+| `abu-signals` | `abu_breakout_analyze` | 历史窗口突破与收盘信号最早可行动时间 |
+| `abu-signals` | `abu_moving_average_analyze` | 快慢均线交叉、窗口敏感性及震荡中的反复触发 |
+| `abu-signals` | `abu_trend_pullback_analyze` | 长趋势与短期回撤或反弹的组合条件 |
+| `abu-signals` | `abu_seasonality_analyze` | 在指定日历和时区计算已完成历史的星期效应 |
+| `abu-risk-eval` | `abu_position_sizing_analyze` | ATR 风险预算、分数凯利、价格分位仓位及数量单位 |
+| `abu-risk-eval` | `abu_exit_rules_analyze` | ATR 止损止盈、入场后峰值回撤和持有期退出 |
+| `abu-risk-eval` | `abu_trade_metrics_analyze` | 权益绩效、风险与已平仓交易归因 |
+| `abu-risk-eval` | `abu_trade_results_audit` | 逐笔订单、成交时序、限价、数量及成本审计 |
+| `abu-risk-eval` | `abu_parameter_search_analyze` | 对已提供的开发指标排名，冻结参数选择并校验所选留出结果 |
+| `abu-ml` | `abu_ml_features_analyze` | 按可得时点计算回归、分位、波动、ATR、跳空特征 |
+| `abu-ml` | `abu_model_lab_analyze` | 在训练段拟合轻量可解释模型，在后续区间评估 |
+| `abu-ml` | `abu_trade_judges_analyze` | 用相似的历史已结束交易提供评分与拒绝依据 |
 
 正常调用所需的输入、输出、默认参数、依赖和限制直接来自每个能力的 Schema 与 usage，
 由宿主提供给 Agent，无需自行寻找用法。具体公式、差异及研究方法以各包 `README.md` 与
-`references/method.md` 为准。交易裁判不声称与原 UMP/GMM 等价，
+`skills/<域包>/references/<主题>-method.md` 为准。交易裁判不声称与原 UMP/GMM 等价，
 回测审计不代替 MT5/vn.py/Backtrader 撮合，轻量模型不冒充完整 sklearn/XGBoost/HMM。
 
 ## Agent 使用与改进
@@ -52,21 +53,20 @@ Native 调用立即返回实际计算结果及 `input_artifact`、`result_artifa
 修改版，以同一固定数据、成本和成交约束比较，并保留假设、参数、成功与失败试验。
 训练拟合与参数选择只使用开发证据，固定选型后才使用留出结果验证，避免反过来优化留出集。
 
-CLI `node scripts/baseline.mjs input.json --out result.json`（逐笔审计用 `scripts/audit.mjs`） 仅创建新结果文件，不覆盖已有
-文件，也不自动发布工件、联网或下单。算法变更的发布保留出处、GPL 声明、独立版本和验证。
+在域包根目录执行 `node scripts/<主题>.mjs input.json --out result.json` 可创建新的结果文件，已有路径会报错。
+例如在 `abu-risk-eval` 下执行 `node scripts/audit.mjs examples/audit.json --out result.json` 即可复核逐笔审计。
+算法变更的发布保留出处、GPL 声明、版本和验证结果。
 
 ## 研究与交易组合
 
 `investment-research` 的成员按研究问题调用选定的 ABU 能力，保留完整
 `input_artifact` / `result_artifact` 及其参数口径，交接为固定研究成果 `result_ref`。
-`trading-decision` 通过 `research_refs` 消费这些成果，不再派研究员或重复运行分析方法。
-直接证据仍可用完整 `evidence_artifacts`；`evidence_dataset_ids` 只接受登记数据集 ID，
-不能用 ArtifactRef.id 冒充。ABU 观察不创建交易授权或执行计划；真实账户执行由
-`portfolio-execution` 和明确选择的原生后端负责。
+主 Agent 可将这些结果用于 `sesame/active-trading#trade_plan` 的判断。新增真实风险前要核验
+自动交易开关、IPS 硬红线和单次计划边界。
 
 ## 来源与维护
 
-ABU 来源固定至 `d602d847677e4c2b77b0a122df30816ea68b5710`。每包记录主题路径、作者、
+ABU 来源固定至 [bbfamily/abu 的 d602d84](https://github.com/bbfamily/abu/tree/d602d847677e4c2b77b0a122df30816ea68b5710)。每包记录主题路径、作者、
 差异与 GPL v3 全文，以 GPL-3.0-only 提供源码。公共数学方法用新的 Node 实现，
 无旧 Python/NumPy/pandas/sklearn 运行时依赖。未搬入旧行情爬虫、Notebook 控件、
 Caffe 演示、书本数据、私有模型或 abuquant.com 当前在线平台。
@@ -79,4 +79,5 @@ Caffe 演示、书本数据、私有模型或 abuquant.com 当前在线平台。
 源码合入 dev 不等于发布安装归档。已发布目录、归档和标签不可变；安装版本以单独
 发布流程后的统一目录为准。实际验证结果见 [验收记录](ABU-VALIDATION.md)。
 
-2026-10-29 将旧 `abu-backtest-lab` 的数值审计原样迁入 `abu-trade-metrics`，删除旧包及 `abu_backtest_lab_analyze`，不保留 alias。源代码、GPL、来源及独有算例的前后摘要由 [显式退役审查](../api-v1/tests/fixtures/analysis-plugin-retirements.json) 保存；迁移后的两个能力分别使用各自输入。参数证据、同期收益比较和交易邻居判断继续保留其独有计算，不由原生引擎或 historical-evidence 名义替代。
+2026-10-29，逐笔审计从 `abu-backtest-lab` 迁入 `abu-trade-metrics` 并定名为 `abu_trade_results_audit`。
+2026-11-28 起，该工具随 `abu-risk-eval` 发布，17 个旧包目录保留历史来源与数值审计证据。[历史退役审查](../api-v1/tests/fixtures/analysis-plugin-retirements.json)

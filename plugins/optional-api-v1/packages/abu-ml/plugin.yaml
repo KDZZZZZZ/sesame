@@ -1,0 +1,130 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/abu-ml
+title: ABU 特征与机器学习
+description: 按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。 每项计算独立接受固定输入，保存原始证据与研究基线。
+version: 1.0.0
+license: GPL-3.0-only
+engines:
+  sesame: ">=0.2.3"
+author:
+  name: Sesame contributors; ABU reference by bbfamily / 阿布
+entry: index.js
+x-sesame:
+  catalog:
+    category: research
+    functionalCategory: analysis
+    implementationKinds:
+      - function
+    title:
+      en: ABU features and machine learning
+      zh: ABU 特征与机器学习
+    summary:
+      en: Extract point-in-time features, fit and evaluate lightweight models, and score comparable completed trades.
+      zh: 按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。
+    dependencies:
+      en: Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.
+      zh: 需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。
+  default_state: discoverable
+  agent_scope: all
+  prompts:
+    - instructions.md
+  skills:
+    - skills
+  resources:
+    - LICENSE
+    - PROVENANCE.md
+    - README.md
+    - scripts/runtime.mjs
+    - scripts/ml-features.mjs
+    - examples/ml-features.json
+    - skills/abu-ml/references/ml-features-method.md
+    - scripts/model-lab.mjs
+    - examples/model-lab.json
+    - skills/abu-ml/references/model-lab-method.md
+    - scripts/trade-judges.mjs
+    - examples/trade-judges.json
+    - skills/abu-ml/references/trade-judges-method.md
+  provides: {}
+  contributions:
+    capabilities:
+      - tool/abu_ml_features_analyze
+      - tool/abu_model_lab_analyze
+      - tool/abu_trade_judges_analyze
+    sources: []
+    views: []
+    services: []
+    knowledge:
+      - id: instructions
+        path: instructions.md
+        kind: prompt
+        description: 按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。
+      - id: skill
+        path: skills/abu-ml/SKILL.md
+        kind: skill
+        description: ABU 特征与机器学习的方法选择、输入与交接。
+      - id: readme
+        path: README.md
+        kind: reference
+        description: 工具、合成示例与 CLI 入口对照。
+      - id: provenance
+        path: PROVENANCE.md
+        kind: reference
+        description: 各算法的上游来源、固定提交与许可。
+      - id: ml-features-input
+        path: examples/ml-features.json
+        kind: reference
+        description: 交易特征基线的固定合成输入。
+      - id: ml-features-method
+        path: skills/abu-ml/references/ml-features-method.md
+        kind: reference
+        description: abu_ml_features_analyze 的公式、验证、数据口径与局限。
+      - id: model-lab-input
+        path: examples/model-lab.json
+        kind: reference
+        description: 轻量模型基线的固定合成输入。
+      - id: model-lab-method
+        path: skills/abu-ml/references/model-lab-method.md
+        kind: reference
+        description: abu_model_lab_analyze 的公式、验证、数据口径与局限。
+      - id: trade-judges-input
+        path: examples/trade-judges.json
+        kind: reference
+        description: 历史交易裁判基线的固定合成输入。
+      - id: trade-judges-method
+        path: skills/abu-ml/references/trade-judges-method.md
+        kind: reference
+        description: abu_trade_judges_analyze 的公式、验证、数据口径与局限。
+    hooks: []
+    stateCollections: []
+    artifactSchemas:
+      - id: data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            format:
+              const: json-rows
+            path:
+              type: string
+              minLength: 1
+            rowCount:
+              type: integer
+              minimum: 0
+            columns:
+              type: array
+            provenance:
+              type: object
+              additionalProperties: true
+          required:
+            - format
+            - path
+            - rowCount
+            - columns
+            - provenance
+          additionalProperties: true
+    configSchema:
+      type: object
+      properties: {}
+      additionalProperties: false

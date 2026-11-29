@@ -1,0 +1,205 @@
+# Sesame 消息源配置。字段值是宿主环境变量名，不是凭据。
+# 只有状态为 adapter 的来源才会注册可执行连接器。其他项供 Agent 说明开通条件。
+# fee 为 free_tier 的产品有免费层，目标账户的实际权限和额度以供应商回执为准。
+# check_entitlement 表示渠道待确认或另需接入条件，plan_required 表示正式产品需要相应套餐。
+# fields 为空表示供应商未公开已核实的认证字段；also_used_by 复用同一组配置。
+version: 1
+# Trusted local ESM files, with a named adapter export or array of adapters.
+adapters:
+  - "rss.js"
+  - "jin10-public.js"
+  - "wscn-public.js"
+  - "eastmoney-public.js"
+  - "okx-announcements.js"
+  - "bybit-announcements.js"
+  - "yahoo-finance.js"
+  - "sec-edgar.js"
+  - "sec-market-index.js"
+  - "cftc-cot.js"
+  - "cftc-cot.js#tokenConnector"
+  - "gdelt-doc.js"
+  - "bls-series.js#blsSeries"
+  - "bls-series.js#blsRegistered"
+  - "domestic-filings.js#cninfoConnector"
+  - "domestic-filings.js#sseConnector"
+  - "blockbeats-pro.js"
+  - "binance-announcements.js"
+  - "telegram-posts.js"
+  - "credential-feeds.js#credentialFeeds"
+  - "reddit-posts.js"
+  - "fred-observations.js"
+  - "fmp-stock-news.js"
+sources:
+  fred-releases:
+    label: FRED 经济数据发布日期与序列观测
+    also_used_by: [fred-observations]
+    status: adapter
+    fee: free_tier
+    profile: fred
+    fields: {fred_api_key: FRED_API_KEY}
+    docs: https://fred.stlouisfed.org/docs/api/fred/releases_dates.html
+  finnhub-news:
+    label: Finnhub 市场新闻
+    status: adapter
+    fee: free_tier
+    profile: finnhub
+    fields: {finnhub_api_key: FINNHUB_API_KEY}
+    docs: https://finnhub.io/docs/api/market-news
+  cryptopanic:
+    label: CryptoPanic 开发者新闻索引
+    status: adapter
+    fee: entitlement_dependent
+    profile: cryptopanic_developer
+    fields: {cryptopanic_token: CRYPTOPANIC_AUTH_TOKEN}
+    docs: https://cryptopanic.com/developers/api/
+  reddit-posts:
+    label: Reddit 经批准的社区新帖
+    status: adapter
+    fee: entitlement_dependent
+    profile: reddit_oauth
+    fields: {reddit_access_token: REDDIT_ACCESS_TOKEN, reddit_user_agent: REDDIT_USER_AGENT}
+    docs: https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki
+  telegram-posts:
+    label: Telegram 专用机器人频道消息
+    status: adapter
+    fee: free_tier
+    profile: telegram_bot
+    fields: {telegram_bot_token: SESAME_NEWS_TELEGRAM_BOT_TOKEN}
+    docs: https://core.telegram.org/bots/api#getupdates
+  sec-edgar:
+    label: SEC 公司申报
+    also_used_by: [sec-market-index]
+    status: adapter
+    fee: none
+    profile: sec_identity
+    fields: {sec_user_agent: SEC_USER_AGENT}
+    fallback_environment: {sec_user_agent: SESAME_FINANCIAL_SEC_USER_AGENT}
+    docs: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+  blockbeats-pro:
+    label: BlockBeats Pro RSS
+    status: adapter
+    fee: free_tier
+    profile: blockbeats
+    fields: {blockbeats_api_key: BLOCKBEATS_API_KEY}
+    docs: https://www.theblockbeats.info/apiDoc
+  binance-announcements:
+    label: Binance 公告 WebSocket
+    status: adapter
+    fee: entitlement_dependent
+    profile: binance_news
+    fields: {binance_news_key: SESAME_NEWS_BINANCE_API_KEY, binance_news_secret: SESAME_NEWS_BINANCE_API_SECRET}
+    runtime: 已有 Python 3 和 websocket-client，可用 SESAME_NEWS_BINANCE_PYTHON 指定解释器绝对路径，仅在启动公告订阅时使用
+    docs: https://developers.binance.com/en/docs/products/announcements/general-info
+  trading-economics:
+    label: Trading Economics 正式经济日历与流
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: te_calendar
+    fields: {te_calendar_credentials: TRADING_ECONOMICS_CREDENTIALS}
+    docs: https://docs.tradingeconomics.com/economic_calendar/
+  fmp-stock-news:
+    label: FMP 股票新闻（需对应订阅权限）
+    status: adapter
+    fee: paid
+    profile: fmp
+    fields: {fmp_api_key: FMP_API_KEY}
+    fallback_environment: {fmp_api_key: SESAME_FINANCIAL_FMP_API_KEY}
+    docs: https://site.financialmodelingprep.com/pricing-plans
+  alpha-vantage-news:
+    label: Alpha Vantage NEWS_SENTIMENT
+    status: plan_required
+    fee: paid
+    profile: alpha_vantage
+    fields: {alpha_vantage_api_key: ALPHA_VANTAGE_API_KEY}
+    docs: https://www.alphavantage.co/documentation/#news-sentiment
+  benzinga-news:
+    label: Benzinga 新闻 API
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: benzinga
+    fields: {benzinga_token: BENZINGA_API_KEY}
+    docs: https://docs.benzinga.com/
+  jin10-mcp:
+    label: 金十正式 MCP
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: jin10_mcp
+    fields: {jin10_mcp_token: JIN10_MCP_TOKEN}
+    docs: https://mcp.jin10.com/
+  jin10-public:
+    label: 金十快讯本地使用书面授权引用
+    status: adapter
+    fee: entitlement_dependent
+    profile: jin10_web_grant
+    fields: {jin10_grant_reference: SESAME_NEWS_JIN10_GRANT_REFERENCE}
+    docs: https://flash.jin10.com/agreement
+  choice:
+    label: 东方财富 Choice EMQuantAPI
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: choice
+    fields: {choice_api_key: CHOICE_API_KEY}
+    docs: https://quantapi.eastmoney.com/
+  lseg-news:
+    label: LSEG Reuters 企业新闻 API
+    status: plan_required
+    fee: entitlement_dependent
+    profile: lseg
+    fields: {lseg_app_key: LSEG_APP_KEY}
+    docs: https://developers.lseg.com/en
+  x-filtered-stream:
+    label: X 过滤信息流
+    status: plan_required
+    fee: paid
+    profile: x_app
+    fields: {x_bearer_token: X_BEARER_TOKEN}
+    docs: https://docs.x.com/x-api/posts/filtered-stream/introduction
+  newsquawk-realtime:
+    label: Newsquawk 企业实时 API
+    status: plan_required
+    fee: paid
+    profile: newsquawk_api
+    fields: {newsquawk_api_key: NEWSQUAWK_API_KEY}
+    docs: https://www.newsquawk.com/
+  bls-api-v2:
+    label: BLS v2 统计数据较高额度
+    status: adapter
+    fee: free_tier
+    profile: bls_v2
+    fields: {bls_registration_key: BLS_API_KEY}
+    docs: https://www.bls.gov/developers/
+  cftc-app-token:
+    label: CFTC Socrata 可选应用令牌
+    status: adapter
+    fee: free_tier
+    profile: cftc_optional
+    fields: {cftc_app_token: CFTC_APP_TOKEN}
+    docs: https://publicreporting.cftc.gov/
+  worldmonitor-mcp:
+    label: WorldMonitor 托管 MCP
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: worldmonitor
+    fields: {worldmonitor_api_key: WORLDMONITOR_API_KEY}
+    docs: https://github.com/koala73/worldmonitor/blob/main/public/mcp-server.md
+  cls-business:
+    label: 财联社机构资讯
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: cls_business
+    fields: {}
+    docs: https://image.cailianpress.com/html/business/cooperation_671.html
+  cninfo-business:
+    label: 深证信数据服务
+    status: check_entitlement
+    fee: entitlement_dependent
+    profile: cninfo_business
+    fields: {}
+    docs: https://webapi.cninfo.com.cn/
+  sseinfo-business:
+    label: 上证所信息网络公告文件产品
+    status: plan_required
+    fee: paid
+    profile: sseinfo_business
+    fields: {}
+    docs: https://www.sseinfo.com/services/cpfwjg/

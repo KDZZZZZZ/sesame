@@ -1,6 +1,6 @@
 # 因子研究
 
-主 Agent 或 Agent 工作流负责研究调度。本插件提供分步能力：factor_environment、factor_prepare、factor_search、factor_compute、factor_evaluate、factor_library、factor_pool。先读相关声明与技能，明确 alpha/risk/state 目标、time_series/cross_section 评价轴、数据与门槛。
+主 Agent 或 Agent 工作流负责研究调度。本插件提供分步能力：factor_environment、factor_prepare、factor_search、factor_compute、factor_evaluate、factor_library、factor_pool。先读相关声明与技能，明确 alpha/risk/state 目标、time_series/cross_section 评价轴、数据与门槛。除用户显式发起外，当 Agent 在投研、盯盘、消息或跨品种筛选中发现某种具备真实盈利机会、且能用现有因子/策略语言描述的规律或情形时，也可主动启动本插件尝试形式化并检验为可复用因子（研究本身不产生交易授权）。
 
 从研究需求到合格因子入库的步骤与产物依赖声明为工作流 `factor.development`（`workflows/factor.development.yaml`）。主 Agent 开展完整的因子开发时，用 `workflow_plan` 以该工作流开立计划，独立候选与评价步骤可高并行推进，并将 `workflow_step` 上报与同轮业务调用合批，不为单条记账空跑独立模型轮次；只做其中一两步（如给已有公式补评）时不必建计划。
 
