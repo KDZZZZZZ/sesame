@@ -1,68 +1,68 @@
 {
   "schemaVersion": 2,
   "repository": "KDZZZZZZ/sesame",
-  "tag": "v0.3.2",
-  "releaseId": 433556014,
+  "tag": "v0.4.0",
+  "releaseId": 462431205,
   "assets": [
     {
       "name": "INSTALL.md",
-      "size": 6805,
-      "sha256": "852d18c77d30bd110536762bd01bc8b96bac52583a714ed04c8efe9cf118f90a"
+      "size": 7198,
+      "sha256": "f346ab51997815d01ceeb8ca5cc2cb95e67093fe6489a66958a0014a14a9cdb7"
     },
     {
       "name": "SHA256SUMS.txt",
       "size": 1024,
-      "sha256": "20a1453e4642d1b642c12b04230f43013ad21f2065ed13b0c43f7446c7701ffb"
+      "sha256": "169442e85a4a9bd66c548f7af1c456722200b37c1b375e6548f28b0551ed2c1e"
     },
     {
-      "name": "Sesame-0.3.2-linux-x64.AppImage",
-      "size": 245497911,
-      "sha256": "aa9665f31a41219609b8a42912d0c303f9501fd572cfb74534cadfb900946043"
+      "name": "Sesame-0.4.0-linux-x64.AppImage",
+      "size": 245428081,
+      "sha256": "a55823a1adfe9bd022a750e185e3e47aac6d4db073c01424c629f1d5c27b0862"
     },
     {
-      "name": "Sesame-0.3.2-linux-x64.deb",
-      "size": 217728996,
-      "sha256": "dc8622efcc9d3606432a0e488ffb6165ad72278e31d6d26791348dfd6434362a"
+      "name": "Sesame-0.4.0-linux-x64.deb",
+      "size": 218071984,
+      "sha256": "49b28afae0bcec977a450b3e96a1e426c43a714c925b25d22b362b52f3fb8912"
     },
     {
-      "name": "Sesame-0.3.2-linux-x64.deb.blockmap",
-      "size": 226458,
-      "sha256": "9ce70088799750ee897c4c885e53238db2677d248e3cadd1afff72f631dd9a41"
+      "name": "Sesame-0.4.0-linux-x64.deb.blockmap",
+      "size": 227573,
+      "sha256": "28ac4eeb7ee1f94f2efbe9d8043c6a8cd436a3e66e0c1d46336cadb1f4031bea"
     },
     {
-      "name": "Sesame-0.3.2-mac-arm64.dmg",
-      "size": 269783728,
-      "sha256": "db635584f5e79a7e12e378c0fa08da009af9e99c680d43a44d2934dadc05cc8c"
+      "name": "Sesame-0.4.0-mac-arm64.dmg",
+      "size": 269731342,
+      "sha256": "7d182efa8c1a32056d8c9338b7ed679a15b1798184611d3c63022a27c3a39e8c"
     },
     {
-      "name": "Sesame-0.3.2-win-x64.exe",
-      "size": 237783808,
-      "sha256": "7d9d1ccf4e8cf1436c71878d179f61c41776d0db8feefb7ca8490eb55397b7af"
+      "name": "Sesame-0.4.0-win-x64.exe",
+      "size": 237810039,
+      "sha256": "f8d170197255e845afd892b3d5bd9c1616f596308e3cc9f3f9abd8dbd259d833"
     },
     {
-      "name": "Sesame-0.3.2-win-x64.exe.blockmap",
-      "size": 238677,
-      "sha256": "9e0b181bf4493a49bc4df1af63162cf054eb48a5fe7505890ccd455f9cf4dd96"
+      "name": "Sesame-0.4.0-win-x64.exe.blockmap",
+      "size": 238911,
+      "sha256": "06ef28f28f5fcef6da147195a6796d71b845f6a8a8fe3ab9d6b163b945ef41b2"
     },
     {
       "name": "update-feed-linux-x64.yml",
       "size": 539,
-      "sha256": "d9e276634cf6dac4a5a2eeb9bcf76e723957fe5c66003af800bc1978ae7961ce"
+      "sha256": "af179f395077a67f1289465d65c9c49019810c319588a54eb23b1dc7a420c4d0"
     },
     {
       "name": "update-feed-win32-x64.yml",
       "size": 321,
-      "sha256": "90ed8713a59f25ab6d18349c66dba9c3ee7d8b5345abfbe58db0d960d318efaf"
+      "sha256": "adbf78e85dfeb31f1accf849e043e49e08663dd0d31437a07f0a20abb6721dfa"
     },
     {
       "name": "update-plan-linux-x64.json",
       "size": 1014,
-      "sha256": "a89745c6b963c2055ef762da7ff4be9e630c12cf5451c53abc517c9faf962f89"
+      "sha256": "d05e129542d8a8707b401b644cbfd53da0207f66b9f078ab5de1f50102b6dbc2"
     },
     {
       "name": "update-plan-win32-x64.json",
       "size": 750,
-      "sha256": "35af77bb5ec68abc239a57fdcb63a6e16d3fd18bf78f1794465448728399a199"
+      "sha256": "63fc8b5cf7093042265ebdee72168c3a75d432454635258f12f9b4c1fea8251c"
     }
   ]
 }
