@@ -23,7 +23,7 @@ export function semanticReviewEvidence(pr, reviews, threads, permissions, now = 
   assert(['maintain', 'admin'].includes(maintainerRole),
     'Publication requires approval from a repository maintainer or direct merge by a maintainer with admin/maintain access');
   return { kind: 'maintainer-merge', decision: 'approved', headSha: pr.head.sha, reviewer: maintainer.login,
-    role: maintainerRole, submittedAt: pr.merged ? pr.merged_at : now, url: pr.html_url ?? null, reviewId: null, humanApproval: true };
+    role: maintainerRole, submittedAt: null, url: pr.html_url ?? null, reviewId: null, humanApproval: true };
 }
 
 export async function readSemanticReview(pr, reviews, api, graphql) {

@@ -11,8 +11,10 @@ const check = (reviews = [review()], role = 'maintain', threads = [], prOverride
 test('a native independent maintainer approval or direct admin/maintain merge is bound to the current commit', () => {
   assert.equal(check().kind, 'github-review');
   assert.equal(check().humanApproval, true);
-  // Direct owner/maintainer merge works cleanly for solo-maintainer repos while keeping discussion/changes-requested gates intact.
-  const ownerMerge = semanticReviewEvidence(pr({ merged_by: { id: 9, login: 'maintainer', type: 'User' } }), [], [], new Map([['maintainer', 'admin']]));
+  // Direct owner/maintainer merge stays identical pre-merge and post-merge so pre-merge snapshots never drift.
+  const preMerge = semanticReviewEvidence(pr({ merged: false, merged_at: null, user: { id: 9, login: 'maintainer', type: 'User' }, merged_by: null }), [], [], new Map([['maintainer', 'admin']]), '2026-10-09T15:46:30Z');
+  const ownerMerge = semanticReviewEvidence(pr({ user: { id: 9, login: 'maintainer', type: 'User' }, merged_by: { id: 9, login: 'maintainer', type: 'User' } }), [], [], new Map([['maintainer', 'admin']]));
+  assert.deepEqual(preMerge, ownerMerge);
   assert.equal(ownerMerge.kind, 'maintainer-merge');
   assert.equal(ownerMerge.role, 'admin');
   assert.equal(ownerMerge.humanApproval, true);
