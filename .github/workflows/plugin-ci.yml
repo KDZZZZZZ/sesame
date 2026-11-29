@@ -5,14 +5,11 @@ on:
   pull_request_target:
     branches: [main, dev]
     types: [opened, synchronize, reopened, edited, ready_for_review]
-  pull_request_review:
-    types: [submitted, dismissed]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   plugin-static-review:
-    if: github.event_name != 'pull_request_review'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -52,13 +49,3 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: test "${{ needs.plugin-static-review.result }}" = success
-
-  review-event:
-    if: >-
-      github.event_name == 'pull_request_review' &&
-      github.event.pull_request.base.ref == 'main' &&
-      github.event.pull_request.head.ref == 'dev' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo 'Release PR review updated'
