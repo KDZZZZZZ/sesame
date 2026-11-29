@@ -1,3 +1,4 @@
+import {readPackageDirectory} from '../../protocol/directory.mjs';
 // Real installer, host Agent transport and Run/resource records; the model and all evidence are local fixtures.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +39,7 @@ async function installedFixture(responseHandler, extraPackages = []) {
   const { fixture } = await load('tests/fixture-provider.js');
   const { createHostContextV2 } = await load('modules/plugins/host-v2/context.js');
   const { validateCapabilityManifest } = await load('modules/plugins/capability-contract.js');
-  const definition = JSON.parse(await readFile(join(packageRoot, 'capabilities.json'), 'utf8'));
+  const definition = readPackageDirectory(join(packageRoot)).capabilities;
   const checked = await validateCapabilityManifest(definition, { pluginId });
   assert.equal(checked.valid, true, JSON.stringify(checked.diagnostics));
   const declared = definition.capabilities.find(item => item.id === 'investment_research_ask');
@@ -80,7 +81,7 @@ test('a report-bound custom synthesizer can ask its selected source analyst with
         assert.equal(names.includes('investment_research_ask'),false);
         reply(response,body.model,input.qa?'Fixed source scope verified by the original analyst.':'Initial fictional source observation.');
       } else {
-        assert.equal(input.role,'editor');assert.ok(names.includes('report_publish'));assert.equal(names.includes('sources_fetch'),false);
+        assert.equal(input.role,'editor');assert.ok(names.includes('components_show'));assert.equal(names.includes('sources_fetch'),false);
         const accepted=returned(body,'report_source_ask');
         if(!accepted){reply(response,body.model,null,{id:'report_source_ask',name:'investment_research_ask',arguments:{analyst:'facts',question:'Verify the exact source scope before writing the report.'}});return true;}
         assert.equal(accepted.type,'run');

@@ -1,13 +1,26 @@
 # Historical evidence: independent optional research methods — 2026-10-10
 
-This is the retained API 1 validation record. On 2026-10-28 the two independent source packages were retired; their knowledge and reference CLIs are now part of `auto-factor-mining`. The current tests validate that integrated package. The original commands and results below describe the historical checkout only.
+This is the retained API 1 validation record. On 2026-10-28 the two independent source packages were retired and their materials were integrated into `auto-factor-mining`. On 2026-11-17 the user explicitly requested removal of those historical v1 materials and their reference-CLI tests. The original commands and results below describe the historical checkout only.
 
 Validated 2026-10-10 on macOS arm64 with Node.js 25.2.1 and a matching local
 Sesame API 1 development host. Both packages declare `engines.sesame >=0.2.0-0`.
 This record is author execution evidence, not an independent approval or a claim
 that the application has been released.
 
-## Package boundaries
+## Current verification entry points
+
+The retired `research-methods.test.mjs` and `research-methods-host.test.mjs`
+are not current reproduction commands. The current package boundary and direct
+capabilities are checked by `auto-factor-mining-packages.test.mjs`; operation,
+search, computation, evaluation, library and native lifecycle checks live in
+`../packages/auto-factor-mining/tests/`. Their current results must be obtained
+from that checkout, not inferred from the historical counts below. The current
+usage entry is the package's `skills/auto-factor-mining/SKILL.md`.
+
+The dated execution counts below apply only to the historical checkout; this
+document does not treat a renamed command as fresh validation.
+
+## Historical package boundaries
 
 - `sesame/strategy-research` 1.0.0: original MIT plan, temporal split and complete
   experiment-ledger audits. It does not execute an engine or implement a named
@@ -36,15 +49,15 @@ The opt-in `research-methods-host.test.mjs`: **1 integration test passed**. It
 accepts `SESAME_HOST_ROOT` from its caller and dynamically imports that matching
 host. All data and installed files are in a new temporary root:
 
-1. Copy the fixed nine core packages into a separate validated fixture bundle;
+1. Copy that checkout's core packages into a separate validated fixture bundle;
    run formal `plugin_test` and `plugin_install` for both new packages.
 2. Load each skill in a different real Pi session; the other skill stays absent,
    unloaded resource access fails, and every declared resource matches its source.
 3. Execute three strategy audits and five factor workflow commands through the
    actual workspace `bash` tool (eight real Node.js commands, no model call).
 4. Use the real `data_read` byte serialization. Register a one-row selection
-   from an execution snapshot using `research_register`, then freeze it with
-   `report_data` and a development-data dependency. Verify its actual immutable
+   from an execution snapshot using the historical registration/snapshot chain
+   and a development-data dependency. Verify its actual immutable
    row before the holdout input has been exported into the workspace.
 5. Export the separate holdout, evaluate only the selected factor, register four
    diagnostic rows and freeze them with selection and holdout-input references.
@@ -53,7 +66,8 @@ host. All data and installed files are in a new temporary root:
 
 The fixture forbids network access and confirms zero requests, zero model calls
 and zero native engine calls. Temporary state is deleted after verification.
-To rerun against an explicitly selected compatible checkout:
+The subsequently integrated reference-CLI test used the following opt-in command.
+It is retained as historical evidence; that test has now been removed:
 
 ```sh
 SESAME_HOST_ROOT=/absolute/path/to/host node \
@@ -61,8 +75,8 @@ SESAME_HOST_ROOT=/absolute/path/to/host node \
   --test plugins/optional-api-v1/tests/research-methods-host.test.mjs
 ```
 
-Without that environment variable the host-specific integration is explicitly
-skipped; the dependency-free public tests remain runnable on their own.
+In that historical test, omitting the environment variable skipped the
+host-specific integration. This does not describe the current package's checks.
 
 ## Limits
 

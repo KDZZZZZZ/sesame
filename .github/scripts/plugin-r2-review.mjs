@@ -26,13 +26,17 @@ export async function publicationReview(root, plan, planPath) {
   const { artifacts } = await api(`/actions/artifacts?name=${name}&per_page=100`);
   const candidates = artifacts.filter(item => item.name === name && !item.expired && Date.parse(item.created_at) <= Date.parse(pr.merged_at)).sort((a, b) => b.id - a.id);
   let gate;
-  for (const artifact of candidates) {
+  if (semantic.kind === 'maintainer-merge') {
+    gate = { mode: 'maintainer-merge', verifiedAt: pr.merged_at, mergedBy: pr.merged_by?.login ?? semantic.reviewer, role: semantic.role };
+  }
+  if (!gate) for (const artifact of candidates) {
     const run = await api(`/actions/runs/${artifact.workflow_run.id}`);
     if (run.conclusion !== 'success' || Date.parse(run.updated_at) > Date.parse(pr.merged_at)) continue;
     const directory = mkdtempSync(join(tmpdir(), 'sesame-r2-review-'));
     try {
       execFileSync('gh', ['run', 'download', String(run.id), '--repo', repository, '--name', name, '--dir', directory], { stdio: ['ignore', 'pipe', 'pipe'] });
       const snapshot = JSON.parse(readFileSync(join(directory, 'review-gate.json'), 'utf8'));
+      if (snapshot.headSha !== pr.head.sha) continue;
       gate = validateGateSnapshot(pr, semantic, snapshot, run, artifact, workflow.id);
       git(root, ['merge-base', '--is-ancestor', run.head_sha, pr.merge_commit_sha]);
       break;

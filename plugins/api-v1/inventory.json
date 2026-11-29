@@ -95,7 +95,7 @@
   "packages": [
     {
       "id": "sesame/abu-breakout",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -151,7 +151,7 @@
     },
     {
       "id": "sesame/abu-exit-rules",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -207,7 +207,7 @@
     },
     {
       "id": "sesame/abu-indicators",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -263,7 +263,7 @@
     },
     {
       "id": "sesame/abu-ml-features",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -319,7 +319,7 @@
     },
     {
       "id": "sesame/abu-model-lab",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -375,7 +375,7 @@
     },
     {
       "id": "sesame/abu-moving-average",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -431,7 +431,7 @@
     },
     {
       "id": "sesame/abu-parameter-search",
-      "version": "2.0.4",
+      "version": "2.0.5",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -487,7 +487,7 @@
     },
     {
       "id": "sesame/abu-position-sizing",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -543,7 +543,7 @@
     },
     {
       "id": "sesame/abu-price-structure",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -599,7 +599,7 @@
     },
     {
       "id": "sesame/abu-seasonality",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -655,7 +655,7 @@
     },
     {
       "id": "sesame/abu-similarity",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -711,7 +711,7 @@
     },
     {
       "id": "sesame/abu-stock-screening",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -767,7 +767,7 @@
     },
     {
       "id": "sesame/abu-trade-judges",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -823,7 +823,7 @@
     },
     {
       "id": "sesame/abu-trade-metrics",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -889,7 +889,7 @@
     },
     {
       "id": "sesame/abu-trend",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -945,7 +945,7 @@
     },
     {
       "id": "sesame/abu-trend-pullback",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1001,7 +1001,7 @@
     },
     {
       "id": "sesame/abu-volatility",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1057,7 +1057,7 @@
     },
     {
       "id": "sesame/akshare",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1249,7 +1249,7 @@
     },
     {
       "id": "sesame/auto-factor-mining",
-      "version": "1.4.9",
+      "version": "3.1.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1261,123 +1261,106 @@
         "name": "Sesame contributors"
       },
       "category": "research",
-      "functionalCategory": "business",
+      "functionalCategory": "analysis",
       "implementationKinds": [
-        "workflow"
+        "function"
       ],
       "title": {
-        "en": "Strategy — factor and strategy research",
-        "zh": "Strategy · 因子与策略研究"
+        "en": "Factor research",
+        "zh": "因子研究"
       },
       "summary": {
-        "en": "Run single- or multi-Agent factor and strategy experiments, retain conditional usefulness and counterevidence, optionally invoke native backtests and optimizers, and deliver Strategy.",
-        "zh": "以单 Agent 或多 Agent 研究因子与策略，保留条件用途与反例，可选接入原生回测和优化器并生成 Strategy。"
+        "en": "Agent-directed data preparation, search, Qlib computation and pure factor evaluation, with an evidence library and explicit strategy-owned pools.",
+        "zh": "由 Agent 直接组织数据冻结、搜索、Qlib 计算及纯因子评价，保存证据库；策略明确决定自己的因子池。"
       },
       "dependencies": {
-        "en": "A configured model, a selected evaluator and fixed evidence. No implicit trading backend.",
-        "zh": "需要已配置模型、选定评估器与固定证据，不隐式绑定交易后端。"
+        "en": "Verified private Windows x64 CPython 3.12 with pinned dependencies, immutable numerical data and an explicit target/profile. Strategy backtests are external.",
+        "zh": "需要已核验的 Windows x64 CPython 3.12 私有固定依赖、不可变数值数据及明确目标与评价配置；策略回测由外部能力执行。"
       },
       "permissions": {
         "scopes": [
           "capabilities.compose",
-          "plugins.manage",
           "process.execute"
         ],
         "calls": [
-          "host.agent.run",
-          "host.runs.read",
-          "host.runs.wait",
-          "host.runs.interrupt",
-          "host.resources.read",
-          "sesame/reports#report_publish",
-          "sesame/reports#report_check",
-          "sesame/workspace#write",
-          "host.reports.describe"
+          "host.process.exec"
         ]
       },
       "tools": [
-        "auto_factor_models",
-        "auto_factor_start",
-        "auto_factor_runs",
-        "auto_factor_context",
-        "auto_factor_submit",
-        "auto_factor_report",
-        "auto_factor_activity"
+        "factor_environment",
+        "factor_prepare",
+        "factor_search",
+        "factor_compute",
+        "factor_evaluate",
+        "factor_library",
+        "factor_pool"
       ],
       "capabilities": [
         {
-          "id": "auto_factor_models",
+          "id": "factor_environment",
           "kind": "function",
           "consumers": [
             "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_start",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_runs",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_context",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_submit",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_report",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_activity",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_workflow",
-          "kind": "workflow",
-          "consumers": [
             "host"
           ],
           "execution": "run"
         },
         {
-          "id": "auto_factor_activate",
+          "id": "factor_prepare",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "factor_search",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "factor_compute",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "factor_evaluate",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "factor_library",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "factor_pool",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "factor_configuration_read",
           "kind": "function",
           "consumers": [
             "host"
@@ -1385,15 +1368,7 @@
           "execution": "immediate"
         },
         {
-          "id": "auto_factor_dispose",
-          "kind": "function",
-          "consumers": [
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "auto_factor_dependencies",
+          "id": "factor_configuration_update",
           "kind": "function",
           "consumers": [
             "host"
@@ -1405,28 +1380,13 @@
         "sources": [],
         "views": [],
         "services": [],
-        "hooks": [
-          {
-            "id": "activate",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "auto_factor_activate"
-            }
-          },
-          {
-            "id": "dispose",
-            "contract": "sesame.lifecycle/1",
-            "operations": {
-              "handle": "auto_factor_dispose"
-            }
-          }
-        ]
+        "hooks": []
       },
       "sourcePath": "plugins/optional-api-v1/packages/auto-factor-mining"
     },
     {
       "id": "sesame/backtrader",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1544,7 +1504,7 @@
     },
     {
       "id": "sesame/behavioral-finance",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1588,7 +1548,7 @@
     },
     {
       "id": "sesame/binance",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -1935,7 +1895,7 @@
     },
     {
       "id": "sesame/canvas-control",
-      "version": "4.0.0",
+      "version": "4.0.2",
       "distribution": "core",
       "state": "discoverable",
       "engines": {
@@ -2064,7 +2024,7 @@
     },
     {
       "id": "sesame/ccxt",
-      "version": "2.0.9",
+      "version": "2.0.10",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2212,7 +2172,7 @@
     },
     {
       "id": "sesame/configuration",
-      "version": "3.1.4",
+      "version": "3.1.6",
       "distribution": "core",
       "state": "discoverable",
       "engines": {
@@ -2337,7 +2297,7 @@
     },
     {
       "id": "sesame/data-access",
-      "version": "3.0.4",
+      "version": "3.0.8",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -2468,8 +2428,52 @@
       "sourcePath": "plugins/api-v1/packages/data-access"
     },
     {
+      "id": "sesame/deep-reasoning",
+      "version": "1.0.2",
+      "distribution": "optional",
+      "state": "discoverable",
+      "engines": {
+        "sesame": ">=0.3.0-dev.1"
+      },
+      "format": "sesame-native",
+      "license": "UNLICENSED",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "research",
+      "functionalCategory": "business",
+      "implementationKinds": [
+        "knowledge"
+      ],
+      "title": {
+        "en": "Deep reasoning",
+        "zh": "深度推理"
+      },
+      "summary": {
+        "en": "Explain causes and evolution through independent historical, contradiction and game-theoretic analysis, targeted reconciliation and evidence-based synthesis.",
+        "zh": "独立开展历史类比、矛盾分析与博弈分析，定向复核分歧，形成有证据和可检验条件的整体解释。"
+      },
+      "dependencies": {
+        "en": "No keys or external runtime. Agents use existing host orchestration and selected evidence/report capabilities; loading the method starts no background work.",
+        "zh": "无需密钥或额外运行环境；Agent 使用现有宿主编排及按任务选择的证据、报告能力。加载方法不会自行启动后台工作。"
+      },
+      "permissions": {
+        "scopes": [],
+        "calls": []
+      },
+      "tools": [],
+      "capabilities": [],
+      "hostContributions": {
+        "sources": [],
+        "views": [],
+        "services": [],
+        "hooks": []
+      },
+      "sourcePath": "plugins/optional-api-v1/packages/deep-reasoning"
+    },
+    {
       "id": "sesame/dow-theory",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2513,7 +2517,7 @@
     },
     {
       "id": "sesame/elliott-wave",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2556,66 +2560,8 @@
       "sourcePath": "plugins/optional-api-v1/packages/elliott-wave"
     },
     {
-      "id": "sesame/factor-evaluator",
-      "version": "1.2.0",
-      "distribution": "optional",
-      "state": "discoverable",
-      "engines": {
-        "sesame": ">=0.3.0-dev.1 <0.4.0"
-      },
-      "format": "sesame-native",
-      "license": "MIT",
-      "author": {
-        "name": "Sesame contributors"
-      },
-      "category": "research",
-      "functionalCategory": "analysis",
-      "implementationKinds": [
-        "function"
-      ],
-      "title": {
-        "en": "Deterministic factor evaluator",
-        "zh": "确定性因子评估"
-      },
-      "summary": {
-        "en": "Compute factor association, task-selected diagnostics and complete-trial DSR/PBO evidence; support conditional use instead of requiring all tests to pass.",
-        "zh": "计算因子关联、按任务选择的检验及完整试验 DSR/PBO 证据；支持有条件使用，不要求所有检验通过。"
-      },
-      "dependencies": {
-        "en": "Fixed data and a trusted workflow. Agent thresholds are advisory; explicit user hard requirements gate selection. DSR/PBO require complete observed trial returns and stated assumptions.",
-        "zh": "需要固定数据和可信工作流；Agent 阈值用于判断，用户明确硬性要求才限制选择。DSR/PBO 需要完整试验收益及明确假设。"
-      },
-      "permissions": {
-        "scopes": [],
-        "calls": [
-          "host.datasets.query"
-        ]
-      },
-      "tools": [
-        "factor_evaluate"
-      ],
-      "capabilities": [
-        {
-          "id": "factor_evaluate",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "run"
-        }
-      ],
-      "hostContributions": {
-        "sources": [],
-        "views": [],
-        "services": [],
-        "hooks": []
-      },
-      "sourcePath": "plugins/optional-api-v1/packages/factor-evaluator"
-    },
-    {
       "id": "sesame/financial-research",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2737,7 +2683,7 @@
     },
     {
       "id": "sesame/historical-evidence",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2817,7 +2763,7 @@
     },
     {
       "id": "sesame/ict",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2861,7 +2807,7 @@
     },
     {
       "id": "sesame/institutional-analysis",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -2905,7 +2851,7 @@
     },
     {
       "id": "sesame/investment-research",
-      "version": "3.5.6",
+      "version": "4.0.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -3011,7 +2957,7 @@
     },
     {
       "id": "sesame/judgment-evolution",
-      "version": "3.0.3",
+      "version": "3.0.4",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -3240,7 +3186,7 @@
     },
     {
       "id": "sesame/kurumi-replay",
-      "version": "0.1.3-dev.3.9",
+      "version": "0.1.3-dev.3.10",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -3795,7 +3741,7 @@
     },
     {
       "id": "sesame/market-data-parser",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -3865,7 +3811,7 @@
     },
     {
       "id": "sesame/memory",
-      "version": "3.1.2",
+      "version": "3.2.1",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -4024,6 +3970,14 @@
           "execution": "immediate"
         },
         {
+          "id": "memory_release_task",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
           "id": "memory_dispose",
           "kind": "function",
           "consumers": [
@@ -4047,7 +4001,8 @@
               "manage": "memory_manage",
               "stats": "memory_stats",
               "configure": "memory_configure",
-              "trading_context": "memory_trading_context"
+              "trading_context": "memory_trading_context",
+              "releaseTask": "memory_release_task"
             }
           }
         ],
@@ -4086,7 +4041,7 @@
     },
     {
       "id": "sesame/mt5",
-      "version": "2.2.3",
+      "version": "2.2.6",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -4916,7 +4871,7 @@
     },
     {
       "id": "sesame/narrative-analysis",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -4960,11 +4915,11 @@
     },
     {
       "id": "sesame/orchestration",
-      "version": "3.2.1",
+      "version": "5.0.2",
       "distribution": "core",
       "state": "mounted",
       "engines": {
-        "sesame": ">=0.2.4"
+        "sesame": ">=0.3.2 <0.4.0"
       },
       "format": "sesame-native",
       "license": "MIT",
@@ -4974,26 +4929,57 @@
       "category": "workspace",
       "functionalCategory": "platform",
       "implementationKinds": [
-        "knowledge"
+        "function"
       ],
       "title": {
         "en": "Agent and workflow coordination",
         "zh": "Agent 与工作流编排"
       },
       "summary": {
-        "en": "Organize research stages, workflows and agents, pass evidence and capabilities, and verify deliverables through host-owned Runs.",
-        "zh": "组织研究阶段、工作流和子 Agent，传递证据与能力，并通过宿主 Run 核验成果。"
+        "en": "Record a main-agent workflow plan, show which steps are ready, and leave Agent execution and Run control to the host.",
+        "zh": "为主 Agent 记录流程计划并指出就绪步骤；步骤执行和 Run 控制仍由宿主负责。"
       },
       "dependencies": {
-        "en": "Reading the guide needs no model or trading backend. Agent execution is provided by the host.",
-        "zh": "读取指南无需模型或交易后端；Agent 执行由宿主提供。"
+        "en": "Navigation state stays in the host. Starting an Agent or Run still uses the host.",
+        "zh": "计划状态保存在宿主中。启动 Agent 或 Run 仍使用宿主。"
       },
       "permissions": {
-        "scopes": [],
+        "scopes": [
+          "workflows.navigate"
+        ],
         "calls": []
       },
-      "tools": [],
-      "capabilities": [],
+      "tools": [
+        "workflow_status",
+        "workflow_plan",
+        "workflow_step"
+      ],
+      "capabilities": [
+        {
+          "id": "workflow_status",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "workflow_plan",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "workflow_step",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        }
+      ],
       "hostContributions": {
         "sources": [],
         "views": [],
@@ -5004,7 +4990,7 @@
     },
     {
       "id": "sesame/plugin-manager",
-      "version": "3.1.5",
+      "version": "3.1.9",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -5176,8 +5162,255 @@
       "sourcePath": "plugins/api-v1/packages/plugin-manager"
     },
     {
+      "id": "sesame/plugin-optimizer",
+      "version": "1.0.1",
+      "distribution": "optional",
+      "state": "discoverable",
+      "engines": {
+        "sesame": ">=0.3.0-dev.1 <0.4.0"
+      },
+      "format": "sesame-native",
+      "license": "MIT",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "workspace",
+      "functionalCategory": "platform",
+      "implementationKinds": [
+        "function"
+      ],
+      "title": {
+        "en": "Plugin optimizer",
+        "zh": "插件优化器"
+      },
+      "summary": {
+        "en": "Evaluate draft plugin surfaces against fixed cases and review changes.",
+        "zh": "用固定案例验证插件草稿，记录归因和变更。"
+      },
+      "dependencies": {
+        "en": "Local drafts and session-authorized evidence.",
+        "zh": "本地草稿和当前会话授权的证据。"
+      },
+      "permissions": {
+        "scopes": [],
+        "calls": [
+          "host.traces.query",
+          "host.findings.query"
+        ]
+      },
+      "tools": [
+        "optimizer_init",
+        "optimizer_surface_ls",
+        "optimizer_surface_show",
+        "optimizer_surface_diff",
+        "optimizer_surface_lock",
+        "optimizer_surface_add",
+        "optimizer_surface_set",
+        "optimizer_surface_rm",
+        "optimizer_workflow_check",
+        "optimizer_workflow_graph",
+        "optimizer_trace_ls",
+        "optimizer_trace_show",
+        "optimizer_trace_export",
+        "optimizer_findings_inbox",
+        "optimizer_findings_ls",
+        "optimizer_findings_add",
+        "optimizer_findings_triage",
+        "optimizer_case_new",
+        "optimizer_case_run",
+        "optimizer_eval_run",
+        "optimizer_change_new",
+        "optimizer_change_verify"
+      ],
+      "capabilities": [
+        {
+          "id": "optimizer_init",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_ls",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_show",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_diff",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_lock",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_add",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_set",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_surface_rm",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_workflow_check",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_workflow_graph",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_trace_ls",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_trace_show",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_trace_export",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_findings_inbox",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_findings_ls",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_findings_add",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_findings_triage",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_case_new",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_case_run",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_eval_run",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_change_new",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "optimizer_change_verify",
+          "kind": "function",
+          "consumers": [
+            "agent"
+          ],
+          "execution": "immediate"
+        }
+      ],
+      "hostContributions": {
+        "sources": [],
+        "views": [],
+        "services": [],
+        "hooks": []
+      },
+      "sourcePath": "plugins/optional-api-v1/packages/plugin-optimizer"
+    },
+    {
       "id": "sesame/portfolio-execution",
-      "version": "2.1.0",
+      "version": "2.1.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -5411,7 +5644,7 @@
     },
     {
       "id": "sesame/price-action",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -5455,7 +5688,7 @@
     },
     {
       "id": "sesame/qmt",
-      "version": "2.1.0",
+      "version": "2.1.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -5872,7 +6105,7 @@
     },
     {
       "id": "sesame/quantskills-catalog",
-      "version": "4.2.0",
+      "version": "4.2.1",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -5893,8 +6126,8 @@
         "zh": "量化技能索引"
       },
       "summary": {
-        "en": "Discover fixed QuantSkills references and route research to Research or Strategy; select methods and backends independently.",
-        "zh": "查询固定 QuantSkills 参考，综合投资研究推荐 Research，因子与策略研究推荐 Strategy。"
+        "en": "Discover fixed QuantSkills references; route investment research, factor research and external strategy execution to their declared capabilities.",
+        "zh": "查询固定 QuantSkills 参考，分别发现投资研究、因子研究及外部策略执行能力。"
       },
       "dependencies": {
         "en": "Existing Python 3; this catalog is guidance, not an execution engine.",
@@ -5969,7 +6202,7 @@
     },
     {
       "id": "sesame/reports",
-      "version": "5.0.24",
+      "version": "8.0.10",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -5990,8 +6223,8 @@
         "zh": "交互报告"
       },
       "summary": {
-        "en": "Render plugin-defined research and strategy content with one shared visual style, native market charts and interactive backtest views.",
-        "zh": "用统一样式呈现研究与策略报告，支持内置行情图、回测热力图和参数比较。"
+        "en": "Present text and fixed data through shared visual components, charts, layouts and interactions in reports and answers.",
+        "zh": "用统一组件、图表、排版与交互在报告和回答中展示已有文字与固定数据。"
       },
       "dependencies": {
         "en": "Requires the host report service in Sesame 0.3.0-dev.2 or later. Visual assets are packaged; no CDN is required.",
@@ -6002,62 +6235,23 @@
         "calls": [
           "host.artifacts.query",
           "host.records.query",
-          "sesame/data-access#data_snapshot",
-          "sesame/workspace#write",
-          "host.reports.publish"
+          "host.reports.publish",
+          "host.reports.describe"
         ]
       },
       "tools": [
-        "report_data",
-        "report_template",
-        "report_document_template",
-        "report_backtest_template",
         "report_read",
         "report_check",
         "report_export_check",
-        "report_publish",
-        "report_structure",
-        "report_compose",
+        "report_prepare",
         "report_styles",
-        "report_style_save"
+        "report_style_save",
+        "components_list",
+        "components_describe",
+        "components_validate",
+        "components_show"
       ],
       "capabilities": [
-        {
-          "id": "report_data",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "report_template",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "report_document_template",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "report_backtest_template",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
         {
           "id": "report_read",
           "kind": "function",
@@ -6086,25 +6280,7 @@
           "execution": "immediate"
         },
         {
-          "id": "report_publish",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "report_structure",
-          "kind": "function",
-          "consumers": [
-            "agent",
-            "host"
-          ],
-          "execution": "immediate"
-        },
-        {
-          "id": "report_compose",
+          "id": "report_prepare",
           "kind": "function",
           "consumers": [
             "agent",
@@ -6137,6 +6313,50 @@
             "host"
           ],
           "execution": "immediate"
+        },
+        {
+          "id": "components_list",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "components_describe",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "components_validate",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "components_show",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "components_render",
+          "kind": "function",
+          "consumers": [
+            "host"
+          ],
+          "execution": "immediate"
         }
       ],
       "hostContributions": {
@@ -6156,8 +6376,74 @@
       "sourcePath": "plugins/api-v1/packages/reports"
     },
     {
+      "id": "sesame/research",
+      "version": "1.0.8",
+      "distribution": "core",
+      "state": "mounted",
+      "engines": {
+        "sesame": ">=0.3.0-dev.1 <0.4.0"
+      },
+      "format": "sesame-native",
+      "license": "MIT",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "research",
+      "functionalCategory": "business",
+      "implementationKinds": [
+        "function"
+      ],
+      "title": {
+        "en": "Research methods",
+        "zh": "研究方法"
+      },
+      "summary": {
+        "en": "Find financial investigation methods and question-specific answer structures; adapt them to new questions and review evidence.",
+        "zh": "发现金融调查方法与问题专属回答结构，适配新问题并复核研究证据。"
+      },
+      "dependencies": {
+        "en": "Method lookup needs no credentials or external runtime. Research uses the existing agents and relevant source and calculation plugins.",
+        "zh": "查询方法无需密钥或额外运行环境；研究由现有 Agent 配合所需来源与计算插件执行。"
+      },
+      "permissions": {
+        "scopes": [],
+        "calls": []
+      },
+      "tools": [
+        "research_methods",
+        "research_read"
+      ],
+      "capabilities": [
+        {
+          "id": "research_methods",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "research_read",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        }
+      ],
+      "hostContributions": {
+        "sources": [],
+        "views": [],
+        "services": [],
+        "hooks": []
+      },
+      "sourcePath": "plugins/api-v1/packages/research"
+    },
+    {
       "id": "sesame/rss-collect",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -6217,7 +6503,7 @@
     },
     {
       "id": "sesame/strategy-authoring",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -6377,8 +6663,150 @@
       "sourcePath": "plugins/api-v1/packages/strategy-authoring"
     },
     {
+      "id": "sesame/strategy-development",
+      "version": "1.1.1",
+      "distribution": "optional",
+      "state": "discoverable",
+      "engines": {
+        "sesame": ">=0.3.0-dev.2 <0.4.0"
+      },
+      "format": "sesame-native",
+      "license": "MIT",
+      "author": {
+        "name": "Sesame contributors"
+      },
+      "category": "strategy",
+      "functionalCategory": "business",
+      "implementationKinds": [
+        "workflow"
+      ],
+      "title": {
+        "en": "Strategy development",
+        "zh": "策略开发"
+      },
+      "summary": {
+        "en": "Assemble a versioned research mandate, replace strategy components, compare native parameter experiments and confirm a frozen candidate.",
+        "zh": "从上下文建立投资委托，组合和替换策略模块，运行原生参数实验、独立确认和归因修订。"
+      },
+      "dependencies": {
+        "en": "Core SVL authoring and workspace. Native optimization uses an authored Python strategy and Backtrader. Factor research is optional.",
+        "zh": "复用基础 SVL 与工作区。原生寻优使用已编写的 Python 策略与 Backtrader。按需使用因子研究。"
+      },
+      "permissions": {
+        "scopes": [
+          "capabilities.compose",
+          "process.execute"
+        ],
+        "calls": [
+          "sesame/workspace#write",
+          "sesame/strategy-authoring#strategy_publish",
+          "sesame/strategy-authoring#strategy_validate",
+          "sesame/strategy-authoring#strategy_replay",
+          "sesame/strategy-authoring#strategy_pipeline",
+          "sesame/strategy-authoring#strategy_workflow",
+          "sesame/auto-factor-mining#factor_library",
+          "sesame/backtrader#backtrader_environment",
+          "sesame/backtrader#backtrader_optimize",
+          "sesame/backtrader#backtrader_backtest",
+          "host.runs.wait",
+          "host.resources.read"
+        ]
+      },
+      "tools": [
+        "strategy_development_plan",
+        "strategy_development_build",
+        "strategy_development_backtest",
+        "strategy_development_read",
+        "strategy_development_method",
+        "strategy_development_study",
+        "strategy_development_verify",
+        "strategy_development_compare"
+      ],
+      "capabilities": [
+        {
+          "id": "strategy_development_plan",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_build",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_backtest",
+          "kind": "workflow",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "run"
+        },
+        {
+          "id": "strategy_development_read",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_method",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_study",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_verify",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        },
+        {
+          "id": "strategy_development_compare",
+          "kind": "function",
+          "consumers": [
+            "agent",
+            "host"
+          ],
+          "execution": "immediate"
+        }
+      ],
+      "hostContributions": {
+        "sources": [],
+        "views": [],
+        "services": [],
+        "hooks": []
+      },
+      "sourcePath": "plugins/optional-api-v1/packages/strategy-development"
+    },
+    {
       "id": "sesame/trading-decision",
-      "version": "3.3.5",
+      "version": "3.4.4",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -6416,7 +6844,7 @@
           "host.runs.wait",
           "host.runs.interrupt",
           "host.resources.read",
-          "sesame/reports#report_publish",
+          "sesame/reports#components_show",
           "sesame/reports#report_check",
           "sesame/workspace#write",
           "host.reports.describe"
@@ -6603,7 +7031,7 @@
     },
     {
       "id": "sesame/ultra",
-      "version": "1.0.5",
+      "version": "1.0.8",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -6783,7 +7211,7 @@
     },
     {
       "id": "sesame/user-guide",
-      "version": "3.0.1",
+      "version": "3.0.3",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -6827,7 +7255,7 @@
     },
     {
       "id": "sesame/vnpy",
-      "version": "2.0.5",
+      "version": "2.0.7",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -6934,7 +7362,7 @@
     },
     {
       "id": "sesame/web-extract",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -6994,7 +7422,7 @@
     },
     {
       "id": "sesame/web-sources",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
@@ -7076,7 +7504,7 @@
     },
     {
       "id": "sesame/workspace",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "distribution": "core",
       "state": "mounted",
       "engines": {
@@ -7257,7 +7685,7 @@
     },
     {
       "id": "sesame/wyckoff",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "distribution": "optional",
       "state": "discoverable",
       "engines": {
