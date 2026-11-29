@@ -56,7 +56,7 @@ test('source validation rejects symlinks, private imports, stale metadata and un
 
 test('quoted relationship keys do not become dependencies; real imports still do', t => {
   const f = source(t), file = join(f.root, 'index.js');
-  writeFileSync(file, "const keys = ['from', 'to', 'label'];\nimport { readFile } from 'node:fs/promises';");
+  writeFileSync(file, "const keys = ['from', 'to', 'label', 'import', 'write'];\nimport { readFile } from 'node:fs/promises';");
   assert.doesNotThrow(() => buildLock(f.directory));
   writeFileSync(file, "const keys = ['from', 'to'];\nimport value from 'unlisted-package';");
   assert.throws(() => buildLock(f.directory), /undeclared dependency unlisted-package/);

@@ -54,6 +54,20 @@ test('request identity is durable and cannot silently reuse changed prompts, inp
   await f.service.close();
 });
 
+test('closed-choice nodes issue one provider request and reject an undeclared answer', async t => {
+  const f = fixture(() => ({ choice: 'buy', reason: 'fixture', evidence: [ref] }));
+  t.after(() => f.service.close());
+  const input = request();
+  Object.assign(input.program, { role: 'choice', choices: ['pass', 'wait'] });
+  const submitted = await f.service.submit(input);
+  assert.equal((await f.service.wait(submitted.id)).status, 'failed');
+  assert.equal((await f.service.submit(input)).id, submitted.id);
+  assert.equal(f.calls(), 1);
+  assert.equal(f.service.timeline(scope, time(100000)).effective.length, 0);
+  assert.throws(() => validateDecisionRequest({ ...input, program: { ...input.program, choices: ['pass', 'pass'] } }), /distinct/);
+  assert.throws(() => validateDecisionRequest({ ...input, program: { ...input.program, maxRetries: 1 } }), /one provider attempt/);
+});
+
 test('future inputs, stale live requests and forged model references fail before inference', async () => {
   const f = fixture(), future = request(); future.inputs[0].availableAt = time(100001);
   await assert.rejects(() => f.service.submit(future), /not available/);

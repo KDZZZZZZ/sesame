@@ -67,7 +67,7 @@ test('research_register publishes verified direct inputs usable by historical_ev
     await invoke('sesame/workspace#write', { path: 'calculation/reproduce.mjs', content: recipe });
     // Present in both snapshots. Inlining the complete execution would exceed the 8 MiB source-page limit.
     await writeFile(join(workspace, 'calculation', 'unrelated.bin'), Buffer.alloc(3 * 1024 * 1024 + 1, 65));
-    const execution = await invoke('sesame/workspace#host_files_run', { argv: [process.execPath, 'reproduce.mjs'], cwd: join(workspace, 'calculation'), timeout: 30 });
+    const execution = await invoke('sesame/workspace#bash', { argv: [process.execPath, 'reproduce.mjs'], cwd: 'calculation', timeout: 30 });
     assert.equal(execution.exitCode, 0); assert.ok(execution.executionId); assert.deepEqual(execution.snapshotErrors ?? [], []);
     const args = { operationId: 'registered-history-envelope', executionId: execution.executionId, path: 'output.json', title: 'Synthetic historical replay envelope', description: 'Identity transformation for API interoperability; numerical replay remains hypothetical.', recipePaths: ['reproduce.mjs'], inputRefs: [...inputRefs, structuredClone(refs.plan)] };
     await assert.rejects(invoke('sesame/data-access#research_register', { ...args, operationId: 'generated-recipe', recipePaths: ['output.json'] }), /absent at execution start.*output snapshot.*reproduce\.mjs/);

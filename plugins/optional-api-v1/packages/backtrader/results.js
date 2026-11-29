@@ -3,7 +3,9 @@ import { digest } from '@sesame/plugin-sdk/protocol';
 
 async function resource(host,operationId,kind,content,files={},dependencies=[],origin) {return publishFiles(host,{operationId,kind,content,files,dependencies,...(origin?{provenance:{kind:origin,references:dependencies}}:{})});}
 
-export async function publishInputs(host, args, { bytes, fixed, selectedEnv, origin }) {
+const sideRefs = program => program ? [...Object.values(program.receipt.programInputs), ...[program.receipt.modelTimeline, program.receipt.eventStream].filter(Boolean)] : [];
+
+export async function publishInputs(host, args, { bytes, fixed, selectedEnv, origin, program }) {
     const envRef = await resource(
       host,
       args.operation_id + ":environment",
@@ -16,7 +18,7 @@ export async function publishInputs(host, args, { bytes, fixed, selectedEnv, ori
       },
       { "environment.json": JSON.stringify(selectedEnv) },
     );
-    const sourceRef = await resource(
+    const sourceRef = program ? program.receipt.programRef : await resource(
       host,
       args.operation_id + ":source",
       "resource",
@@ -38,19 +40,20 @@ export async function publishInputs(host, args, { bytes, fixed, selectedEnv, ori
         type: "backtrader-inputs",
         data: args.data,
         nativeSource: sourceRef,
+        ...(program?.receipt ?? {}),
         config: args.config,
         parameters: args.parameters ?? {},
         ...(args.parameter_space ? { parameterSpace: args.parameter_space, optimizer: 'Cerebro.optstrategy' } : {}),
         provenance: { kind: origin },
       },
       { "bars.json": JSON.stringify(fixed.rows) },
-      [args.data, sourceRef, envRef],
+      [args.data, sourceRef, envRef, ...sideRefs(program)],
     );
     return { envRef, sourceRef, inputs };
 }
 
-export async function publishResult(host, args, { sourceRef, envRef, inputs, run, result, rawBytes, origin }) {
-    const dependencies = [args.data, sourceRef, envRef, inputs],
+export async function publishResult(host, args, { sourceRef, envRef, inputs, run, result, rawBytes, origin, program }) {
+    const dependencies = [args.data, sourceRef, envRef, inputs, ...sideRefs(program)],
       raw = await resource(
         host,
         args.operation_id + ":receipt",
@@ -65,7 +68,7 @@ export async function publishResult(host, args, { sourceRef, envRef, inputs, run
       );
     const tables =
       result.status === "completed" || result.passes
-        ? await Promise.all((result.passes ? ['passes'] : ["equity", "trades", "orders"]).map(async (name) => ({
+        ? await Promise.all((result.passes ? ['passes'] : ["equity", "trades", "orders", ...(program ? ['program_trace', 'intents'] : [])]).map(async (name) => ({
             id: name,
             ref: await resource(
               host,
@@ -99,6 +102,7 @@ export async function publishResult(host, args, { sourceRef, envRef, inputs, run
         title: args.title,
         source: null,
         nativeSource: sourceRef,
+        ...(program?.receipt ?? {}),
         translation: null,
         engine: result.engine ?? {
           name: "Backtrader Cerebro",
@@ -128,9 +132,10 @@ export async function publishResult(host, args, { sourceRef, envRef, inputs, run
       diagnostics: result.error ?? null,
       executionRunId: run.runId ?? null,
       nativeSource: sourceRef,
+      ...(program?.receipt ?? {}),
       environment: envRef,
       rawResult: raw,
-      ...(result.passes ? { optimizer: result.optimizer, passes: result.passes.map(({ equity, trades, orders, ...summary }) => summary) } : {}),
+      ...(result.passes ? { optimizer: result.optimizer, passes: result.passes.map(({ equity, trades, orders, program_trace, intents, ...summary }) => summary) } : {}),
     };
     return answer;
 }

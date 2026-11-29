@@ -1,0 +1,31 @@
+id: plugin-optimizer-routing-audit
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+  - operation: tools/list
+  - operation: resources/read
+    params:
+      uri: sesame://plugins/sesame/plugin-optimizer/skills/audit-plugin-routing/SKILL.md
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: optimizer_routing_audit
+  - step: 0
+    pointer: /instructions
+    contains: optimizer_routing_rules
+  - step: 1
+    pointer: /tools/10/name
+    equals: optimizer_routing_audit
+  - step: 1
+    pointer: /tools/10/inputSchema/properties/record_findings/type
+    equals: boolean
+  - step: 1
+    pointer: /tools/11/name
+    equals: optimizer_routing_rules
+  - step: 2
+    pointer: /contents/0/text
+    contains: record_findings
+  - step: 2
+    pointer: /contents/0/text
+    contains: plugin.optimize

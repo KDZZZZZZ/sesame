@@ -79,7 +79,7 @@ undeclared resource paths, and confirms ICT-only method state after reopening.
 The temporary core bundle comes from the current lock generator; its count is
 not hard-coded.
 
-It also performs the real `data_snapshot` → `data_read` → `host_files_run` →
+It also performs the real `data_snapshot` → `data_read` → workspace `bash(argv, cwd)` →
 `research_register` → `components_show(target:"report")` chain for both scripts,
 checking five ICT observations and six
 Price Action observations against the deliberately fictional sample. Actual

@@ -3,7 +3,7 @@ protocolVersion: 2026-07-28
 id: sesame/strategy-authoring
 title: SVL 策略创作
 description: 编写、可视化与重放 SVL 策略；提供指标函数、动态品种池、组合分配、风险与执行账本，以及隔离的 Agent 判断和冻结时间线。原生回测与交易由目标插件提供。
-version: 3.0.3
+version: 3.1.1
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.21 <0.4.0"
@@ -53,6 +53,7 @@ x-sesame:
     calls:
       - host.models.query
       - host.model.complete
+      - sesame/news-stream#news_query
       - sesame/workspace#write
   contributions:
     configSchema:
@@ -238,3 +239,13 @@ x-sesame:
                 - svl-evaluation
                 - strategy-pipeline-evaluation
                 - strategy-agent-timeline
+                - strategy-program-window
+      - id: program-choices-data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          required: [type, format, programDigest, rowCount]
+          properties:
+            type: {const: strategy-program-choices}
+            format: {const: json-rows}

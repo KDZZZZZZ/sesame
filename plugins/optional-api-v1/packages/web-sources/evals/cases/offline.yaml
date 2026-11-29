@@ -1,0 +1,38 @@
+id: web-sources-offline
+environment:
+  mode: replay
+  fixtures: offline-calls.json
+steps:
+  - operation: tools/call
+    params: {name: sources_channels, arguments: {}}
+  - operation: tools/call
+    params:
+      name: sources_extract
+      arguments: {content: "<title>Note</title><nav>Menu</nav><p>Frozen evidence</p>"}
+  - operation: tools/call
+    params:
+      name: sources_extract
+      arguments: {format: fx_json, file_path: sample_fx.json, codes: [EUR]}
+  - operation: tools/call
+    params:
+      name: sources_extract
+      arguments: {format: fx_xml, file_path: sample_fx.xml, codes: [USD]}
+  - operation: tools/call
+    params:
+      name: sources_query
+      arguments: {action: query, provider: fmp, kind: prices, symbol: EXAMPLE, as_of: "2000-01-01T00:00:00Z"}
+expect:
+  - {step: 0, pointer: /structuredContent/channels/0/id, equals: duckduckgo_lite}
+  - {step: 0, pointer: /structuredContent/channels/1/id, equals: http}
+  - {step: 0, pointer: /structuredContent/channels/2/fields/sec_user_agent, equals: SESAME_FINANCIAL_SEC_USER_AGENT}
+  - {step: 0, pointer: /structuredContent/channels/3/fields/fmp_api_key, equals: SESAME_FINANCIAL_FMP_API_KEY}
+  - {step: 0, pointer: /structuredContent/credentials/fmp_api_key, equals: false}
+  - {step: 1, pointer: /structuredContent/title, equals: Note}
+  - {step: 1, pointer: /structuredContent/text, equals: Frozen evidence}
+  - {step: 2, pointer: /structuredContent/rates, equals: {EUR: 0.889}}
+  - {step: 2, pointer: /structuredContent/base, equals: USD}
+  - {step: 3, pointer: /structuredContent/currencies/0/forex_buying, equals: "48.9699"}
+  - {step: 3, pointer: /structuredContent/returned_currencies, equals: 1}
+  - {step: 4, pointer: /structuredContent/type, equals: run}
+  - {step: 4, pointer: /structuredContent/receipt/target, equals: sesame/web-sources#sources_query}
+  - {step: 4, pointer: /structuredContent/receipt/status, equals: accepted}

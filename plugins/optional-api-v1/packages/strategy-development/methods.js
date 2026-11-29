@@ -2,6 +2,7 @@ import { canonical } from '@sesame/plugin-sdk/protocol';
 import { isRef, readText, requireThat } from './records.js';
 import { analyzeTradePath } from './trade-path.js';
 import { assessParameterTrial, readExecutionEnvironment } from './revision-trial.js';
+import { behaviorDigest } from './program.js';
 
 const measures = ['netReturn', 'maxDrawdown', 'finalEquity', 'closedTrades'];
 const columns = ['datetime', 'open', 'high', 'low', 'close', 'volume'];
@@ -23,6 +24,8 @@ function controls(p) {
     mandate: p?.mandateRef ?? null, development: protocol.development ?? null, backend: protocol.backend ?? null,
     config: validConfig ? { ...config, ...Object.fromEntries(['capital', 'commission', 'slippage'].map(key => [key, normalizedDecimal(config[key])])) } : null,
     objective: protocol.objective ?? null, constraints: sorted(protocol.constraints), selection: protocol.selection ?? { method: 'point_best' },
+    ...(p?.implementation?.program ? { programInputs: protocol.program_inputs ?? {}, modelTimeline: protocol.model_timeline ?? null, eventStream: protocol.event_stream ?? null,
+      programAdapter: p.implementation.program.adapterDigest } : {}),
     columns: Object.fromEntries(columns.map(name => [name, protocol.columns?.[name] ?? name])),
   };
 }
@@ -77,8 +80,9 @@ function comparePair(a, b, from, to, retuned) {
   }
   const changes = designDifferences(a, b);
   const leftNative = a.implementation, rightNative = b.implementation;
-  const nativeChanged = [leftNative?.nativeHash, rightNative?.nativeHash].every(h => typeof h === 'string' && /^sha256:[a-f0-9]{64}$/.test(h))
-    ? leftNative.nativeHash !== rightNative.nativeHash
+  const hashes = [behaviorDigest(leftNative), behaviorDigest(rightNative)];
+  const nativeChanged = hashes.every(h => typeof h === 'string' && /^sha256:[a-f0-9]{64}$/.test(h))
+    ? hashes[0] !== hashes[1]
     : isRef(leftNative?.nativeSourceRef) && same(leftNative.nativeSourceRef, rightNative?.nativeSourceRef) ? false : null;
   let attribution = 'multiple_changes';
   if (trial?.verified) attribution = trial.alreadyTestedOnBaselineGrid === true ? 'previously_tested_parameter_change'
@@ -125,6 +129,12 @@ export async function loadTradeEvidence(host, project, signal, page) {
     const pinned = dep => manifest.dependencies?.some(item => same(item, dep));
     requireThat(metadata.producer?.id === 'sesame/backtrader' && same(metadata.ref, ref)
       && r?.status === 'completed' && same(r.inputs, [arm.developmentRef]), 'Expected a completed native development receipt.');
+    if (project.implementation?.program) {
+      const program = project.implementation.program;
+      requireThat(same(r.programRef, program.ref) && r.programDigest === program.digest && r.adapterDigest === program.adapterDigest
+        && same(r.programInputs ?? {}, project.protocol.program_inputs ?? {}) && same(r.modelTimeline, project.protocol.model_timeline) && same(r.eventStream, project.protocol.event_stream),
+      'The selected Backtrader result used a different strategy program, adapter or input timeline.');
+    }
     environment = await readExecutionEnvironment(host, manifest, ref, signal);
     const fixed = record(project.protocol.parameter_space) && Object.keys(project.protocol.parameter_space).length === 0;
     if (fixed) {

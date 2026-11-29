@@ -236,12 +236,12 @@ x-sesame:
   resultRetention: summary
   usage:
     purpose: 主 Agent 管理正式记忆：save 创建或修订；candidates 查看候选；accept/reject 合并或丢弃；archive/restore 手动归档或恢复；forget 清除正文、历史和派生索引。更新和删除先读取 expected_version。保存的内容不能修改应用权限。
-    inputs: save 使用 entry={category,title,summary,content,scope,sources,...}；新建不传 id，修订传 id/expected_version。candidates 列候选；accept/reject 用候选 id/version；archive/restore/forget 用记忆 id/version；stats 读统计。 风险 save/accept/archive/restore/forget 在顶层增加 confirmation_source:{type:"user_message",id:"本次真实确认消息ID"}。风险 entry 必须 evidence:"explicit"、expires_at:null（或省略），pinned 自动为 true；review_at 仅供复核。sources 保留用户表达和计算依据，正文 Markdown 写清适用账户、阈值、触发动作、计算假设和调整原因。
+    inputs: save 使用 entry={category,title,summary,content,scope,sources,...}；新建不传 id，修订传 id/expected_version。candidates 列候选；accept/reject 用候选 id/version；archive/restore/forget 用记忆 id/version；stats 读统计。 风险 save/accept/archive/restore/forget 在顶层增加 confirmation_source:{type:"user_message",id:"本次真实确认消息ID"}（直接取自 memory_trading_context({}).recent_user_messages）。风险 entry 必须 evidence:"explicit"、expires_at:null（或省略），pinned 自动为 true；review_at 仅供复核；content 必须是可直接 JSON.parse 的纯 JSON 字符串（含 "schema":"sesame.account-risk/1"、account_id、environment、currency 与限额字段，禁止套 Markdown 代码块）。
     outputs: save/archive/restore 返回正式记忆/version；accept/reject 返回 {id,status,memory?}，顶层 id 是候选，accept 的正式记忆在 memory 字段；candidates 返回 items；forget 为遗忘回执；stats 含 policy 和 compaction。 风险正式记忆含 confirmed_by；其身份真实性由代码验证，是否同意本次具体阈值/撤销由调用者核实原消息。
     prerequisites:
-      - 主 Agent；sources 采用真实用户消息或完整已发布 ArtifactRef。
+      - 主 Agent；sources 采用真实用户消息（来自 memory_trading_context({}).recent_user_messages）或完整已发布 ArtifactRef。
     limitations:
-      - version_conflict 重读对应对象：候选用 candidates，正式记忆用 memory_read，再核验并合并意图。过期候选从真实最终成果重新核验提取，不能修改版本强行接纳。来源无效查 host#messages/固定成果。forget 清除库内正文/历史/索引，不能声称原聊天、报告或外部副本已消失。
+      - version_conflict 重读对应对象：候选用 candidates，正式记忆用 memory_read，再核验并合并意图。过期候选从真实最终成果重新核验提取，不能修改版本强行接纳。来源无效核对 memory_trading_context({}).recent_user_messages 或固定成果（禁止调用 data_query(host#messages)）。forget 清除库内正文/历史/索引，不能声称原聊天、报告或外部副本已消失。
       - 风险规则不允许改分类或降级 evidence 规避保护；不因闲置/自动整理被撤销。memory_risk_confirmation_required 表示缺少本次用户确认：与用户沟通并取得真实消息，不能重放旧 confirmed_by 或编造消息 ID。停止执行、归档或遗忘记忆不表示已有仓位已经关闭。
   binding:
     type: native

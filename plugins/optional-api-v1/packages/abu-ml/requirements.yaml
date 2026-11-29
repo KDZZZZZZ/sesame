@@ -1,0 +1,9 @@
+goal: 按决策时点提取交易特征，训练与评估轻量模型，用已结束的历史交易做近邻比较。 保留可修改的研究基线及其固定输入与结果。
+acceptance:
+  discovery:
+    case: abu-ml-discovery
+    tools:
+      - abu_ml_features_analyze
+      - abu_model_lab_analyze
+      - abu_trade_judges_analyze
+    resource: skills/abu-ml/SKILL.md

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "elements": {
-    "sesame/kurumi-replay:instructions#preamble": "4dcbeae1d2956eceaaae57567591cfc8292299f610b086529112669593e7e557",
+    "sesame/kurumi-replay:instructions#preamble": "0118c12b2de6d43397227e3a4c2903a6cd9ea55e64cf2cf2e045ae04f76f3de7",
     "sesame/kurumi-replay:plugin.description": "c8e0f88480fb875f0f68958408c808abd04e41e61eef06bb1b8baa4d6bd2f9d0",
     "sesame/kurumi-replay:resource/COMMITTED-PROOF-FIX-HANDOFF.md": "24625171b0e5ce22f51b09f390b48316d5856d2bd8852da8fe95edaa2429c0b8",
     "sesame/kurumi-replay:resource/COMPACT-LABELS-HANDOFF.md": "605fe068436ee7cd8d2418efa1b10441d636c0af1c73d59fb3de2904d7d039c2",
@@ -17,7 +17,7 @@
     "sesame/kurumi-replay:resource/PORTABLE-EXPERIENCE.md": "fb8379f99d6d321ce64148a0afb19c321866baf1e9e61f9cd1db851525fef5a9",
     "sesame/kurumi-replay:resource/PRESTEP-JSON-FIX-HANDOFF.md": "4e3f1be386edd247631314064f1d6333695cd90ac5bcefdf90171cd12645ab64",
     "sesame/kurumi-replay:resource/PROVENANCE.md": "ffc54ac120062f0985a8629523aab41d4f4f441568644e9b0a14cadc3bd2b858",
-    "sesame/kurumi-replay:resource/README.md": "184004a8a10398cae0226858ae4740887ae549a7c1db706e353cf2e95e694f97",
+    "sesame/kurumi-replay:resource/README.md": "c2a923f92bcf994b3b64d570717e8dfcc2f05f2a4380c1cdee25384c826c1b9e",
     "sesame/kurumi-replay:resource/ROUND2-CORE.md": "ec37ce46b84b18864205c6b56ba0c4b7f7ea898372d85662b4c6c0660c8b7558",
     "sesame/kurumi-replay:resource/ROUND2-PRESENTATION.md": "1581d3a87d615d050f49f4ce89a4697aff09da2c70fc9446a44d9c429df4809d",
     "sesame/kurumi-replay:resource/RULES.md": "4fdf7d9bb26f381d7c3e7082920ec14c26af4d620b215f20efb7ee5808b3ddc1",
@@ -140,5 +140,5 @@
     "sesame/kurumi-replay:tool/kurumi_weekly.input": "d9ca9725301b47fa777154c8b096b42aee44c7c1902b868c3c7380cabd21a183",
     "sesame/kurumi-replay:tool/kurumi_weekly.output": "95c9e4fefaf439f58570be092aaed179722296bac585e12a08458ecdad704b6d"
   },
-  "digest": "9fe2449b544842c460f5bdc0895bdcb0fea1e68b21fa72a1a27f907f76e5bf98"
+  "digest": "010917453095dde7ecae16c809f31f36d61f7bd9f63fd8c78259225461a29b86"
 }

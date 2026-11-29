@@ -1,8 +1,11 @@
-goal: 搜索与来源：免Key关键词搜索、站点筛选，抓取选定HTTP/HTTPS原文并保存固定引用；与RSS、正文解析和金融来源独立协作。
+goal: 提供按需搜索、网页冻结、离线 HTML/汇率文档提取、特殊渠道查询和历史证据复读。
 acceptance:
   discovery:
     case: web-sources-discovery
     tools:
+      - sources_channels
+      - sources_extract
       - sources_fetch
+      - sources_query
       - sources_search
     resource: INTERFACES.md

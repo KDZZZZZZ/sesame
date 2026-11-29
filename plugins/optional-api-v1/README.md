@@ -1,6 +1,6 @@
 # Optional plugins / Plugin API 2
 
-The current development profile contains **48 optional packages** including the separately added `sesame/plugin-optimizer`.
+The current development profile contains **31 optional packages** including the separately added `sesame/plugin-optimizer`.
 `sesame/ultra` (1.0.5, Sesame >=0.3.0-dev.1 <0.4.0) ships in the default bundle
 with the built-in `/ultra` command. Ultra coordinates persistent
 parallel goals through existing workflows and domain plugins; it does not replace
@@ -13,14 +13,14 @@ Current source packages use Plugin API 2; use each exact manifest for its host r
 versions; use the manifest for the version being installed. Their reviewed
 archive identities remain fixed; application installers are listed on the
 [release page](https://github.com/KDZZZZZZ/sesame/releases/latest). They do not
-enter the current eleven-package core lock or the
+enter the current twelve-package core lock or the
 historical 0.1.4 catalog. Installation/inspection does not silently download a
 terminal or a large Python environment.
 
 The optional source set contains independently selected backends and methods, Research and Strategy workflows, reusable factor/historical evaluators, trading decisions, judgment evolution, and separate search/source tools. Strategy Development can consume existing factor evidence. Each method is its own installable package; selecting ICT does not
 load Price Action, Elliott Wave, Wyckoff or Dow Theory.
-The development sources additionally contain [17 ABU packages with 18 actual computations](ABU-BASELINES.md)
-with native analysis tools, reproducible CLI resources and per-topic Skills. Every
+The development sources additionally contain [four ABU domain packages with 18 computation tools](ABU-BASELINES.md)
+with native analysis tools, reproducible CLIs and a domain Skill linking each method. Every
 implementation is explicitly an editable baseline, not a standard answer. These
 GPL-3.0-only packages reuse existing data/report/execution capabilities; they add no
 Python framework or automatic market downloads. Investment research selects explicitly declared sources and methods; trading decisions consume its fixed research artifacts. Execution and factor
@@ -42,8 +42,8 @@ host-readable without granting access to old mutable application collections.
 | `sesame/trading-decision` | Portfolio decision and authorized scheduled/event-driven execution plan | Fixed research references, current account, personal risk rules and explicit execution binding. No embedded analyst team. |
 | `sesame/portfolio-execution` | Independent target-portfolio execution and native order receipt recovery | Explicit MT5 >=2.1.0 or QMT >=1.4.0 account binding in this implementation. Same-account writes serialize; other accounts and research can proceed. No model-supplied execution authority. |
 | `sesame/judgment-evolution` | Private prediction/outcome ledger | Local SQLite; no default legacy-data import. |
-| `sesame/web-sources` | Fetch source-labelled web evidence | Network access to the selected source; not a parser or brokerage feed. |
-| `sesame/web-extract`, `sesame/rss-collect`, `sesame/market-data-parser` | Parse supplied HTML/feed/JSON/XML | Existing Python 3, standard-library MCP processes; explicit file boundaries. |
+| `sesame/web-sources` | On-demand search, fetch, HTML/FX extraction, SEC/FMP queries and frozen evidence reads | HTML and FX parsing run offline in Node. Remote queries use the selected channel and its declared credentials. |
+| `sesame/news-stream` | Persistent events, subscriptions, revisions and inboxes | RSS/Atom, news, filings and macro channels use the journal and their declared access settings. |
 | `sesame/quantskills-catalog` | Curated skill reference index | Existing Python 3; guidance, not an execution engine. |
 | `sesame/ccxt` | Public spot market data from an explicit Kraken, Coinbase or OKX source | Reuses or explicitly prepares native CCXT 4.5.85. Polls one second after each completed request, subject to network latency and exchange rate limits; no private accounts or trading tools. |
 | `sesame/backtrader` | Real Cerebro with an authored native Strategy and fixed DataRef | Reuses or explicitly prepares Backtrader 1.9.78.123. Explicit feed timeframe/compression; stocklike cash simulation, no broker connection or SVL equivalence. Optional wrapper and engine are GPL-3.0-or-later. |
@@ -53,7 +53,7 @@ host-readable without granting access to old mutable application collections.
 | `sesame/auto-factor-mining` | Standalone factor definition library, Qlib computation, conditional search and independent factor evaluation | Optional for strategy development. A strategy can bind an existing evaluation directly. [Source](packages/auto-factor-mining/README.md). |
 | `sesame/factor-evaluator` | Independent AST calculation, task-selected diagnostics, multiple-trial analysis, conditional selection and reproducibility artifacts | Frozen data and explicit test choices. Agent thresholds are advisory; user-required constraints are binding. Other implementations can follow the [tool protocol](packages/factor-evaluator/PROTOCOL.md). |
 | `sesame/historical-evidence` | Historical scenario matching and calibration; typed historical replay stays exploratory | Fixed timestamped features, matured outcomes and code/data evidence. Actual and virtual clocks stay distinct; historical replay yields no current calibrated probability. No network or broker dependency. |
-| `sesame/abu-trade-metrics` | Trade results diagnostics: performance plus independent order/fill/replay audit | Supplied data only; no native matching. The old backtest-lab package and entry are removed, with numerical source, license and examples retained. |
+| `sesame/abu-market`, `sesame/abu-signals`, `sesame/abu-risk-eval`, `sesame/abu-ml` | Market structure and indicators, signal baselines, sizing and trade evaluation, and machine learning | Each tool runs on supplied inputs. Trade performance and order/fill audit have distinct inputs and tools in `abu-risk-eval`. |
 
 ## Install through a compatible API 2 host
 

@@ -110,9 +110,18 @@ integration('temporary model failure during cleanup preserves the source for the
     if (unavailable) throw Object.assign(new Error('Temporary fixture failure'), { code: 'RATE_LIMITED' });
     return [finding(doc)];
   });
-  const ref = f.publish(); await f.finish([ref]); assert.equal(f.requests.length, 1); assert.deepEqual(await f.memories(), []);
+  const ref = f.publish();
+  const failed = await f.runtime.requestFinish(f.child.id, {
+    status: 'succeeded', summary: 'Study complete', artifact_ids: [ref.id],
+  });
+  assert.equal(failed.cleanup_state, 'cleanup_failed');
+  assert.match(failed.cleanup_error, /rate limit/i);
+  assert.equal(f.requests.length, 1); assert.deepEqual(await f.memories(), []);
   unavailable = false; await f.compact('conv_main');
   assert.deepEqual(f.requests.flat(), [ref, ref].map(item => ({ type: 'artifact', ...item })), JSON.stringify((await f.runtime.memory.call('stats')).compaction));
   const [saved] = await f.memories();
   assert.equal((await f.runtime.memory.call('read', { id: saved.id })).content, conclusion);
+  await f.runtime.finalizeTask(f.child.id);
+  assert.equal(f.store.get('task_run', failed.id).cleanup_state, 'cleaned');
+  assert.equal(f.requests.length, 2, 'cleanup retry reuses the completed curation');
 });

@@ -1,0 +1,103 @@
+name: host_files_manage
+title: host_files_manage
+description: 主 Agent 通过显式绝对路径写文件、建目录、移动、删除或运行本机进程。按宿主 filePolicy 校验路径。
+inputSchema:
+  type: object
+  required: [action]
+  properties:
+    action:
+      type: string
+      enum: [write, mkdir, move, remove, run]
+    path:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      description: 目标的显式宿主绝对路径，move 时为源文件
+    destination:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      description: 移动至同一文件系统中尚不存在的绝对路径
+    content:
+      type: string
+      maxLength: 12582912
+    encoding:
+      type: string
+      enum: [utf8, base64]
+    overwrite:
+      type: boolean
+    expected_sha256:
+      type: string
+      pattern: ^(sha256:)?[a-f0-9]{64}$
+      description: 现有完整文件的 SHA-256
+    argv:
+      type: array
+      minItems: 1
+      maxItems: 256
+      items:
+        type: string
+        maxLength: 32768
+    cwd:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      description: 已存在的宿主执行目录，须给出显式绝对路径
+    timeout:
+      type: integer
+      minimum: 1
+      maximum: 600
+      description: 进程超时秒数，默认 60 秒
+    env:
+      type: object
+      patternProperties:
+        ^[A-Za-z_][A-Za-z0-9_]*$:
+          type: string
+          maxLength: 32768
+      additionalProperties: false
+  oneOf:
+    - type: object
+      required: [path, content]
+      properties: {action: {const: write}, path: {}, content: {}, encoding: {}, overwrite: {}, expected_sha256: {}}
+      additionalProperties: false
+    - type: object
+      required: [path]
+      properties: {action: {const: mkdir}, path: {}}
+      additionalProperties: false
+    - type: object
+      required: [path, destination]
+      properties: {action: {const: move}, path: {}, destination: {}}
+      additionalProperties: false
+    - type: object
+      required: [path]
+      properties: {action: {const: remove}, path: {}, expected_sha256: {}}
+      additionalProperties: false
+    - type: object
+      required: [argv, cwd]
+      properties: {action: {const: run}, argv: {}, cwd: {}, timeout: {}, env: {}}
+      additionalProperties: false
+  additionalProperties: false
+outputSchema:
+  type: object
+annotations:
+  readOnlyHint: false
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Inspect the recorded diagnostic before retrying.
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: [filesystem.write, process.exec]
+  usage:
+    purpose: 管理当前用户可访问的宿主路径，通过 host.process.exec 执行本机命令。
+    inputs: write 的 content 默认 utf8，覆盖须显式 overwrite=true。write、remove 可带原文件的 expected_sha256。mkdir 创建缺失目录。move 给出 path 和 destination。run 给出 argv 和 cwd，可选 timeout 及 env。
+    outputs: 文件操作返回实际 path，写入附 size、sha256，移动附 destination，删除附 removed。run 返回 output、exitCode、executionId、run、receipt。
+    prerequisites:
+      - 主 Agent。run 的 cwd 与程序实际存在，write 的父目录已存在。
+    limitations:
+      - 写入限 8 MiB，文件须为普通、单硬链接文件。move 限同一文件系统且目标须不存在。remove 仅删除普通文件或空目录。
+      - run 逐项传递 argv，以当前系统用户权限执行。
+  binding:
+    type: native
+    name: host_files_manage

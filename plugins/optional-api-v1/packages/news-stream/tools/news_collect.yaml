@@ -1,0 +1,2202 @@
+{
+  "name": "news_collect",
+  "title": "管理消息采集",
+  "description": "Set up durable collection, change desired state, or run a bounded historical backfill.",
+  "inputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "setup"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_spec": {
+            "$ref": "#/$defs/SourceSpec"
+          },
+          "channel_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "channel_spec": {
+            "$ref": "#/$defs/ChannelConfig"
+          },
+          "collector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "collector_spec": {
+            "$ref": "#/$defs/CollectorConfig"
+          },
+          "auto_start": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "source_id",
+          "source_spec",
+          "channel_id",
+          "channel_spec"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "list"
+          },
+          "desired_state": {
+            "$ref": "#/$defs/Desired"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "read"
+          },
+          "collector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "action",
+          "collector_id"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "source_put"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_spec": {
+            "$ref": "#/$defs/SourceSpec"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "source_id",
+          "source_spec"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "channel_put"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "channel_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "channel_spec": {
+            "$ref": "#/$defs/ChannelSpec"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "channel_id",
+          "channel_spec"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "create"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "spec": {
+            "$ref": "#/$defs/CollectorSpec"
+          },
+          "auto_start": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "spec"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "update"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "collector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "spec": {
+            "$ref": "#/$defs/CollectorSpec"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "collector_id",
+          "spec"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "set_state"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "collector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "desired_state": {
+            "$ref": "#/$defs/Desired"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "collector_id",
+          "desired_state"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "backfill"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "channel_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "window": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "resource_budget": {
+            "type": "object",
+            "properties": {
+              "maxPages": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxBytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxDurationMs": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "maxPages",
+              "maxBytes",
+              "maxDurationMs"
+            ],
+            "additionalProperties": false
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "publishedAt",
+              "sourceUpdatedAt"
+            ]
+          },
+          "resume_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "operation_id",
+          "channel_refs",
+          "window",
+          "resource_budget"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "$defs": {
+      "SourceSpec": {
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "configurationProfileId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "connectorId",
+          "label",
+          "configurationProfileId"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelConfig": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "selector": {
+            "$ref": "#/$defs/Selector"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "selector",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "Selector": {
+        "type": "object"
+      },
+      "CollectorConfig": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "poll",
+              "push"
+            ]
+          },
+          "poll": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Poll"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention": {
+            "$ref": "#/$defs/Retention"
+          },
+          "recovery": {
+            "$ref": "#/$defs/Recovery"
+          }
+        },
+        "required": [
+          "mode",
+          "poll",
+          "retention",
+          "recovery"
+        ],
+        "additionalProperties": false
+      },
+      "Poll": {
+        "type": "object",
+        "properties": {
+          "intervalMs": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxBackoffMs": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "intervalMs",
+          "maxBackoffMs"
+        ],
+        "additionalProperties": false
+      },
+      "Retention": {
+        "type": "object",
+        "properties": {
+          "eventMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rawMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "journalMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventMs",
+          "rawMs",
+          "journalMs"
+        ],
+        "additionalProperties": false
+      },
+      "Recovery": {
+        "type": "object",
+        "properties": {
+          "backfillWhenSupported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "backfillWhenSupported"
+        ],
+        "additionalProperties": false
+      },
+      "Desired": {
+        "type": "string",
+        "enum": [
+          "running",
+          "paused",
+          "retired"
+        ]
+      },
+      "ChannelSpec": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "selector": {
+            "$ref": "#/$defs/Selector"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "sourceRef",
+          "label",
+          "selector",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "EntityRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "CollectorSpec": {
+        "type": "object",
+        "properties": {
+          "channelRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "poll",
+              "push"
+            ]
+          },
+          "poll": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Poll"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention": {
+            "$ref": "#/$defs/Retention"
+          },
+          "recovery": {
+            "$ref": "#/$defs/Recovery"
+          }
+        },
+        "required": [
+          "channelRefs",
+          "mode",
+          "poll",
+          "retention",
+          "recovery"
+        ],
+        "additionalProperties": false
+      },
+      "TimeWindow": {
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "startAt",
+          "endAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "run"
+      },
+      "run": {
+        "type": "object"
+      },
+      "receipt": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "type",
+      "run"
+    ],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Message operation failed.",
+      "recovery": "Inspect the error and the current stored state before retrying."
+    }
+  },
+  "x-sesame": {
+    "kind": "workflow",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "run",
+    "effects": [
+      "plugin.state.write",
+      "backend.read"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "news_collect"
+    },
+    "usage": {
+      "purpose": "Set up durable collection, change desired state, or run a bounded historical backfill.",
+      "inputs": "Use a stable operation_id for each mutation. Setup accepts a discovered connector and its selector.",
+      "outputs": "A finite Run returns the control receipt, observed runtime or resumable backfill progress.",
+      "prerequisites": [],
+      "limitations": [
+        "The installed adapters determine available channels and rights."
+      ]
+    },
+    "resumable": true,
+    "finalOutputSchema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "setup"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/StoredSource"
+                },
+                "channel": {
+                  "$ref": "#/$defs/StoredChannel"
+                },
+                "collector": {
+                  "$ref": "#/$defs/Collector"
+                },
+                "runtime": {
+                  "$ref": "#/$defs/Runtime"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Error"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "source",
+                "channel",
+                "collector",
+                "runtime",
+                "checks"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "list"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "definition": {
+                        "$ref": "#/$defs/Collector"
+                      },
+                      "runtime": {
+                        "$ref": "#/$defs/Runtime"
+                      }
+                    },
+                    "required": [
+                      "definition",
+                      "runtime"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0
+                },
+                "nextCursor": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "read"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "definition": {
+                  "$ref": "#/$defs/Collector"
+                },
+                "runtime": {
+                  "$ref": "#/$defs/Runtime"
+                },
+                "activeBackfillRuns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "definition",
+                "runtime",
+                "activeBackfillRuns"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "source_put"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/StoredSource"
+                },
+                "created": {
+                  "type": "boolean"
+                },
+                "affectedCollectorRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EntityRef"
+                  },
+                  "minItems": 0
+                },
+                "affectedBindingCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "source",
+                "created",
+                "affectedCollectorRefs",
+                "affectedBindingCount"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "channel_put"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/$defs/StoredChannel"
+                },
+                "created": {
+                  "type": "boolean"
+                },
+                "affectedCollectorRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EntityRef"
+                  },
+                  "minItems": 0
+                },
+                "affectedBindingCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "channel",
+                "created",
+                "affectedCollectorRefs",
+                "affectedBindingCount"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "create"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "collector": {
+                  "$ref": "#/$defs/Collector"
+                },
+                "runtime": {
+                  "$ref": "#/$defs/Runtime"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Error"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "collector",
+                "runtime",
+                "checks"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "update"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "collector": {
+                  "$ref": "#/$defs/Collector"
+                },
+                "runtime": {
+                  "$ref": "#/$defs/Runtime"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Error"
+                  },
+                  "minItems": 0
+                },
+                "reconfigurationState": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              },
+              "required": [
+                "collector",
+                "runtime",
+                "checks",
+                "reconfigurationState"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "set_state"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "collector": {
+                  "$ref": "#/$defs/Collector"
+                },
+                "runtime": {
+                  "$ref": "#/$defs/Runtime"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Error"
+                  },
+                  "minItems": 0
+                },
+                "activeBackfillRuns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "collector",
+                "runtime",
+                "checks",
+                "activeBackfillRuns"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "ok"
+            },
+            "action": {
+              "const": "backfill"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "channelRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EntityRef"
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "window": {
+                  "$ref": "#/$defs/TimeWindow"
+                },
+                "readCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "insertedVersionCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "duplicateCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rejectedCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resumeToken": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exhausted": {
+                  "type": "boolean"
+                },
+                "budgetUsed": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "pages",
+                    "bytes",
+                    "durationMs"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "channelRefs",
+                "window",
+                "readCount",
+                "insertedVersionCount",
+                "duplicateCount",
+                "rejectedCount",
+                "resumeToken",
+                "exhausted",
+                "budgetUsed"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "blocked"
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "setup",
+                "list",
+                "read",
+                "source_put",
+                "channel_put",
+                "create",
+                "update",
+                "set_state",
+                "backfill"
+              ]
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "null"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "partial"
+            },
+            "action": {
+              "const": "backfill"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "channelRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EntityRef"
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "window": {
+                  "$ref": "#/$defs/TimeWindow"
+                },
+                "readCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "insertedVersionCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "duplicateCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rejectedCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resumeToken": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exhausted": {
+                  "type": "boolean"
+                },
+                "budgetUsed": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "pages",
+                    "bytes",
+                    "durationMs"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "channelRefs",
+                "window",
+                "readCount",
+                "insertedVersionCount",
+                "duplicateCount",
+                "rejectedCount",
+                "resumeToken",
+                "exhausted",
+                "budgetUsed"
+              ],
+              "additionalProperties": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "status",
+            "action",
+            "observedAt",
+            "data",
+            "errors"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "$defs": {
+        "StoredSource": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "spec": {
+              "$ref": "#/$defs/SourceSpec"
+            }
+          },
+          "required": [
+            "ref",
+            "spec"
+          ],
+          "additionalProperties": false
+        },
+        "EntityRef": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "SourceSpec": {
+          "type": "object",
+          "properties": {
+            "connectorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "configurationProfileId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "connectorId",
+            "label",
+            "configurationProfileId"
+          ],
+          "additionalProperties": false
+        },
+        "StoredChannel": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "spec": {
+              "$ref": "#/$defs/ChannelSpec"
+            }
+          },
+          "required": [
+            "ref",
+            "spec"
+          ],
+          "additionalProperties": false
+        },
+        "ChannelSpec": {
+          "type": "object",
+          "properties": {
+            "sourceRef": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "selector": {
+              "$ref": "#/$defs/Selector"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "active",
+                "retired"
+              ]
+            }
+          },
+          "required": [
+            "sourceRef",
+            "label",
+            "selector",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "Selector": {
+          "type": "object"
+        },
+        "Collector": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "spec": {
+              "$ref": "#/$defs/CollectorSpec"
+            },
+            "desiredState": {
+              "$ref": "#/$defs/Desired"
+            }
+          },
+          "required": [
+            "ref",
+            "spec",
+            "desiredState"
+          ],
+          "additionalProperties": false
+        },
+        "CollectorSpec": {
+          "type": "object",
+          "properties": {
+            "channelRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EntityRef"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "poll",
+                "push"
+              ]
+            },
+            "poll": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Poll"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "retention": {
+              "$ref": "#/$defs/Retention"
+            },
+            "recovery": {
+              "$ref": "#/$defs/Recovery"
+            }
+          },
+          "required": [
+            "channelRefs",
+            "mode",
+            "poll",
+            "retention",
+            "recovery"
+          ],
+          "additionalProperties": false
+        },
+        "Poll": {
+          "type": "object",
+          "properties": {
+            "intervalMs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxBackoffMs": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "intervalMs",
+            "maxBackoffMs"
+          ],
+          "additionalProperties": false
+        },
+        "Retention": {
+          "type": "object",
+          "properties": {
+            "eventMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rawMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "journalMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "eventMs",
+            "rawMs",
+            "journalMs"
+          ],
+          "additionalProperties": false
+        },
+        "Recovery": {
+          "type": "object",
+          "properties": {
+            "backfillWhenSupported": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "backfillWhenSupported"
+          ],
+          "additionalProperties": false
+        },
+        "Desired": {
+          "type": "string",
+          "enum": [
+            "running",
+            "paused",
+            "retired"
+          ]
+        },
+        "Runtime": {
+          "type": "object",
+          "properties": {
+            "observedState": {
+              "$ref": "#/$defs/Observed"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "heartbeatAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastSuccessfulReadAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ownerEpoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastCommittedPosition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Position"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effectiveIntervalMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nextAttemptAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "metrics": {
+              "$ref": "#/$defs/CollectionMetrics"
+            },
+            "lastPageEvidence": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PageEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "observedState",
+            "observedAt",
+            "heartbeatAt",
+            "lastSuccessfulReadAt",
+            "ownerEpoch",
+            "lastCommittedPosition",
+            "effectiveIntervalMs",
+            "nextAttemptAt",
+            "blockers"
+          ],
+          "additionalProperties": false
+        },
+        "Observed": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "starting",
+            "running",
+            "backing_off",
+            "recovering",
+            "auth_blocked",
+            "degraded",
+            "stopping",
+            "paused",
+            "retired",
+            "failed",
+            "unknown"
+          ]
+        },
+        "Position": {
+          "type": "object",
+          "properties": {
+            "streamId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "seq": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          "required": [
+            "streamId",
+            "epoch",
+            "seq"
+          ],
+          "additionalProperties": false
+        },
+        "Error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "message": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "fieldErrors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0
+            },
+            "nextAction": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "read_current",
+                        "configure",
+                        "backfill",
+                        "requery",
+                        "adjust_request",
+                        "contact_provider",
+                        "retry_after"
+                      ]
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "target",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidenceRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ArtifactRef"
+              },
+              "minItems": 0
+            },
+            "statistics": {
+              "type": "object",
+              "properties": {
+                "observedEligibleCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "materializedCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "omittedRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EventRef"
+                  }
+                }
+              },
+              "required": [
+                "observedEligibleCount",
+                "materializedCount",
+                "omittedRefs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "fieldErrors",
+            "nextAction",
+            "evidenceRefs"
+          ],
+          "additionalProperties": false
+        },
+        "ArtifactRef": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "schemaVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "digest",
+            "kind",
+            "schemaVersion"
+          ],
+          "additionalProperties": false
+        },
+        "EventRef": {
+          "type": "object",
+          "properties": {
+            "sourceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "eventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "sourceId",
+            "eventId",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "CollectionMetrics": {
+          "type": "object",
+          "properties": {
+            "requests": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "successfulRequests": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failedRequests": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rateLimitedCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retryCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reconnectCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overlapPollCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recoveryPages": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "readCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "insertedVersionCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicateCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rejectedCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rejectedBatches": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "databaseBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requestSuccessRate": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastRequestDurationMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checkpointLagMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "requests",
+            "successfulRequests",
+            "failedRequests",
+            "rateLimitedCount",
+            "retryCount",
+            "reconnectCount",
+            "overlapPollCount",
+            "recoveryPages",
+            "readCount",
+            "insertedVersionCount",
+            "duplicateCount",
+            "rejectedCount",
+            "rejectedBatches",
+            "databaseBytes",
+            "requestSuccessRate",
+            "lastRequestDurationMs",
+            "checkpointLagMs"
+          ],
+          "additionalProperties": false
+        },
+        "PageEvidence": {
+          "type": "object",
+          "properties": {
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "channelRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EntityRef"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "itemCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "providerTotal": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "oldestPublishedAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "newestPublishedAt": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cursorDigest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "terminalReason": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "exhausted",
+                    "rolling_limit",
+                    "provider_cap",
+                    "budget",
+                    "rate_limit",
+                    "blocked"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "notModified": {
+              "type": "boolean"
+            },
+            "windowGap": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "observedAt",
+            "channelRefs",
+            "itemCount",
+            "providerTotal",
+            "oldestPublishedAt",
+            "newestPublishedAt",
+            "cursorDigest",
+            "terminalReason",
+            "notModified",
+            "windowGap"
+          ],
+          "additionalProperties": false
+        },
+        "TimeWindow": {
+          "type": "object",
+          "properties": {
+            "startAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "endAt": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "startAt",
+            "endAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

@@ -1,16 +1,63 @@
 name: backtrader_backtest
 title: backtrader_backtest
-description: Run real Cerebro on one fixed UTC/offset DataRef and authored backtrader.Strategy file. Managed host execution, stocklike cash simulation, never connects a broker; no SVL equivalence. Frozen operation never replays an interrupted run.
+description: Run real Cerebro on fixed UTC bars with an authored Backtrader class or a frozen event strategy program and optional numeric, semantic and model inputs.
 inputSchema:
   type: object
+  anyOf:
+    - required: [program_ref]
+    - required: [strategy_path, class_name]
   required:
     - operation_id
     - title
     - data
-    - strategy_path
-    - class_name
     - config
   properties:
+    program_ref:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: resource}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    adapter_digest:
+      type: string
+      pattern: '^sha256:[a-f0-9]{64}$'
+    program_inputs:
+      type: object
+      maxProperties: 32
+      additionalProperties:
+        type: object
+        required: [id, revision, digest, kind, schemaVersion]
+        properties:
+          id: {type: string, minLength: 1}
+          revision: {type: string, minLength: 1}
+          digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+          kind: {const: data}
+          schemaVersion: {const: 1.0.0}
+        additionalProperties: false
+    model_timeline:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    event_stream:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
     operation_id:
       type: string
       description: Immutable operation key
@@ -147,6 +194,7 @@ x-sesame:
     inputs: '{operation_id,title,data,strategy_path,class_name,config,parameters?,columns?,timeout?}。data 为 data_snapshot 等公开数据工具返回的固定 {id,revision,digest,kind:"data",schemaVersion:"1.0.0"}，内容为 json-rows；禁止猜引用/用可变datasetId代替。 strategy_path 是工作区真实单文件（≤512KiB），class_name 为已编写的backtrader.Strategy类名；输入2–100000行、≤16MiB，列默认datetime/open/high/low/close/volume，columns可改名，未知量不填0。config最小例 {capital:"100000",commission:"0.001",slippage:"0",feed:{timeframe:"days",compression:1}}；费率/滑点是比例，小时柱用minutes/60；时间必须明确UTC/offset或UTC SourceTime，严格递增。'
     outputs: '{ref:<固定strategy.result>,status:"completed"|"failed",data:[{id:"equity"|"trades"|"orders",ref}],statistics,diagnostics,executionRunId,nativeSource,environment}；failed没有成功表；中断保留unknown/运行操作记录，不自动重放。'
     prerequisites:
+      - 程序模式用 program_ref、构建时 adapter_digest、可选 program_inputs 别名到 DataRef 的映射和 model_timeline DataRef；结果多出 program_trace 与 intents 数据表。
       - backtrader_environment inspect/prepare ready:true；固定数据和工作区代码来自本任务。公开 skill 给出原生接口/单位，无须阅读安装源码。
     limitations:
       - 执行当前用户权限的真实Python，宿主可取消但不是OS沙箱；引擎本身只使用固定数据，不连接实盘broker。

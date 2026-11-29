@@ -85,8 +85,8 @@ test('checked API 2 installation isolates eight skills; workspace scripts regist
         await call(conversationId, 'write', { path: filename, content: resource.content });
       }
       await call(conversationId, 'write', { path: 'source.json', content: JSON.stringify(source) });
-      const python = process.platform === 'win32' ? 'python' : 'python3';
-      const run = await call(conversationId, 'host_files_run', { argv: [python, '-B', 'observe.py', '--input', input.path, '--source', 'source.json', '--output', 'output/observations.json'], cwd: runtime.workspaces.root(conversationId), timeout: 30 });
+      assert.ok(store.hostPython, 'Method scripts require a native Python interpreter');
+      const run = await call(conversationId, 'bash', { argv: [store.hostPython, '-B', 'observe.py', '--input', input.path, '--source', 'source.json', '--output', 'output/observations.json'], timeout: 30 });
       assert.equal(run.exitCode, 0, JSON.stringify(run)); assert.deepEqual(run.snapshotErrors ?? [], []);
       const output = await call(conversationId, 'research_register', { operationId: `observations-${name}`, executionId: run.executionId, path: 'output/observations.json', title: `${name} demo observations`, description: 'Finite closed-bar observations from invented data; no economic validation', inputRefs: [fixed.ref], recipePaths: ['bar_input.py', 'observe.py', 'source.json'] });
       assert.equal(output.rowCount, name === 'ict' ? 5 : 6);
@@ -95,6 +95,8 @@ test('checked API 2 installation isolates eight skills; workspace scripts regist
       const fixedRows = runtime.contractArtifacts.data(output.ref).rows;
       assert.deepEqual(fixedRows[0].source_ref, fixed.ref); assert.match(fixedRows[0].availability, /unknown/);
       const report = await call(conversationId, 'components_show', { target:'report', operation_id:`report-${name}`, title:`${name} demo`, summary:'Finite observation fixture', provenance_kind:'demo',
+        lead: `The ${name} method found ${output.rowCount} observations in the fictional prices.`,
+        highlights: [{ label: 'Confirmed observations', value: output.rowCount }],
         data:[{id:'observations',ref:output.ref,usage:'Exact script output from fictional prices'}], references:[fixed.ref,output.ref],
         content:{kind:'document',sections:[{title:'Confirmed observations',blocks:[{type:'chart',kind:'bar',title:'Confirmed demo observations',data_id:'observations',options:{x:'id',y:name==='ict'?'lower':'level',unit:'fictional price'}},
           {type:'paragraph',text:'Observations become available after the required source bars close.'}]}]} });

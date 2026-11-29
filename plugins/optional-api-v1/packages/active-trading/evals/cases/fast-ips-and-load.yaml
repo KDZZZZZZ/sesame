@@ -1,0 +1,27 @@
+id: active-trading-fast-ips-and-load
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+  - operation: resources/read
+    params:
+      uri: sesame://plugins/sesame/active-trading/skills/active-trading/SKILL.md
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: 贴盘口
+  - step: 0
+    pointer: /instructions
+    contains: 动态评估在途挂单
+  - step: 0
+    pointer: /instructions
+    contains: QUOTE_STALE
+  - step: 0
+    pointer: /instructions
+    contains: 勿重复
+  - step: 1
+    pointer: /contents/0/text
+    contains: recent_user_messages
+  - step: 1
+    pointer: /contents/0/text
+    contains: '"schema":"sesame.account-risk/1"'

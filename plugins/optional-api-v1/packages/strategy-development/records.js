@@ -8,7 +8,7 @@ export function requireThat(condition, message) {
 export function isRef(value, kind) {
   return value && typeof value.id === 'string' && value.id && typeof value.revision === 'string' && value.revision
     && typeof value.kind === 'string' && (!kind || value.kind === kind)
-    && value.schemaVersion === '1.0.0' && /^sha256:[a-f0-9]{64}$/.test(value.digest);
+    && value.schemaVersion === (value.kind === 'news.window' ? 'sesame.news.window/1' : '1.0.0') && /^sha256:[a-f0-9]{64}$/.test(value.digest);
 }
 
 export function collectRefs(value) {

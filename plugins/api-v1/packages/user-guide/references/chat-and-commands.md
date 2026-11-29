@@ -10,6 +10,8 @@
 
 分析本机数据也可提供普通文件的绝对路径或公开数据网址。没有内容时显示 Open Sesame；输入框提示“发送消息，@ 引用报告，/ 使用命令…”。
 
+输入框下方提供**自动交易开关**，用于控制当前会话是否允许通过 `sesame/active-trading` 自动下达增加风险的限价开仓单，共有三档：**自动交易：关**（默认）、**自动交易：开 · 模拟**（仅允许模拟/测试网账户）和**自动交易：开 · 含实盘**（切至含实盘需在弹出浮层中二次确认）。该开关仅由用户在界面操作，Agent 和插件只能读取、不能代开；关闭或调低档位后立即阻止新的开仓，但不妨碍影子预检、撤单、补挂止损止盈或显式限价减仓平仓。
+
 ## 思考、用时与最终回答
 
 当前轮底部显示进度和本轮用时。有模型实际返回的思考内容时，在这里流式展示并可滚动；思考结束后显示最近的摘要标题，没有标题则取首段首句。尚未收到思考内容时，按当前活动显示“正在思考”或“正在使用工具”，不会凭空补写思考。回复结束后计时停止。
@@ -75,10 +77,12 @@ Ultra 由默认插件 `sesame/ultra` 提供，用持久状态记录是否开启�
 | sesame/strategy-authoring / `strategy-authoring` | 编写 SVL 源、检查图与固定输入演算，再交给目标插件翻译和验证。 |
 | sesame/mt5 / `native-ea`、`visual-state-machines` | 管理原生 MQL5 和既有可视化工程；真实身份保持可追溯。 |
 | sesame/quantskills-catalog / `quantskills-catalog` | 查找量化方法和已有技能目录。 |
-| sesame/web-extract / `web-extract` | 提取网页正文。 |
-| sesame/rss-collect / `rss-collect` | 整理 RSS/Atom 订阅内容。 |
-| sesame/market-data-parser / `market-data-parser` | 整理支持格式的市场数据。 |
+| sesame/active-trading / `active-trading` | 绑定账户、按统一限价计划执行规则单或策略、核对回执与复盘。 |
+| sesame/news-stream | 统一采集、解析与订阅新闻、公告、宏观、持仓及 RSS/Atom 消息流。 |
+| sesame/web-sources | 按需搜索和抓取网页，离线提取 HTML 正文、解析汇率文档，或查询 SEC/FMP 并复读冻结证据。 |
 
 外部插件还可能增加 skill。不是每个插件都有 skill；例如 `sesame/ultra` 提供 `/ultra` 命令，没有同名 `/skill:`。内部工具名也不是 `/命令`。配置助手只对主 Agent 开放；本指南由独立的 `sesame/user-guide` 提供。subagent 的实际可用列表仍以其已加载插件和作用域为准。
 
-维护依据：前端 `features/conversation` 的 `composer.tsx`、`composer-add-menu.tsx`、`mention-editor.tsx`、`slash-commands.ts`、`turn-progress.tsx`、`transcript-intent.mjs`、`transcript-grouping.mjs`、`reply-copy-button.tsx`、`ultra-status.tsx`，以及 `lib/mentions.ts`、宿主 `message-queue.js`、`message-history.js`、`conversation-commands.js`、`message-attachments.js`；`runtime.js` 将用户文本交给 Pi 的 `session.prompt`，已安装 Pi SDK 的 skill 展开使用 `/skill:`，`PluginRegistry.loader` 仅提供本会话活动的 Skills，不加载 CLI 内置命令或模板。
+维护依据：前端 `features/conversation` 的 `composer.tsx`、`auto-trading-toggle.tsx`、`composer-add-menu.tsx`、`mention-editor.tsx`、`slash-commands.ts`、`turn-progress.tsx`、`transcript-intent.mjs`、`transcript-grouping.mjs`、`reply-copy-button.tsx`、`ultra-status.tsx`，以及 `lib/mentions.ts`、宿主 `message-queue.js`、`message-history.js`、`conversation-commands.js`、`message-attachments.js`；`runtime.js` 将用户文本交给 Pi 的 `session.prompt`，已安装 Pi SDK 的 skill 展开使用 `/skill:`，`PluginRegistry.loader` 仅提供本会话活动的 Skills，不加载 CLI 内置命令或模板。
+
+账户绑定与所有限价交易计划（直接限价规则单及持续策略）统一通过 `sesame/active-trading`，受输入框下方自动交易开关约束；新闻、公告、宏观与 RSS 消息流统一通过 `sesame/news-stream`。

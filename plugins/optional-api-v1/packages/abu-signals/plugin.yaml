@@ -1,0 +1,154 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/abu-signals
+title: ABU 筛选与信号
+description: 在给定股票池或历史 K 线上计算筛选得分、突破、均线、趋势回撤和日历信号。 每项计算独立接受固定输入，保存原始证据与研究基线。
+version: 1.0.0
+license: GPL-3.0-only
+engines:
+  sesame: ">=0.2.3"
+author:
+  name: Sesame contributors; ABU reference by bbfamily / 阿布
+entry: index.js
+x-sesame:
+  catalog:
+    category: research
+    functionalCategory: analysis
+    implementationKinds:
+      - function
+    title:
+      en: ABU screening and signals
+      zh: ABU 筛选与信号
+    summary:
+      en: Rank a supplied universe and compute breakout, moving-average, trend-pullback and calendar signals.
+      zh: 在给定股票池或历史 K 线上计算筛选得分、突破、均线、趋势回撤和日历信号。
+    dependencies:
+      en: Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.
+      zh: 需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。
+  default_state: discoverable
+  agent_scope: all
+  prompts:
+    - instructions.md
+  skills:
+    - skills
+  resources:
+    - LICENSE
+    - PROVENANCE.md
+    - README.md
+    - scripts/runtime.mjs
+    - scripts/stock-screening.mjs
+    - examples/stock-screening.json
+    - skills/abu-signals/references/stock-screening-method.md
+    - scripts/breakout.mjs
+    - examples/breakout.json
+    - skills/abu-signals/references/breakout-method.md
+    - scripts/moving-average.mjs
+    - examples/moving-average.json
+    - skills/abu-signals/references/moving-average-method.md
+    - scripts/trend-pullback.mjs
+    - examples/trend-pullback.json
+    - skills/abu-signals/references/trend-pullback-method.md
+    - scripts/seasonality.mjs
+    - examples/seasonality.json
+    - skills/abu-signals/references/seasonality-method.md
+  provides: {}
+  contributions:
+    capabilities:
+      - tool/abu_stock_screening_analyze
+      - tool/abu_breakout_analyze
+      - tool/abu_moving_average_analyze
+      - tool/abu_trend_pullback_analyze
+      - tool/abu_seasonality_analyze
+    sources: []
+    views: []
+    services: []
+    knowledge:
+      - id: instructions
+        path: instructions.md
+        kind: prompt
+        description: 在给定股票池或历史 K 线上计算筛选得分、突破、均线、趋势回撤和日历信号。
+      - id: skill
+        path: skills/abu-signals/SKILL.md
+        kind: skill
+        description: ABU 筛选与信号的方法选择、输入与交接。
+      - id: readme
+        path: README.md
+        kind: reference
+        description: 工具、合成示例与 CLI 入口对照。
+      - id: provenance
+        path: PROVENANCE.md
+        kind: reference
+        description: 各算法的上游来源、固定提交与许可。
+      - id: stock-screening-input
+        path: examples/stock-screening.json
+        kind: reference
+        description: 股票筛选基线的固定合成输入。
+      - id: stock-screening-method
+        path: skills/abu-signals/references/stock-screening-method.md
+        kind: reference
+        description: abu_stock_screening_analyze 的公式、验证、数据口径与局限。
+      - id: breakout-input
+        path: examples/breakout.json
+        kind: reference
+        description: 突破信号基线的固定合成输入。
+      - id: breakout-method
+        path: skills/abu-signals/references/breakout-method.md
+        kind: reference
+        description: abu_breakout_analyze 的公式、验证、数据口径与局限。
+      - id: moving-average-input
+        path: examples/moving-average.json
+        kind: reference
+        description: 均线信号基线的固定合成输入。
+      - id: moving-average-method
+        path: skills/abu-signals/references/moving-average-method.md
+        kind: reference
+        description: abu_moving_average_analyze 的公式、验证、数据口径与局限。
+      - id: trend-pullback-input
+        path: examples/trend-pullback.json
+        kind: reference
+        description: 趋势回撤基线的固定合成输入。
+      - id: trend-pullback-method
+        path: skills/abu-signals/references/trend-pullback-method.md
+        kind: reference
+        description: abu_trend_pullback_analyze 的公式、验证、数据口径与局限。
+      - id: seasonality-input
+        path: examples/seasonality.json
+        kind: reference
+        description: 日历效应基线的固定合成输入。
+      - id: seasonality-method
+        path: skills/abu-signals/references/seasonality-method.md
+        kind: reference
+        description: abu_seasonality_analyze 的公式、验证、数据口径与局限。
+    hooks: []
+    stateCollections: []
+    artifactSchemas:
+      - id: data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            format:
+              const: json-rows
+            path:
+              type: string
+              minLength: 1
+            rowCount:
+              type: integer
+              minimum: 0
+            columns:
+              type: array
+            provenance:
+              type: object
+              additionalProperties: true
+          required:
+            - format
+            - path
+            - rowCount
+            - columns
+            - provenance
+          additionalProperties: true
+    configSchema:
+      type: object
+      properties: {}
+      additionalProperties: false

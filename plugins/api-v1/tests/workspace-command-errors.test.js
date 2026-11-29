@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
-import { executeProcess } from '../packages/workspace/tools.js';
+import { createCapabilities } from '../packages/workspace/index.js';
 
 function fixture(run) {
-  const calls = [], host = { capabilities: { invoke: async (...args) => { calls.push(['invoke', ...args]); return { type: 'run', run: { id: 'process-1' }, receipt: { id: 'receipt' } }; } }, runs: {
+  const calls = [], host = { context: { kind: 'main', workspaceRoot: tmpdir(), filePolicy: { protectedRoots: [], readRoots: [], writeRoots: [] } }, capabilities: { invoke: async (...args) => { calls.push(['invoke', ...args]); return { type: 'run', run: { id: 'process-1' }, receipt: { id: 'receipt' } }; } }, runs: {
     wait: async (_ref, options) => { options.signal?.throwIfAborted(); return { reason: 'settled', run }; },
     cancel: async ref => { calls.push(['cancel', ref]); },
   } };
-  return { host, calls, files: { assertPath: async path => path }, execute: signal => executeProcess(host, { assertPath: async path => path }, { argv: ['actual', 'argument'], cwd: tmpdir() }, signal) };
+  const manage = createCapabilities(host).find(tool => tool.name === 'host_files_manage');
+  return { host, calls, execute: signal => manage.execute({ action: 'run', argv: ['actual', 'argument'], cwd: tmpdir() }, signal) };
 }
 test('process failure preserves actual host diagnostics and exact Run identity', async () => {
   for (const code of ['PROCESS_EXIT', 'CANCELLED', 'OUTPUT_LIMIT']) {

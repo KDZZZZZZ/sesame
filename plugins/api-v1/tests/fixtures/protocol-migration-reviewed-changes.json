@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "candidate": {
+    "sourceCommit": "f855f9f4206345579ea88ec36903f871d4c39d2e",
+    "sourceArchiveSha256": "b85132463e2a0ada5a107839ad79b3a5c8bbe6d65f6714ceb84e0332cb42df6b",
+    "contractDigest": "sha256:40be8aca859a90a483f253de0428601ceec7e0e00054c8062458b61147434841"
+  },
+  "provenance": "The November 22 local candidate supplies the independent digest of the 59 original YAML projections. The committed version labels come from the development locks at b14ac615ca8e3e0e6dcc5f0777cd2372035b2c2b. Updates pin subsequent contract changes by component. Null records an exact removal.",
+  "migration": {
+    "auto-factor-mining": {
+      "reason": "The candidate description points to the package-owned factor.development workflow after its definition moved out of the knowledge list.",
+      "changes": {
+        "manifest/description": "sha256:ae76b5ce8d3b7db292610b492f43c96e1c51b3b1dc5877fcfbaa6b90be79ddfc"
+      }
+    },
+    "financial-research": {
+      "reason": "The two public configuration receipts identify sesame/financial-research and expose only five boolean credential-presence fields alongside configuration, providers and snapshots.",
+      "changes": {
+        "tool/financial_research_configure": "sha256:e05ae7c0ffe98deca7ade1e9fd708d5c8196187b915c12ab8f5c7b01643014e6",
+        "tool/financial_research_status": "sha256:4a338b998ec0d754b57a1d0a749d4331d898f71c124c3c4f37a642ca16faab1c"
+      }
+    },
+    "orchestration": {
+      "reason": "The original navigator replaced the unreleased draft board with three native plan tools, the workflows.navigate scope, empty calls and empty private state.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:4a2ec65e7d9ad59fecad0053d4da71a9d4b75f55aead814a53bcd5dc2cd0527c",
+        "declaration/knowledge": "sha256:5d2625049b5434ba9a1f4af676bdf49e5062d86ba1d268d916f6e6cda615ee42",
+        "manifest/description": "sha256:ab7de0a9ad6530b20711ac2326151791512b485c9a7f67bea7a2cdb87db25e66",
+        "manifest/engines": "sha256:76175ab5ff7f2cb583a10a3a7d43b8993d826d8b7a4b951ff1f23090e71263b2",
+        "manifest/entry": "sha256:29bdc789d55b7b61e90d075d288df80e649a7dd98062a5a9640b91a3c3a46416",
+        "manifest/execution": "sha256:4333d880d7e2f1bfe343268c0e1f99165f38b5fd1bc812aed41cec0477f8246e",
+        "manifest/main_tool_names": "sha256:4a2ec65e7d9ad59fecad0053d4da71a9d4b75f55aead814a53bcd5dc2cd0527c",
+        "manifest/permissions": "sha256:cae4ccf5289ad44cf4ecaabec8cda1f81ffb4fb136ab01b8bd75fa86c1d5c665",
+        "manifest/resources": "sha256:52f597a98aa3fc6c76459589190241acc8f09b16f57090546056704aa1e1ad00",
+        "manifest/version": "4.0.0",
+        "tool/workflow_plan": "sha256:56efb079aab2801e5416b5ac80980d8564b8e2babe9a3823290b542ec7986bab",
+        "tool/workflow_status": "sha256:97fa59767565dd5ad8e47c8869295345bd0828a42a4453021c647b0ef2fc18b7",
+        "tool/workflow_step": "sha256:238568fdf857dd21e43eceac83742aa7f37b78ab80305e96facbc5e76508ab10"
+      }
+    },
+    "strategy-development": {
+      "reason": "The candidate description points to the package-owned strategy.development workflow after its definition moved out of the knowledge list.",
+      "changes": {
+        "manifest/description": "sha256:4a4713154e26c81ffbdda2b8a9ec67076db656128771f75aa2f7b238cf258b78"
+      }
+    }
+  },
+  "updates": {
+    "backtrader": {
+      "reason": "The fixed-program runtime, Python step and activation hook handle barless programs. Backtest and optimization inputs identify the fixed strategy and data.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:93ccb7540758ecc625127ccaa2d37ed6bb5b120d9e957509247d81f5a00330e8",
+        "declaration/hooks": "sha256:442472698e50227dc5ce46226d07bafbf4ffc70f52635bc36c4d2ea6d9db1ed4",
+        "host/backtrader_activate": "sha256:d8f53f26891290675a31bfbf65a093e327ad9c69608f77adaf8de02dade77120",
+        "manifest/version": "2.2.3",
+        "tool/backtrader_backtest": "sha256:b4403da0279dd439b4db102a8a2069cec882af066e5c24e56f15bd1a2e3728c9",
+        "tool/backtrader_optimize": "sha256:30a07378000bfc9dd616fd374a812e081cf4bc2484bcdf6313d145076d12fc52",
+        "tool/backtrader_program_runtime": "sha256:890efa4f7d9366d0ad17075b7a1f93d6a1411d4d25a57ad06ab4018c87e5c944",
+        "tool/backtrader_program_step": "sha256:5a2c8198a582d09e1e139ec403b99f3b0093de929c84a9ba2d4b0790e208977e"
+      }
+    },
+    "binance": {
+      "reason": "Retire public Spot, submission and cancellation writes. Pin the host-only execution v2 service, subscription, operation state and routing prose for the surviving diagnostic tools.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:e9a77f77cda4cd9106ed7da67db6f1e7677172a0ac4ed6ce4ec40b3a8101d16c",
+        "declaration/services": "sha256:b04ae406e587af69c2db7478e5ae930a28f2b2898798969e82bb63669ca136a0",
+        "declaration/stateCollections": "sha256:f85764a74eb13f4a4ce195a4386e920d8fec79955f39fd7b63a5f317204d0cd0",
+        "host/binance_execution_v2_cancel": "sha256:0c17d7cab89b2ac7e156f15513b5bf632f52776c3f4ac89a3cfcfbf779b49c40",
+        "host/binance_execution_v2_check": "sha256:bc4f6d430c23be7f1a95773f0cfc3cafb92b397941a7e373015edbe864e941f0",
+        "host/binance_execution_v2_identity": "sha256:6f6719de704ca8002767a722ebe85d48c8a713acd63b16234c25d844ab33da1b",
+        "host/binance_execution_v2_modify": "sha256:5a137831b447c86e7bd9f36f65b1db6d3bc11f1a406bb9df34d3ede208949250",
+        "host/binance_execution_v2_protect": "sha256:9810a18b8e10526b47dc0684e4a159b9f74b4eb80f8003dd7e3600dca6680b04",
+        "host/binance_execution_v2_recover": "sha256:df4df216c240038bf3e7bae922d94a24a483142ae94ff25b564526786c3d11a8",
+        "host/binance_execution_v2_snapshot": "sha256:4ce6a938f52197ccd27fec613d5a9a811da2c3d881802eafdc494232d479a6f7",
+        "host/binance_execution_v2_submit": "sha256:28de8470cd13915e29890243a31fa0f52f102b3e200d7135346ffd2f01449afa",
+        "host/binance_execution_v2_subscribeQuotes": "sha256:30d3f6d601832235ff79b9a86355bda2a676357047628d1483b4dabd87948f9f",
+        "manifest/version": "1.1.2",
+        "tool/binance_amend": null,
+        "tool/binance_cancel": null,
+        "tool/binance_execution_cancel": null,
+        "tool/binance_execution_command": "sha256:89dc10afbbaa0f8c43b5dd901dea7b79236391515a9ac86720f0dc91ac10df56",
+        "tool/binance_execution_identity": "sha256:8b12576d64880867f02e8f1452bf9cd0e5e4cba43f015c1cdf68d0e885daf5af",
+        "tool/binance_execution_prepare": "sha256:96c4f89d24deceb48a335080ce6691b712817688aaa7e8f04a7aa1d8c5e679ec",
+        "tool/binance_execution_recover": "sha256:08c3107177564613c3625f78ca0af5e8f94dc66d5d8a7bb182c1ad12a1b0a712",
+        "tool/binance_execution_snapshot": "sha256:89d0842f048e6d619ad30ea59f0dff73ab99e42a82a09f13cf8d5d71adbab4b4",
+        "tool/binance_execution_submit": null,
+        "tool/binance_order": null
+      }
+    },
+    "data-access": {
+      "reason": "The committed market-read guidance clarifies provenance. Research registration distinguishes pre-existing recipe paths from the generated output path.",
+      "changes": {
+        "tool/market_read": "sha256:ece754d260f6ecf6792fc4d31e688bbba968c9422fefa317c07d116897fef74f",
+        "tool/research_register": "sha256:8c89bb0859d6066e2335a0080e3ba186d0b9011ca65762d42271b92ba7ce6f69"
+      }
+    },
+    "financial-research": {
+      "reason": "Version 2.2.0 narrows the query and credentials to SEC companyfacts and FMP financial datasets. News, announcements, macro and community adapters live in news-stream.",
+      "changes": {
+        "declaration/configuration": "sha256:8a584502d40f545b6ac91f0243f2f39e5e9f85f2756677f6d5a166310a376ec8",
+        "manifest/description": "sha256:24c64b1dbe25c0475840a32b48588f331d06a32f4f021e52686ac955fcde044b",
+        "manifest/version": "2.2.0",
+        "tool/financial_research_configure": "sha256:48214fb2d48484cdef8b3d2ed7d72004488eb392f385902e8271d2c466fe2322",
+        "tool/financial_research_query": "sha256:062584161f086e264ac3a77f79d72adf18e97bb634c08e72219be0d795705f8b",
+        "tool/financial_research_status": "sha256:b65ad7dc6ff252d994c671217105bc6caa4e09c2ecd9cb77c68abced814324e1"
+      }
+    },
+    "investment-research": {
+      "reason": "The current research package version uses the shared news stream for time-bounded evidence.",
+      "changes": {
+        "manifest/version": "4.1.0"
+      }
+    },
+    "kurumi-replay": {
+      "reason": "The committed workflow guidance specifies the Kurumi replay operation and its evidence requirements.",
+      "changes": {
+        "tool/kurumi_method_workflow": "sha256:2fe8f2339b1bd9667861f21ca0136646b28c7f45a4c2534bb82a8eae42158c87"
+      }
+    },
+    "market-data-parser": {
+      "reason": "The committed parser guidance for supplied FX JSON and XML documents describes input provenance and expected output.",
+      "changes": {
+        "tool/parse_fx_json": "sha256:96614decce4a31671447b28083661d838b8b66d291fc4dff319e3e4afbce9524",
+        "tool/parse_fx_xml": "sha256:18b2988472fbcc3df3dcbd17745357e5c35ffa4960f678ebb736ead58ea959e5"
+      }
+    },
+    "memory": {
+      "reason": "The committed host task release capability and service accompany revised proposal/release guidance. The working package version includes the account IPS guidance.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:10380e67194977ea6e798ef9e2458819503113c84f299905dcf1e4cc47cfc858",
+        "declaration/services": "sha256:7eb72f49a46c11ebde47a7fcde177076c9e2d5d09d12bc349fd977a7ba3ef5df",
+        "host/memory_before_run_release": "sha256:e96696ceb627a0524f675ff1de2a568b5232449f5e9528b4356ca8973def9ba6",
+        "host/memory_release_task": "sha256:df07d3770321a8966e0d76da164ab9ce6c8bf38ae19e91ae2e19fa95228e37dc",
+        "manifest/version": "3.2.2",
+        "tool/memory_propose": "sha256:2f62f6d8a0f06f296d91ddb2b629a2b0d51de0a80ffa64efa72f6a8c321840a7"
+      }
+    },
+    "mt5": {
+      "reason": "Retire the public order, execution write and position-close entries. Pin read and deployment diagnostics, account read routing, the execution v2 service and quote subscriptions.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:f1357f492d8bef1a4e07c12006c15502b0b07791f85f3da15330fad871b00752",
+        "declaration/services": "sha256:217a93cc9d11ce0df1e9ace2f97509700412d0ff07d2c2b6800ec10d51d741bc",
+        "declaration/sources": "sha256:ed3fa6eea5b893704b3369d0b89e29cc5d6dca654a3ff875ffbf9ccfcb0f838c",
+        "declaration/stateCollections": "sha256:f85764a74eb13f4a4ce195a4386e920d8fec79955f39fd7b63a5f317204d0cd0",
+        "host/account.bind": "sha256:db9b5cbf5f604a1ecda807718d12e8ed9bfa8ed3c228b833b5b63fd2c4a13e7f",
+        "host/account.listAccounts": "sha256:89af1dff32c2349508128118c8fa29c6f7944bdfa5019ceb79827357527eb0b7",
+        "host/account.queryFills": "sha256:da620b82beb4355da2f233659888d35f6a73171158e24bdf6e97962a325b74a8",
+        "host/account.queryHistory": "sha256:fa24c9a2f8740eb3aaf552133c9ce1eb49bdaa8b195520e3b25a17d8f52c4524",
+        "host/account.queryOrders": "sha256:35631c02507a06ed607350ba291f046ffa368889bf99eb5ae9bc420998fdd6a0",
+        "host/account.queryPositions": "sha256:8dcbb8a27d6c716d92de28a2e2fb1994b01dfe6b67be32af282dee7b2cf8fa27",
+        "host/account.snapshot": "sha256:daf36f5db75f2e7f5462e41efcbe23aa8ec7d3de57e36f866e446fc49b13ae55",
+        "host/account.subscribeAccount": "sha256:6866b6e7b9c8182ff6f3bb0c049b8a6e88af9d7c20c94350639ea5b4453df41f",
+        "host/account.unbind": "sha256:3d7d321d4624fda3debe378b70788f87dfdd01ccd897a29c2a6cd778e107cdb7",
+        "host/market.subscribeQuotes": "sha256:ac0ba80a016ad69b585d907dc289cc6092796ff58e3fd60ffa5136ac014dccdc",
+        "host/mt5_execution_v2_cancel": "sha256:a4338a196eea26d15e1f8b44d02a9c929446f353a8ce640a87ed9ebb08b5db7e",
+        "host/mt5_execution_v2_check": "sha256:6ec067ec84cc7bcc426ae5ecdb22f768d9a2bd01271ec50dd5c857f2cffb413a",
+        "host/mt5_execution_v2_identity": "sha256:08687ff83f205cac3292e7fa2acca51d5cc87fb952fb6ee7dce4832471441cc7",
+        "host/mt5_execution_v2_modify": "sha256:1fb19c7e173cd301fbadd6a93e81ecf8ef82b8beb9058d6bdbe7baeda11d4b86",
+        "host/mt5_execution_v2_protect": "sha256:dec476abdc06d2a17170a1bbcde1b49779de22c44d3e043b89c09a1f4055bd8d",
+        "host/mt5_execution_v2_recover": "sha256:6204daa7f9bb91bc025ff190cc8a1573e914fb63d77c1bcd1a4b013b65ec1d75",
+        "host/mt5_execution_v2_snapshot": "sha256:8fe3d5234ceaffd7652f8b4e83cd567f3b395e9e9d26786b78cf5585c0ccbe8c",
+        "host/mt5_execution_v2_submit": "sha256:e7334d189c829f469d6cee843a1f5ae57679907b4d1b3d85e924b5645acdb6eb",
+        "host/mt5_execution_v2_subscribeQuotes": "sha256:c7b6ac1c0d3c85ddb756b6e4bfbc86efc5f47a15cba04f5db4f27dfbb15580fb",
+        "host/positions_close": null,
+        "manifest/version": "2.3.2",
+        "tool/mt5_deployment": "sha256:4e7e69f1717833351bca40437fa35da1126a1d91af0700dc4e45517bc625e9f2",
+        "tool/mt5_execution_cancel": null,
+        "tool/mt5_execution_check": "sha256:e29a1c596f3e484fd2f964638fa951dab0c599ebb5989865258747bfab39f171",
+        "tool/mt5_execution_recover": "sha256:090e816ac1568c98f27b7892df94887b123e68fb276d93194d8feaf8f6af4e53",
+        "tool/mt5_execution_snapshot": "sha256:3db2be37fc039f7d02f18714ab2ca352f41d192249363badf0beb9815b25e2b0",
+        "tool/mt5_execution_submit": null,
+        "tool/mt5_trade": "sha256:6366b5e6867e7d6d0696fda1be4b9fe734956487de9bce43f1641b7469a326b7",
+        "tool/mt5_trading_order": null,
+        "tool/mt5_trading_prepare": "sha256:8f888e2544919596a48c0ba4e4e8317c91057656c4412325cbbea41bb4080027"
+      }
+    },
+    "orchestration": {
+      "reason": "The committed plan navigator added step presets, removal inputs and workflow references. The current revision adds the mandate and IPS guidance.",
+      "changes": {
+        "declaration/knowledge": "sha256:daf95b2e68c6e45e62530545e32e30021235e4835e936ec9152760314d712d6e",
+        "manifest/description": "sha256:136ff2ea3afcaf9b70eb4d4fc04c4bee3c7865b8c27fd039b56e070c290a4ac3",
+        "manifest/resources": "sha256:d8ce1a98fb58683e5e223b538de8db52b0d35bf61d5f18ce8fc0fae4e215e3a7",
+        "manifest/version": "5.0.3",
+        "tool/workflow_plan": "sha256:a5e1ff87bcc835356ce48795bcf9c002cb2070d8f7c15b38e8a7d2455e34013c",
+        "tool/workflow_status": "sha256:518d268939f3d1f87c7ca1438a8e9deaffe8a2c71488cc6de6c1f0378a01a02b",
+        "tool/workflow_step": "sha256:d57ec9e24a8a733141f074d8144309879314734ef53bc044c995033b89056fc0"
+      }
+    },
+    "plugin-manager": {
+      "reason": "The committed catalog guidance and the current manager version cover discovery and reading for protocol packages.",
+      "changes": {
+        "manifest/version": "3.1.10",
+        "tool/plugin_catalog": "sha256:1cfa5fb57b120d1a327dab7863fe01a0ef88e3a8f00b6e2e7d2b6d204fd4f854"
+      }
+    },
+    "portfolio-execution": {
+      "reason": "The excluded historical source retains its execution-context proof, online-order bridge and frozen demo/account inputs for compatibility verification.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:38102f26d01b7d166d6f9cf62511c4f79a418c07bf37572a8d6c174c15b5c2a3",
+        "host/portfolio_online_order": "sha256:5cd20b7af52d6852cddd458e95b715b5da140ec30fd68c6b8c2c934aa68cbecc",
+        "manifest/permissions": "sha256:0f16cc2596abd0205f13e0d8a9414b5643d9cb45ad3839ee86dc56c37d7dbb72",
+        "manifest/version": "2.1.4",
+        "tool/manual_trade_execute": "sha256:d9e6537e4626e50df4ff389dc958b0fa208e27cb5852c3721382bda9024e62d6",
+        "tool/portfolio_execution_apply": "sha256:a44074a7659cbe5488e00d7603b8a40501d659444eeac3daf30877ed416c72fd",
+        "tool/portfolio_execution_context": "sha256:622be7339bf07314e5084543b4515cdec166fb297cf7b770daf1894230ba0096"
+      }
+    },
+    "qmt": {
+      "reason": "Retire the public order/cancel tools and old position-close authority. Pin the QMT execution v2 service, account snapshots, fills, read routing and diagnostic inputs.",
+      "changes": {
+        "declaration/capabilityOrder": "sha256:228323b2cea40a189971d7d39c2b6d74d0ea290cfced21dbf8b66dcfad98fe71",
+        "declaration/services": "sha256:56aecf419f15183d6b9485811878f0917393cff48df256998506b084bebb0f58",
+        "declaration/sources": "sha256:f6a056c2de133a6df24cd80752b92f86de669b7cce050449a1f6e8803506e371",
+        "declaration/stateCollections": "sha256:f85764a74eb13f4a4ce195a4386e920d8fec79955f39fd7b63a5f317204d0cd0",
+        "host/account_bind": "sha256:99fe533efac46c9a6f921fbefeec0a05b43392be9d8d3cebd2a1a5075b272ac5",
+        "host/account_listAccounts": "sha256:a12e5bf9d0952fe527b60bbdc817054e55927ad75b3f9ba42862b5a143ab68db",
+        "host/account_queryFills": "sha256:b4733eea047c14afc58fe6be92f055ef2f0522e85e7ca0be9beeff003e53b163",
+        "host/account_queryOrders": "sha256:cfdc31acde2bef4b7b8eef737237da5cb1fd007c377b0a37cdab7995785e316f",
+        "host/account_queryPositions": "sha256:dff087dde770ac84362e1ff978b13ebc37231d36cc6ce1031f4d4279fd2050a7",
+        "host/account_snapshot": "sha256:4fa22997e4f8136cf35bff86c2463fbc61b766013eec0a491302674e64df2426",
+        "host/account_unbind": "sha256:98e75da7e52b3d8425938b47c8b8e9c9e13bbf0160cc3917cc115a8bef1a4f91",
+        "host/positions_close": null,
+        "host/qmt_execution_v2_cancel": "sha256:90606143e119ec6f8ac5209cf359d3e2dbf6323542cdfb7fa0c11f3ebb24da0d",
+        "host/qmt_execution_v2_check": "sha256:2f9a83ce3e316461541eefd98090d89c841e07efe1fea890e91723ba54ec6ccf",
+        "host/qmt_execution_v2_identity": "sha256:07cd9addae7d6b8ecfe77cae7d8e25e875ec1ebb68c0d832ffa861371b2c14b5",
+        "host/qmt_execution_v2_modify": "sha256:11c4ad76a41bc4edf4a10ddad4656d6668ab60ca45f70c5cb8e0b1b42e0ce664",
+        "host/qmt_execution_v2_protect": "sha256:93e6f1e8c4b31215a5d4cbf565fadbca68971d0cad3b9d2b12403318586afd6f",
+        "host/qmt_execution_v2_recover": "sha256:cef19dcfa304ff9e286f16e6e11aef9181242601690d1a030f787927ad0957d8",
+        "host/qmt_execution_v2_snapshot": "sha256:b2e00bf13491868dfd7fd3595f76ca5ed4f96fae51a72c4045632e10a562514d",
+        "host/qmt_execution_v2_submit": "sha256:8de99e4560f16420f6ecb4b4a0ec49d82d461237ae96f92124fd8fb65b22f9f6",
+        "host/qmt_execution_v2_subscribeQuotes": "sha256:833a4986c4ee4ce2da57cf33d1fdd18eef25e2b1e4be9afe36d0bb607d0a2e2d",
+        "manifest/main_tool_names": "sha256:c2c5f10fd72b724d22be518ebbec0571b9d61e9979a6e0ab3def1fd7743f169e",
+        "manifest/version": "2.2.2",
+        "tool/qmt_cancel": null,
+        "tool/qmt_configure": "sha256:68e5a93f2372e34a470d7a8cbf7b9bf7ad5112a366f5b3bffc5d96c7f525742e",
+        "tool/qmt_execution_cancel": null,
+        "tool/qmt_execution_snapshot": "sha256:82a79de65561fff465143a34977aa0f8616e8651edb31b853550e638fe618262",
+        "tool/qmt_execution_submit": null,
+        "tool/qmt_order": null,
+        "tool/qmt_read": "sha256:50139af49272f90163269936ee8eed197adb7b663aa6f42038d76d91295cc9a2",
+        "tool/qmt_trading_cancel": null,
+        "tool/qmt_trading_order": null
+      }
+    },
+    "quantskills-catalog": {
+      "reason": "The committed catalog updates its test expectations for version 4.2.1 and documents its five read-only search, filter, category, lookup and recommendation bindings.",
+      "changes": {
+        "manifest/tests": "sha256:927967cebfd138faa66bb5579c699bb21f820926c5ae8484d9b3e9d64422e51f",
+        "tool/catalog_filter": "sha256:e861480d613aeb5f1b5340a24a135928eca0a666498f275f9d37e97e1c117233",
+        "tool/catalog_get_item": "sha256:b5f75c222014d6d541b2bfa3f9b5ca4c8b0cfd15b1f69c936f88d8275b6b9278",
+        "tool/catalog_list_categories": "sha256:8a31478e127392df5524b76482ba9487d611bb8b53403a0df4fa0758598ff3aa",
+        "tool/catalog_recommend": "sha256:72ab250b6977d2aff2e5f94269f9bdd0066a38461f753b598d9f66a78ee2244c",
+        "tool/catalog_search": "sha256:265f85c2d374d2eb70fa848bffed09e1ba6e12a320888307830993e51d566c07"
+      }
+    },
+    "reports": {
+      "reason": "The report style state schema and four component/render inputs expose the current editorial style schema used by report-content and core-host tests.",
+      "changes": {
+        "declaration/stateCollections": "sha256:6bff9e6f1772f48f4ee72bb507420c1c85a797e7377692f2d46caee91c9ea9fc",
+        "host/report_render": "sha256:9f32f2d780f9cbb647baefc38e40e79e27c4da3148628b70f51a16d0c7754b4b",
+        "tool/components_show": "sha256:30d5ad422e26e63edf551c97705547a3446834021b84213cf55cb0d7fa7e7ea9",
+        "tool/components_validate": "sha256:82d9e509e466888e7e63e29a40533c310bbd122279bd8570717b57e190eeb257",
+        "tool/report_style_save": "sha256:f0f50d8769a064b84e7ca9ecea8d87356b309806a7fbb374e798b7a840e7b071"
+      }
+    },
+    "rss-collect": {
+      "reason": "The excluded parser retains its committed feed usage contract. Its public distribution was replaced by news-stream.",
+      "changes": {
+        "tool/parse_feed": "sha256:a5267cb577853c1a174965f0d4fd0bf52afcfefc21115433ebb9e438b1987cb1"
+      }
+    },
+    "strategy-authoring": {
+      "reason": "The model decision contract records fixed choices, rate limits and request references, declares its decision artifact and the news query call.",
+      "changes": {
+        "declaration/artifactSchemas": "sha256:138442bcfa2bae697666110c335f5756a5bb20e1a643e4748cec8f544d0085d9",
+        "manifest/permissions": "sha256:dd01f91b3998071613a55721236b2400a533828b2ad42493bfc9eeed14be8b8b",
+        "manifest/version": "3.1.1",
+        "tool/strategy_decision": "sha256:629daee67c8667811fcfcc98e422d0b6cb3633aacf986b31363dcbccdf76dc37"
+      }
+    },
+    "strategy-development": {
+      "reason": "The current build and verification contracts accept versioned program inputs and fixtures, and declare the Backtrader, model, data and news dependencies.",
+      "changes": {
+        "manifest/description": "sha256:dbda2b4f67860d304aa589445aff9d8056d088be94a69ebcacaa16795928cc14",
+        "manifest/main_tool_names": "sha256:da81f4320daf548b6850e7dc40200f4eef729f576eb9b7ddecbc54d17ce56b72",
+        "manifest/permissions": "sha256:2669e8f09809cd2f70e1ed4c0cada8545d160cf2be2c45cf091dd374bd0d12e7",
+        "manifest/version": "1.3.1",
+        "tool/strategy_development_backtest": "sha256:309c2db8aba48fe4966bea3d93339d977da0a7fd1f592429713fcb755cbd28a3",
+        "tool/strategy_development_build": "sha256:d5e7334803e6aba372f439f78b91a8e6bd54d7532a226826e552cdde54078d8d",
+        "tool/strategy_development_plan": "sha256:5f8c54aab385a97c70c302d08e2844f0c0fd66e973d93cb6d1470f6c59a1cc22",
+        "tool/strategy_development_verify": "sha256:65fbbf49e4a7f5be40f955c4c0487f82630664cb7023412a8da5f5c86f8ba1f4"
+      }
+    },
+    "trading-decision": {
+      "reason": "The excluded workflow source preserves revised decision inputs, event receipts and run/report records for historical verification.",
+      "changes": {
+        "manifest/version": "3.4.5",
+        "tool/trading_decision_decide": "sha256:9f13ea7fee69bf013548d16675c91eb2500109f62c401842f38a1226e09483a4",
+        "tool/trading_decision_event": "sha256:4474c04bbf7b4375c467cf34484fb495bcf4f3c90a2287b037b64ddc51848ea1",
+        "tool/trading_decision_plan": "sha256:decd240eddd7d840a6d68bd7593070639e5883f6e815a462a26e36810860850c",
+        "tool/trading_decision_run": "sha256:a264e8bd463c9fddfab4b743d07bfc57cf10ccde140d10672b21d2d75f19caa7",
+        "tool/trading_decision_runs": "sha256:00981662e1b91a0acf33cfa9dde93d238643413ab49fa5776143a3a5c6f9f80d"
+      }
+    },
+    "ultra": {
+      "reason": "The committed continuous collaboration tool describes and declares its replace option for an existing goal.",
+      "changes": {
+        "tool/ultra_start": "sha256:50f343b44af4576b74ff322b6408ace05e949811cefcfc299730455bfdaf94cb"
+      }
+    },
+    "user-guide": {
+      "reason": "The guide revision documents conversation controls for the user-facing automatic trading switch.",
+      "changes": {
+        "manifest/version": "3.0.4"
+      }
+    },
+    "web-extract": {
+      "reason": "The committed single-page extraction capability describes the supplied URL, retrieval boundaries and source receipt.",
+      "changes": {
+        "tool/extract_webpage": "sha256:3764fe39eb70138fee095445932f4b7f4beb496c2b15df1486ffc052c3e7952b"
+      }
+    },
+    "web-sources": {
+      "reason": "The current version documents on-demand web retrieval alongside the continuous news-stream sources.",
+      "changes": {
+        "manifest/version": "3.1.2"
+      }
+    }
+  },
+  "additions": {
+    "active-trading": {
+      "profile": "optional-api-v1",
+      "reason": "The six-tool controller binds accounts, validates and activates versioned plans, handles events, and retrieves current status and reviews.",
+      "digest": "sha256:c6562d52be90763698deafa5f71f310fc79850698eb4b12b3e052d57400e6f76"
+    },
+    "news-stream": {
+      "profile": "optional-api-v1",
+      "reason": "The unified news package owns channel discovery, collection, revisions, subscriptions and per-consumer event windows.",
+      "digest": "sha256:44b802f0be1162c912800f87ec8cec9ee93ed86e7f3028f3195b79bc164ecf4b"
+    },
+    "plugin-optimizer": {
+      "profile": "optional-api-v1",
+      "reason": "The November 22 protocol candidate introduced a separate plugin for evaluating, reviewing and comparing fixed plugin drafts.",
+      "digest": "sha256:59ce8de2df50245d935581fbdad3c9ce11cc2bafd04ea8867764609cee0033fe"
+    }
+  }
+}

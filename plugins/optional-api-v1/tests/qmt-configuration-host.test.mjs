@@ -10,27 +10,36 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = process.env.SESAME_HOST_ROOT, pluginId = 'sesame/qmt';
 const packageRoot = fileURLToPath(new URL('../packages/qmt', import.meta.url));
 
-test('QMT shared configuration preserves existing contracts except the explicitly typed history extension', async () => {
+test('QMT keeps configuration and read compatibility while retiring direct broker mutations', async () => {
   const manifest = readPackageDirectory(join(packageRoot)).capabilities;
   const baseline = JSON.parse(await readFile(new URL('../../api-v1/tests/fixtures/plugin-boundaries-baseline.json', import.meta.url), 'utf8'));
   const original = baseline.packages.find(item => item.manifest.id === pluginId).declaration;
-  const existing = manifest.capabilities.filter(item => original.capabilities.some(prior => prior.id === item.id));
-  assert.deepEqual(existing.map(({ configurationRequirements: _requirements, ...item }) => {
-    const prior = original.capabilities.find(row => row.id === item.id);
-    if (item.id === 'qmt_trading_context') return { ...item, outputSchema: prior.outputSchema };
-    if (['qmt_trading_order', 'qmt_trading_cancel'].includes(item.id)) {
-      assert.match(item.description, /does not establish this chain/);
-      assert.doesNotMatch(item.description, /or legacy runtime-signed executor intent/);
-      return { ...item, description: prior.description };
+  const retired=new Set(['qmt_order','qmt_cancel','qmt_trading_order','qmt_trading_cancel','positions_close']);
+  const kept=original.capabilities.filter(item=>!retired.has(item.id));
+  for (const capability of kept.filter(item => item.id.startsWith('account_'))) {
+    capability.usage.prerequisites[0] = capability.usage.prerequisites[0].replace(
+      '使用已声明 portfolio_execution_context', '使用 sesame/active-trading 的 trade_account');
+  }
+  const existing=manifest.capabilities.filter(item=>kept.some(prior=>prior.id===item.id));
+  assert.deepEqual(existing.map(({configurationRequirements:_requirements,...item})=>{
+    const prior=kept.find(row=>row.id===item.id);
+    if(item.id==='qmt_trading_context') return {...item,outputSchema:prior.outputSchema};
+    if(item.id==='qmt_read') return {...item,description:prior.description};
+    if(item.id==='qmt_configure') {
+      const inputSchema=structuredClone(item.inputSchema), changes=inputSchema.properties.changes.properties;
+      assert.deepEqual(changes.execution_environment.enum,['live',null]);delete changes.execution_environment;
+      return {...item,inputSchema};
     }
     return item;
-  }), original.capabilities);
+  }),kept);
   const contextOutput = existing.find(item => item.id === 'qmt_trading_context').outputSchema.oneOf[1];
   assert.ok(contextOutput.required.includes('historicalOrders'));
   assert.equal(contextOutput.properties.historyCoverage.properties.historicalOrders.properties.status.const, 'unavailable');
   assert.equal(contextOutput.properties.historyCoverage.properties.complete.const, false);
-  assert.deepEqual(manifest.capabilities.filter(item => !existing.includes(item)).map(item => item.id), ['configuration.read', 'configuration.update',
-    ...['identity', 'snapshot', 'prepare', 'submit', 'recover', 'command', 'cancel'].map(operation => `qmt_execution_${operation}`)]);
+  assert.ok(manifest.capabilities.every(item=>!retired.has(item.id)));
+  const service=manifest.services.find(item=>item.contract==='sesame.execution-adapter/2');
+  assert.ok(service);
+  for(const capabilityId of Object.values(service.operations)) assert.deepEqual(manifest.capabilities.find(item=>item.id===capabilityId).consumers,['host']);
   for (const id of ['configuration.read', 'configuration.update']) {
     const capability = manifest.capabilities.find(item => item.id === id);
     assert.deepEqual(capability.consumers, ['host']); assert.equal(capability.execution, 'immediate');

@@ -2,11 +2,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const kinds = new Set(['decision_job', 'decision_simulation', 'decision_run', 'decision_channel', 'decision_block', 'decision_epoch', 'decision_guard']);
+const kinds = new Set(['decision_job', 'decision_simulation', 'decision_run', 'decision_channel', 'decision_block', 'decision_epoch', 'decision_guard', 'program_capture', 'decision_rate', 'live_choice_binding']);
 export class DecisionRecords {
   constructor(directory) {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
-    this.db = new DatabaseSync(join(directory, 'decisions.sqlite'));
+    this.db = new DatabaseSync(join(directory, 'decisions.sqlite'), { timeout: 100 });
     this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS records (kind TEXT NOT NULL,id TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(kind,id))');
   }
   kind(value) { if (!kinds.has(value)) throw new Error('Unknown decision record kind'); return value; }

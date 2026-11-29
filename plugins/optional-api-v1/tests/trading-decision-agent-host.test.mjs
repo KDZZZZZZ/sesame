@@ -1,4 +1,3 @@
-import {readPackageDirectory} from '../../protocol/directory.mjs';
 /** Actual host installation and tool-enabled Agent loop; local model + fictional account only. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,6 +9,7 @@ import { createExecutionAdapter } from '../packages/mt5/backend/execution-adapte
 import { records as nativeRecords } from '../packages/mt5/backend/records.js';
 import { positionProjection } from '../packages/mt5/backend/execution-evidence.js';
 import { assertTradingTask, verifyExecutionAuthorization } from '../packages/mt5/tools/trading-context.js';
+import { registerArchivedMt5 } from './portfolio-adapter-fixture.mjs';
 
 const root = process.env.SESAME_HOST_ROOT;
 const packageRoot = new URL('../packages/trading-decision/', import.meta.url);
@@ -120,24 +120,9 @@ test('installed workflow composes independent portfolio execution and produces o
       const installedMemory = await app.runtime.plugins.manager.install('conv_main', { path: memoryDraft, digest: checkedMemory.digest, ...(memory ? { expected_digest: memory.digest } : {}) }, Boolean(memory));
       assert.equal(installedMemory.runtime_status, 'ready');
     }
-    const backendManifest = readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).manifest;
-    const backendManifestV2 = readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).capabilities;
-    const fixtureTools = [...backendManifestV2.capabilities.map(capability => capability.id).filter(id => id.startsWith('mt5_execution_')), 'mt5_trading_context', 'mt5_trading_pause', 'mt5_catalog', 'mt5_call', 'mt5_python', 'mt5_trading_order', 'mt5_trading_command', 'mt5_settings'];
-    const capabilities = fixtureTools.map(name => {
-      const declaration = backendManifestV2.capabilities.find(capability => capability.id === name);
-      assert.ok(declaration, `Published backend capability missing: ${name}`);
-      // This registered fixture supplies its own fictional account; production
-      // broker configuration requirements cannot be satisfied by fixture data.
-      const { configurationRequirements: _productionRequirements, ...fixtureDeclaration } = declaration;
-      return fixtureDeclaration;
-    });
-    const definitions = capabilities.map(capability => ({ name: capability.id, label: capability.id, description: capability.description, parameters: capability.inputSchema }));
-    app.runtime.plugins.register({
-      id: 'sesame/mt5', apiVersion: '2', version: backendManifest.version, digest: `sha256:${'c'.repeat(64)}`, title: 'Fictional account fixture', description: 'Only static account observations; no broker I/O.',
-      default_state: 'mounted', agent_scope: 'all', execution: 'native', runtime_status: 'ready', tool_names: definitions.map(definition => definition.name),
-      main_tool_names: backendManifest.main_tool_names.filter(name => fixtureTools.includes(name)), definitions, resources: [], skills: [], diagnostics: [], dependency_lock: [],
-      capabilityManifest: { ...backendManifestV2, capabilities, sources: [], services: backendManifestV2.services, hooks: [], views: [], knowledge: [], stateCollections: [], artifactSchemas: [] },
-      module: Promise.resolve({ createCapabilities: backendHost => {
+    registerArchivedMt5(app.runtime,
+      ['mt5_trading_context', 'mt5_trading_pause', 'mt5_catalog', 'mt5_call', 'mt5_python', 'mt5_trading_command', 'mt5_settings'],
+      (backendHost, capabilities) => {
         const simulate = async (name, args, executionContext) => {
           backendCalls.push({ name, args: structuredClone(args), scope: backendHost.context.kind });
           if (!closePhase) assert.ok(['mt5_settings','mt5_trading_context'].includes(name), 'An unchanged decision must not invoke a broker action.');
@@ -219,8 +204,7 @@ test('installed workflow composes independent portfolio execution and produces o
           }
           return adapter[name.slice('mt5_execution_'.length)](args, signal, context);
         } }));
-      } }),
-    });
+      });
     const draft = join(app.runtime.workspaces.root('conv_main'), 'manual-agent-draft');
     await cp(fileURLToPath(packageRoot), draft, { recursive: true });
     const checked = await app.runtime.plugins.manager.test('conv_main', { path: draft });

@@ -80,6 +80,24 @@ test('historical evidence routes to an independent computational package', () =>
   assert.ok(result.references.length > 0);
 });
 
+test('ABU recommendations name the domain that declares each calculation tool', () => {
+  const routes = [
+    ['trade-results', 'abu-risk-eval', ['abu_trade_metrics_analyze', 'abu_trade_results_audit']],
+    ['parameter-evidence', 'abu-risk-eval', ['abu_parameter_search_analyze']],
+    ['series-similarity', 'abu-market', ['abu_similarity_analyze']],
+  ];
+  const replies = exchange(routes.map(([need], id) => call(id, 'catalog_recommend', { need })));
+  for (const [i, [, domain, tools]] of routes.entries()) {
+    const { workflow } = replies[i].result.structuredContent;
+    const pkg = readPackageDirectory(new URL(`../${domain}/`, root));
+    assert.deepEqual(workflow.primary_plugins, [pkg.manifest.id]);
+    for (const tool of tools) {
+      assert.ok(pkg.tools.some(entry => entry.name === tool), tool);
+      assert.ok(workflow.selection.includes(tool), tool);
+    }
+  }
+});
+
 test('selecting only ICT returns no other theory, and does not mutate later choices', () => {
   const [ict, all, mismatch] = exchange([
     call(1, 'catalog_recommend', { need: 'technical-analysis', method: 'ict' }),
@@ -99,7 +117,7 @@ test('selecting only ICT returns no other theory, and does not mutate later choi
 
 test('runtime schema, route references and preserved source snapshot agree', () => {
   const [tools] = exchange([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }]);
-  assert.deepEqual(tools.result.tools, readPackageDirectory(root).tools.map(({errors,...tool})=>tool));
+  assert.deepEqual(tools.result.tools, readPackageDirectory(root).tools.map(({ errors: _errors, ...tool }) => tool));
   const snapshot = json('catalog.json');
   assert.equal(snapshot.meta.total_items, snapshot.items.length);
   const names = new Set(snapshot.items.map(item => item.name));

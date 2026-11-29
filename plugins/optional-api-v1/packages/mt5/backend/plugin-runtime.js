@@ -24,8 +24,10 @@ import { createCapabilities as dependencies } from '../tools/dependencies.js';
 import { createCapabilities as tradingContext } from '../tools/trading-context.js';
 import { createPositionCapabilities } from '../positions.js';
 import { createExecutionCapabilities } from './execution-adapter.js';
+import { createV2Capabilities } from './execution-v2.js';
 
 const factories = [official, charts, editor, python, system, tester, trading, deployment, authoring, configuration, evidence, strategy, dependencies, tradingContext, createPositionCapabilities, createExecutionCapabilities];
+const retiredWrites = new Set(["mt5_trading_order","mt5_execution_submit","mt5_execution_cancel","positions_close"]);
 const mainOnly = new Set(['mt5_deployment', 'mt5_settings', 'mt5_update_configuration', 'mt5_import_configuration', 'mt5_start_terminal', 'mt5_connect', 'mt5_trading_permissions', 'mt5_trading_prepare', 'mt5_dependencies', 'dependencies.configure']);
 async function activate(host, options = {}) {
   const mt5 = await new MT5(host, options).init();
@@ -50,6 +52,7 @@ async function dispose(host) {
   setInstance(host, null); records(host).close(); return { closed: true };
 }
 export async function executeCapability(host, name, input, signal, executionContext) {
+  if (retiredWrites.has(name)) throw Object.assign(new Error('Broker writes require sesame/active-trading. Use trade_plan or trade_event.'),{code:'TRADING_ENTRY_RETIRED',details:{submission_attempted:false}});
   if (name === 'activate') return activate(host, input.config ?? {});
   if (name === 'dispose') return dispose(host);
   const service = instance(host), { mt5, imports } = service;
@@ -67,7 +70,8 @@ export async function executeCapability(host, name, input, signal, executionCont
     if (operations.includes(operation)) return providerCall(service, domain, operation, input, signal);
   }
   if (mainOnly.has(name)) requireValue(host.context.kind === 'main', 'This MT5 capability requires the main conversation', 403, 'FORBIDDEN');
-  const handler = factories.flatMap(factory => factory(host, mt5, imports)).find(item => item.name === name);
+  const handler = name.startsWith('mt5_execution_v2_') ? createV2Capabilities(host,mt5,service.providers).find(item=>item.name===name)
+    : factories.flatMap(factory => factory(host, mt5, imports)).find(item => item.name === name);
   requireValue(handler, `Missing MT5 capability implementation: ${name}`, 500, 'BINDING_NOT_FOUND');
   return handler.execute(input, signal, executionContext);
 }

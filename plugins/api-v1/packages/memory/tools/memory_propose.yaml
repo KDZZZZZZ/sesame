@@ -198,7 +198,7 @@ x-sesame:
     inputs: category/title/summary/content/scope/sources 必填；用户偏好用 user/workflow 或 user/communication 与 {kind:"global"}。sources 用 {type:"user_message",id} 或 {type:"artifact",...完整ref}；evidence 区分 explicit/verified/inferred/conflicted。 交易偏好使用 trading/style，策略/指标认知使用 trading/strategy-knowledge，风险草案使用 trading/risk-rules；后者始终是候选，不能自行接受为红线。
     outputs: 候选 id/version、所有者、来源、正文及到期信息；候选不能用 memory_read 读取。主 Agent 用 memory_manage action=candidates 查看，用候选原始 id/version 接纳；仍不等于正式长期记忆。
     prerequisites:
-      - 真实用户消息可从 host#messages 数据源读取；成果来源必须已发布。分类表见 manage-memory。
+      - 真实用户消息 ID 直接取自主会话 memory_trading_context({}).recent_user_messages（禁止调 data_query(host#messages)）；成果来源必须已发布。分类表见 manage-memory。
     limitations:
       - 子 Agent 使用候选；重要结论需主 Agent accept。无效来源应查真实消息/成果，不能引用助手自述或委派消息。
       - 风险候选无论 explicit/verified/inferred，都必须由主 Agent 基于本次用户确认接纳；研究证据不能代替用户同意。

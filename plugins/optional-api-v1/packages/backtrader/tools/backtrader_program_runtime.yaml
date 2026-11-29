@@ -1,0 +1,31 @@
+name: backtrader_program_runtime
+title: Strategy program adapter
+description: Read the installed Backtrader strategy program runtime version and implementation digest for a reproducible build.
+inputSchema:
+  type: object
+  additionalProperties: false
+outputSchema:
+  type: object
+  required: [runtimeVersion, adapterDigest]
+  properties:
+    runtimeVersion: {type: string}
+    adapterDigest: {type: string}
+  additionalProperties: false
+annotations:
+  readOnlyHint: true
+errors:
+  internal_error:
+    message: Could not read installed runtime files.
+    recovery: Restore the installed Backtrader package.
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: []
+  usage:
+    purpose: Pin the installed adapter when building a strategy program.
+    inputs: "An empty object {}."
+    outputs: "runtimeVersion and adapterDigest of the installed adapter."
+    prerequisites: [Installed Backtrader plugin package.]
+    limitations: [This identifies adapter code and does not inspect the Python environment.]
+  binding: {type: native, name: backtrader_program_runtime}

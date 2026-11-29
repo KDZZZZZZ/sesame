@@ -21,6 +21,6 @@ judgment_rules 返回结构化准则和当前 CRITERIA.md 的不可变 ArtifactR
 
 这些准则用于判断方法的前瞻检验，不是个人交易风险红线。已确认的账户风险规则由长期记忆插件管理；准则的 candidate/active 状态不能替代用户确认，也不授予交易权限。
 
-跨插件证据须带明确引用。financial_research_query 返回 evidence:{datasetId,source,query}；judgment_resolve 将 datasetId 填入 dataset_id，并原样传 source、query。judgment_review_due 可接收 evidence 数组。也可传发布的 artifact，此时 dataset_id 必须等于 artifact.id。只读取固定成果或声明数据源，不把其他插件的私有 ID 当作宿主数据集，也不把手工输入、合成结果或预测当作真实观察。
+跨插件证据须带明确引用。`sesame/web-sources#sources_query` 返回 `evidence:{datasetId,source,query}`；judgment_resolve 将 datasetId 填入 dataset_id，并原样传 source、query。judgment_review_due 可接收 evidence 数组。也可传发布的 artifact，此时 dataset_id 必须等于 artifact.id。只读取固定成果或声明数据源，不把其他插件的私有 ID 当作宿主数据集，也不把手工输入、合成结果或预测当作真实观察。
 
 每条普通主 Agent 回复都会进入持久的语义核对队列；用 judgment_audit_source 逐页读完全文，关键词仅作导航提示，不能代替完整语义检查。用 judgment_coverage 记录全文核对结论，逐项补登记或解释。模型语义审查仍可能误判，不保证任意自然语言判断都被完全识别。复盘产生的新样本也必须在观察结果发生前登记。不要为了清空待办而循环调用，不强制每一轮对话复盘。过期后才发现的漏登记不能回填为成功预测。判断台账与复盘是长期业务成果，不随子任务清理，也不因一般记忆闲置而淘汰。

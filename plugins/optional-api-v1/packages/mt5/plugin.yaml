@@ -3,25 +3,26 @@ protocolVersion: 2026-07-28
 id: sesame/mt5
 title: MetaTrader 5
 description: MT5 行情、账户、原生 MQL5 工程、编译、Tester、交易与持久运行观察。
-version: 2.2.6
+version: 2.3.2
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.1 <0.4.0"
 entry: index.js
 x-sesame:
   catalog:
-    category: "backend"
-    functionalCategory: "integration"
-    implementationKinds: ["adapter"]
+    category: backend
+    functionalCategory: integration
+    implementationKinds:
+      - adapter
     title:
-      en: "MetaTrader 5"
-      zh: "MetaTrader 5"
+      en: MetaTrader 5
+      zh: MetaTrader 5
     summary:
-      en: "Connect a chosen terminal for market data, accounts, manual position closing and native strategy workflows."
-      zh: "连接指定终端，读取行情、账户，手动平仓并执行原生策略流程。"
+      en: Connect a chosen terminal for market data, accounts, authorized execution and Strategy Tester.
+      zh: 连接指定终端，读取行情、账户，执行授权订单并回测原生策略。
     dependencies:
-      en: "An installed, authorized MT5 terminal. Compilation and Tester need compatible native dependencies; none are bundled with Sesame."
-      zh: "需要已有、获授权的 MT5 终端。编译和 Tester 需兼容原生依赖，Sesame 不内置这些程序。"
+      en: An installed, authorized MT5 terminal. Compilation and Tester need compatible native dependencies; none are bundled with Sesame.
+      zh: 需要已有、获授权的 MT5 终端。编译和 Tester 需兼容原生依赖，Sesame 不内置这些程序。
   default_state: discoverable
   prompts:
     - instructions.md
@@ -241,7 +242,6 @@ x-sesame:
       - tool/mt5_conformance
       - tool/mt5_trading_context
       - tool/mt5_trading_pause
-      - tool/mt5_trading_order
       - tool/mt5_trading_command
       - id: activate
         kind: function
@@ -842,7 +842,7 @@ x-sesame:
           inputs: '{binding:{}} 使用插件当前终端连接；也可带公开查询返回的精确 connection:{id:"mt5-terminal",revision:<当前配置版本字符串>}。不接受猜测的端口/登录身份。'
           outputs: "{bindingId,connection,sourceIds,accounts,health,timeBasis}；MT5 broker 时间保留其 wall authority，未提供时区就不转换 UTC。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - connection.id/revision 来自当前绑定或公开查询的 metadata.connection，不等于插件 source.revision。STALE_REVISION/CONNECTION_CHANGED 时重新取得当前身份；不能猜账号、版本或静默切换来源。
@@ -879,7 +879,7 @@ x-sesame:
           inputs: "{binding:<bind返回的含bindingId对象>}。"
           outputs: "{closed:true}。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 不撤单、不平仓、不停止交易终端。
@@ -939,7 +939,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{},page:{limit:20,cursor?}}。"
           outputs: "{items:[{ref:{connectionId,accountId},label?,currency,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；仅当前配置账户，不代表全机登录账户。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 无账户或读取失败不等于空账户；实际账号身份沿用返回ref。
@@ -1012,7 +1012,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<listAccounts返回ref>}}。"
           outputs: "{items:[<账户资产快照>],metadata:{meta,connection?,...}}；快照包含精确account、asOf/观察时间与各资产字段的value/unknown状态，不能把未知资金当0。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 只证明当前快照；不是全部历史账本，也不改变交易权限。
@@ -1085,7 +1085,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<listAccounts.ref>,instruments?:[<search.ref>]},page:{limit:100,cursor?}}。"
           outputs: "{items:[{id,revision,account,instrument,side,quantity,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；quantity保留单位，未知数量不归零。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 持仓票据和策略归属按原生证据；不按magic/comment隐藏全账户风险。
@@ -1158,7 +1158,7 @@ x-sesame:
           inputs: '{binding:<bind结果>,query:{account:<账户ref>,scope:"working"|"history"|"all",range?:{from:<SourceTime>,to:<SourceTime>},instruments?},page:{limit:100,cursor?}}；history/all需要明确历史范围。'
           outputs: "{items:[<原生映射订单>],nextCursor?,metadata:{snapshotId,consistency,meta,coverage?}}；working活动订单与历史订单按scope区分。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - coverage不证明全历史；来源时间保留券商authority。
@@ -1231,7 +1231,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<账户ref>,range:{from:<SourceTime>,to:<SourceTime>},instruments?},page:{limit:100,cursor?}}。"
           outputs: "{items:[统一成交记录],nextCursor?,metadata:{snapshotId,consistency,meta,coverage}}；从券商保留历史映射，不捏造缺失关系/字段。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 只有请求范围内可见数据；分页完成不代表完整历史，保留coverage与unknown状态。
@@ -1304,7 +1304,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<账户ref>,range:{from:<SourceTime>,to:<SourceTime>},instruments?},page:{limit:100,cursor?}}。"
           outputs: "{items:[账户历史事件记录],nextCursor?,metadata:{snapshotId,consistency,meta,coverage}}；从券商保留历史映射，不捏造缺失关系/字段。"
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 只有请求范围内可见数据；分页完成不代表完整历史，保留coverage与unknown状态。
@@ -1373,7 +1373,7 @@ x-sesame:
           inputs: '{binding:<bind结果>,query:{account:<账户ref>,topics:["snapshot","positions","orders"]}}；可选非空子集，不支持fills/history订阅或resumeToken。'
           outputs: '{id,events:AsyncIterable,close}；首帧 {type:"snapshot",snapshot:{account,coverage,snapshot?,positions?,orders?},position:{streamId,epoch,seq},consistency,recovery:"snapshot"}；后续 account.snapshot、positions.upsert、orders.upsert 或 stream.gap。position等字段平铺。'
           prerequisites:
-            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 mt5_trading_context，原生查询使用该包公开工具。
             - mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
           limitations:
             - 订阅由宿主绑定、取消和释放，Agent 不持有 bindingId。stream.gap/RESYNC_REQUIRED 可按同一来源重新取得快照；具体 SCHEMA_MISMATCH 或首帧 position 缺失是协议问题，反复重绑、新建图或启用无关服务不能修复。
@@ -1629,263 +1629,6 @@ x-sesame:
         binding:
           type: native
           name: runs.watch
-      - id: positions_close
-        kind: function
-        consumers:
-          - host
-        description: Close the confirmed MT5 position ticket through the existing guarded Python order_send and durable native command journal. Retain uncertain outcomes; never resend.
-        inputSchema:
-          type: object
-          properties:
-            binding:
-              type: object
-              properties:
-                connection:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    revision:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - id
-                    - revision
-                  additionalProperties: false
-                account:
-                  type: object
-                  properties:
-                    connectionId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    accountId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - connectionId
-                    - accountId
-                  additionalProperties: false
-              required:
-                - connection
-                - account
-              additionalProperties: false
-            positionId:
-              type: string
-              minLength: 1
-              maxLength: 300
-            quantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            operationId:
-              type: string
-              pattern: ^[A-Za-z0-9_-]{1,100}$
-            expected:
-              type: object
-              properties:
-                revision:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                instrument:
-                  type: object
-                  properties:
-                    sourceId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    instrumentId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - sourceId
-                    - instrumentId
-                  additionalProperties: false
-                side:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                quantity:
-                  type: object
-                  properties:
-                    value:
-                      type: string
-                      pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                      maxLength: 100
-                    unit:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - value
-                    - unit
-                  additionalProperties: false
-              required:
-                - revision
-                - instrument
-                - side
-                - quantity
-              additionalProperties: false
-          required:
-            - binding
-            - positionId
-            - operationId
-            - expected
-          additionalProperties: false
-        outputSchema:
-          type: object
-          properties:
-            operationId:
-              type: string
-              pattern: ^[A-Za-z0-9_-]{1,100}$
-            positionId:
-              type: string
-              minLength: 1
-              maxLength: 300
-            status:
-              enum:
-                - submitted
-                - partially_filled
-                - filled
-                - closed
-                - rejected
-                - outcome_unknown
-            requestedQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            filledQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            remainingPositionQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            orderIds:
-              type: array
-              items:
-                type: string
-                minLength: 1
-                maxLength: 300
-              maxItems: 100
-            observedAt:
-              type: integer
-              minimum: 0
-            error:
-              type: object
-              properties:
-                code:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                message:
-                  type: string
-                  minLength: 1
-                  maxLength: 4000
-              required:
-                - code
-                - message
-              additionalProperties: false
-          required:
-            - operationId
-            - positionId
-            - status
-            - requestedQuantity
-            - observedAt
-          additionalProperties: false
-        execution: immediate
-        effects:
-          - external-trading
-          - plugin.state.write
-        usage:
-          purpose: 执行账户页确认的手动平仓。
-          inputs: "{binding:{connection:{id,revision},account:{connectionId,accountId}},positionId,operationId,expected:{revision,instrument:{sourceId,instrumentId},side,quantity:{value,unit}},quantity?}；expected来自用户确认的账户页持仓，quantity省略表示确认数量。"
-          outputs: "{operationId,positionId,status,requestedQuantity,observedAt,filledQuantity?,remainingPositionQuantity?,orderIds?,dealIds?,error?}；status=closed|filled|partially_filled|submitted|rejected|outcome_unknown；closed确认持仓已全平，filled仅确认本次数量已完成。"
-          prerequisites:
-            - 仅宿主已确认的主会话账户UI可调用；普通Agent使用公开portfolio能力，不能自行伪造UI provenance。
-          limitations:
-            - 提交真实减仓意图；同ID同输入仅取原回执，账户/数量变化会拒绝。
-            - submitted/unknown不表示平仓完成；有未确认操作时先核对原回执，不能换ID重复。
-            - 对精确票据执行对应方向平仓，保留券商真实retcode与成交证据。
-        binding:
-          type: native
-          name: positions_close
-        configurationRequirements:
-          - field: terminal_directory
-            reason: 本机原生操作使用该路径覆盖；未填写时保留自动发现，实际可用性由原操作检查。
-            optional: true
-          - field: data_directory
-            reason: 本机原生操作使用该路径覆盖；未填写时保留自动发现，实际可用性由原操作检查。
-            optional: true
-          - field: python
-            reason: 本机原生操作使用该路径覆盖；未填写时保留自动发现，实际可用性由原操作检查。
-            optional: true
-          - field: wine
-            reason: 本机原生操作使用该路径覆盖；未填写时保留自动发现，实际可用性由原操作检查。
-            optional: true
-          - field: wine_prefix
-            reason: 本机原生操作使用该路径覆盖；未填写时保留自动发现，实际可用性由原操作检查。
-            optional: true
-          - field: allow_trading
-            reason: 提交原生交易前由已有交易权限策略检查。
-            optional: true
-          - field: account_login
-            reason: 保留原操作的账户身份及历史回执边界，执行时核验当前账户。
-            optional: true
-          - field: account_server
-            reason: 保留原操作的账户身份及历史回执边界，执行时核验当前账户。
-            optional: true
       - id: positions_read_receipt
         kind: function
         consumers:
@@ -2279,13 +2022,1611 @@ x-sesame:
         binding:
           type: native
           name: dependencies.configure
+      - id: market.subscribeQuotes
+        kind: function
+        consumers:
+          - host
+        description: Bounded MT5 native quote polling with a fresh snapshot on reconnect.
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              additionalProperties: true
+            query:
+              type: object
+              properties:
+                instruments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sourceId:
+                        type: string
+                        minLength: 1
+                      instrumentId:
+                        type: string
+                        minLength: 1
+                    required:
+                      - sourceId
+                      - instrumentId
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 5
+                resumeToken:
+                  type: string
+                  minLength: 1
+              required:
+                - instruments
+              additionalProperties: false
+          required:
+            - binding
+            - query
+          additionalProperties: false
+        outputSchema:
+          type: object
+          additionalProperties: true
+        execution: immediate
+        effects:
+          - process
+          - network
+          - plugin.session.write
+        usage:
+          purpose: Subscribe to the exact MT5 market binding and instruments.
+          inputs: Bound instruments from this market source.
+          outputs: Best-effort snapshots and quote deltas with verified time.
+          prerequisites:
+            - An authenticated MT5 data connection.
+          limitations:
+            - The stream has no native sequence. A gap requires a fresh snapshot.
+        binding:
+          type: native
+          name: market.subscribeQuotes
+        transport: subscription
+      - id: mt5_execution_v2_identity
+        usage:
+          purpose: Read or execute the bound broker identity operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker identity for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - state.read
+        binding:
+          type: native
+          name: mt5_execution_v2_identity
+        inputSchema:
+          type: object
+          properties: {}
+          required: []
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            contract:
+              const: sesame.execution-adapter/2
+            backend:
+              type: string
+              minLength: 1
+              maxLength: 256
+            account:
+              type: object
+              properties:
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                accountId:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                server:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                connectionId:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+              required:
+                - revision
+              additionalProperties: true
+            revision:
+              type: string
+              minLength: 1
+              maxLength: 256
+            environment:
+              type: string
+              minLength: 1
+              maxLength: 256
+            accountModel:
+              type: string
+              minLength: 1
+              maxLength: 256
+            capabilities:
+              type: object
+              additionalProperties: true
+            limits:
+              type: object
+              additionalProperties: true
+          required:
+            - contract
+            - backend
+            - account
+            - revision
+            - environment
+            - accountModel
+            - capabilities
+            - limits
+          additionalProperties: false
+      - id: mt5_execution_v2_snapshot
+        usage:
+          purpose: Read or execute the bound broker snapshot operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker snapshot for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - state.read
+        binding:
+          type: native
+          name: mt5_execution_v2_snapshot
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            symbol:
+              type: string
+              minLength: 1
+              maxLength: 256
+            position_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+          required:
+            - binding
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            account:
+              type: object
+              properties:
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                accountId:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                server:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                connectionId:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+              required:
+                - revision
+              additionalProperties: true
+            complete:
+              type: boolean
+            observed_at:
+              type: integer
+            balances:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            positions:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            orders:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            quote:
+              type:
+                - object
+                - "null"
+            limits:
+              type: object
+              additionalProperties: true
+            gaps:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 256
+          required:
+            - account
+            - complete
+            - observed_at
+            - balances
+            - positions
+            - orders
+            - fills
+            - quote
+            - limits
+            - gaps
+          additionalProperties: true
+      - id: mt5_execution_v2_check
+        usage:
+          purpose: Read or execute the bound broker check operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker check for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - state.read
+        binding:
+          type: native
+          name: mt5_execution_v2_check
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            intent:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                side:
+                  enum:
+                    - buy
+                    - sell
+                order_type:
+                  enum:
+                    - limit
+                    - stop_limit
+                    - close
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                price_limit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                position_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                tif:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                reduce_only:
+                  type: boolean
+                reduceOnly:
+                  type: boolean
+              required:
+                - symbol
+                - side
+                - order_type
+                - quantity
+              additionalProperties: false
+            plan_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            authorization_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            scope_digest:
+              type: string
+              minLength: 1
+              maxLength: 256
+            reduce_only:
+              type: boolean
+            observation:
+              type: object
+              additionalProperties: true
+            orderRef:
+              type: string
+              minLength: 1
+              maxLength: 256
+            expectedVersion:
+              type: string
+              minLength: 1
+              maxLength: 256
+            patch:
+              type: object
+              properties:
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+              required: []
+              additionalProperties: false
+            originalOperationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            action:
+              enum:
+                - submit
+                - modify
+                - cancel
+                - protect
+          required:
+            - binding
+            - operationId
+            - intent
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            ok:
+              type:
+                - boolean
+                - "null"
+            check_action:
+              enum:
+                - submit
+                - modify
+                - cancel
+                - protect
+            check_basis:
+              enum:
+                - native
+                - venue_rules
+                - unavailable
+            required_margin:
+              anyOf:
+                - type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                - type: "null"
+            notional:
+              anyOf:
+                - type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                - type: "null"
+            currency:
+              type:
+                - string
+                - "null"
+            submission_attempted:
+              const: false
+          required:
+            - ok
+            - check_action
+            - check_basis
+            - required_margin
+            - notional
+            - currency
+            - submission_attempted
+          additionalProperties: true
+      - id: mt5_execution_v2_submit
+        usage:
+          purpose: Read or execute the bound broker submit operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker submit for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - external-trading
+          - plugin.state.write
+        binding:
+          type: native
+          name: mt5_execution_v2_submit
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            intent:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                side:
+                  enum:
+                    - buy
+                    - sell
+                order_type:
+                  enum:
+                    - limit
+                    - stop_limit
+                    - close
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                price_limit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                position_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                tif:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                reduce_only:
+                  type: boolean
+                reduceOnly:
+                  type: boolean
+              required:
+                - symbol
+                - side
+                - order_type
+                - quantity
+              additionalProperties: false
+            plan_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            authorization_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            scope_digest:
+              type: string
+              minLength: 1
+              maxLength: 256
+            reduce_only:
+              type: boolean
+            observation:
+              type: object
+              additionalProperties: true
+            orderRef:
+              type: string
+              minLength: 1
+              maxLength: 256
+            expectedVersion:
+              type: string
+              minLength: 1
+              maxLength: 256
+            patch:
+              type: object
+              properties:
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+              required: []
+              additionalProperties: false
+          required:
+            - binding
+            - operationId
+            - intent
+            - plan_id
+            - authorization_id
+            - scope_digest
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            state:
+              enum:
+                - rejected
+                - working
+                - partially_filled
+                - filled
+                - cancelled
+                - unknown
+                - modified
+                - protected
+                - expired
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            submission_attempted:
+              type:
+                - boolean
+                - "null"
+            broker_accepted:
+              type:
+                - boolean
+                - "null"
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          required:
+            - state
+            - operationId
+            - submission_attempted
+            - broker_accepted
+            - fills
+          additionalProperties: true
+      - id: mt5_execution_v2_modify
+        usage:
+          purpose: Read or execute the bound broker modify operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker modify for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - external-trading
+          - plugin.state.write
+        binding:
+          type: native
+          name: mt5_execution_v2_modify
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            intent:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                side:
+                  enum:
+                    - buy
+                    - sell
+                order_type:
+                  enum:
+                    - limit
+                    - stop_limit
+                    - close
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                price_limit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                position_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                tif:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                reduce_only:
+                  type: boolean
+                reduceOnly:
+                  type: boolean
+              required:
+                - symbol
+                - side
+                - order_type
+                - quantity
+              additionalProperties: false
+            plan_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            authorization_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            scope_digest:
+              type: string
+              minLength: 1
+              maxLength: 256
+            reduce_only:
+              type: boolean
+            observation:
+              type: object
+              additionalProperties: true
+            orderRef:
+              type: string
+              minLength: 1
+              maxLength: 256
+            expectedVersion:
+              type: string
+              minLength: 1
+              maxLength: 256
+            patch:
+              type: object
+              properties:
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+              required: []
+              additionalProperties: false
+            originalOperationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+          required:
+            - binding
+            - operationId
+            - intent
+            - plan_id
+            - authorization_id
+            - scope_digest
+            - orderRef
+            - expectedVersion
+            - patch
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            state:
+              enum:
+                - rejected
+                - working
+                - partially_filled
+                - filled
+                - cancelled
+                - unknown
+                - modified
+                - protected
+                - expired
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            submission_attempted:
+              type:
+                - boolean
+                - "null"
+            broker_accepted:
+              type:
+                - boolean
+                - "null"
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          required:
+            - state
+            - operationId
+            - submission_attempted
+            - broker_accepted
+            - fills
+          additionalProperties: true
+      - id: mt5_execution_v2_cancel
+        usage:
+          purpose: Read or execute the bound broker cancel operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker cancel for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - external-trading
+          - plugin.state.write
+        binding:
+          type: native
+          name: mt5_execution_v2_cancel
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            intent:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                side:
+                  enum:
+                    - buy
+                    - sell
+                order_type:
+                  enum:
+                    - limit
+                    - stop_limit
+                    - close
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                price_limit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                position_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                tif:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                reduce_only:
+                  type: boolean
+                reduceOnly:
+                  type: boolean
+              required:
+                - symbol
+                - side
+                - order_type
+                - quantity
+              additionalProperties: false
+            plan_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            authorization_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            scope_digest:
+              type: string
+              minLength: 1
+              maxLength: 256
+            reduce_only:
+              type: boolean
+            observation:
+              type: object
+              additionalProperties: true
+            orderRef:
+              type: string
+              minLength: 1
+              maxLength: 256
+            expectedVersion:
+              type: string
+              minLength: 1
+              maxLength: 256
+            patch:
+              type: object
+              properties:
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+              required: []
+              additionalProperties: false
+            originalOperationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+          required:
+            - binding
+            - operationId
+            - intent
+            - plan_id
+            - authorization_id
+            - scope_digest
+            - orderRef
+            - expectedVersion
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            state:
+              enum:
+                - rejected
+                - working
+                - partially_filled
+                - filled
+                - cancelled
+                - unknown
+                - modified
+                - protected
+                - expired
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            submission_attempted:
+              type:
+                - boolean
+                - "null"
+            broker_accepted:
+              type:
+                - boolean
+                - "null"
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          required:
+            - state
+            - operationId
+            - submission_attempted
+            - broker_accepted
+            - fills
+          additionalProperties: true
+      - id: mt5_execution_v2_recover
+        usage:
+          purpose: Read or execute the bound broker recover operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker recover for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - state.read
+          - plugin.state.write
+        binding:
+          type: native
+          name: mt5_execution_v2_recover
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            symbol:
+              type: string
+              minLength: 1
+              maxLength: 256
+          required:
+            - binding
+            - operationId
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            state:
+              enum:
+                - rejected
+                - working
+                - partially_filled
+                - filled
+                - cancelled
+                - unknown
+                - modified
+                - protected
+                - expired
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            submission_attempted:
+              type:
+                - boolean
+                - "null"
+            broker_accepted:
+              type:
+                - boolean
+                - "null"
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          required:
+            - state
+            - operationId
+            - submission_attempted
+            - broker_accepted
+            - fills
+          additionalProperties: true
+      - id: mt5_execution_v2_protect
+        usage:
+          purpose: Read or execute the bound broker protect operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker protect for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - external-trading
+          - plugin.state.write
+        binding:
+          type: native
+          name: mt5_execution_v2_protect
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            intent:
+              type: object
+              properties:
+                symbol:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                side:
+                  enum:
+                    - buy
+                    - sell
+                order_type:
+                  enum:
+                    - limit
+                    - stop_limit
+                    - close
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                price_limit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                position_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                tif:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                reduce_only:
+                  type: boolean
+                reduceOnly:
+                  type: boolean
+              required:
+                - symbol
+                - side
+                - order_type
+                - quantity
+              additionalProperties: false
+            plan_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            authorization_id:
+              type: string
+              minLength: 1
+              maxLength: 256
+            scope_digest:
+              type: string
+              minLength: 1
+              maxLength: 256
+            reduce_only:
+              type: boolean
+            observation:
+              type: object
+              additionalProperties: true
+            orderRef:
+              type: string
+              minLength: 1
+              maxLength: 256
+            expectedVersion:
+              type: string
+              minLength: 1
+              maxLength: 256
+            patch:
+              type: object
+              properties:
+                quantity:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                limit_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_price:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                stop_loss:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+                take_profit:
+                  type: string
+                  pattern: ^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,15})?$
+              required: []
+              additionalProperties: false
+          required:
+            - binding
+            - operationId
+            - intent
+            - plan_id
+            - authorization_id
+            - scope_digest
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            state:
+              enum:
+                - rejected
+                - working
+                - partially_filled
+                - filled
+                - cancelled
+                - unknown
+                - modified
+                - protected
+                - expired
+            operationId:
+              type: string
+              minLength: 1
+              maxLength: 256
+            submission_attempted:
+              type:
+                - boolean
+                - "null"
+            broker_accepted:
+              type:
+                - boolean
+                - "null"
+            fills:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          required:
+            - state
+            - operationId
+            - submission_attempted
+            - broker_accepted
+            - fills
+          additionalProperties: true
+      - id: mt5_execution_v2_subscribeQuotes
+        usage:
+          purpose: Read or execute the bound broker subscribeQuotes operation.
+          inputs: Supply the native binding and operation-specific fields in the input schema.
+          outputs: Native evidence and explicit unknown or unavailable outcomes.
+          prerequisites:
+            - An available and configured broker connection.
+          limitations:
+            - Trading writes require an exact host-verified grant and an original operation ID.
+        description: Bound native broker subscribeQuotes for the unified trading service.
+        kind: function
+        consumers:
+          - host
+        execution: immediate
+        transport: subscription
+        effects:
+          - state.read
+        binding:
+          type: native
+          name: mt5_execution_v2_subscribeQuotes
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties:
+                account:
+                  type: object
+                  properties:
+                    revision:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    accountId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    server:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - revision
+                  additionalProperties: true
+                environment:
+                  enum:
+                    - demo
+                    - testnet
+                    - live
+                    - paper
+                    - unknown
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                backend:
+                  enum:
+                    - mt5
+                    - qmt
+                    - binance
+              required:
+                - account
+                - environment
+                - revision
+              additionalProperties: false
+            query:
+              type: object
+              additionalProperties: true
+          required:
+            - binding
+            - query
+          additionalProperties: false
+        outputSchema:
+          type: object
+          additionalProperties: true
       - tool/mt5_execution_identity
       - tool/mt5_execution_snapshot
+      - tool/mt5_execution_check
       - tool/mt5_execution_prepare
-      - tool/mt5_execution_submit
       - tool/mt5_execution_recover
       - tool/mt5_execution_command
-      - tool/mt5_execution_cancel
       - tool/mt5_backtest_operation
     sources:
       - id: market
@@ -2313,6 +3654,7 @@ x-sesame:
           describeInstrument: market.describeInstrument
           queryBars: market.queryBars
           subscribeBars: market.subscribeBars
+          subscribeQuotes: market.subscribeQuotes
         presentation:
           transportMode: poll
           minPollIntervalMs: 1000
@@ -2400,20 +3742,8 @@ x-sesame:
           watch: runs.watch
     views: []
     services:
-      - id: positions
-        contract: sesame.positions/1
-        consumer: host
-        sourceId: account
-        configSchema:
-          type: object
-          properties: {}
-          required: []
-          additionalProperties: false
-        operations:
-          close: positions_close
-          readReceipt: positions_read_receipt
-      - id: execution
-        contract: sesame.execution-adapter/1
+      - id: execution-v2
+        contract: sesame.execution-adapter/2
         consumer: host
         configSchema:
           type: object
@@ -2421,13 +3751,15 @@ x-sesame:
           required: []
           additionalProperties: false
         operations:
-          identity: mt5_execution_identity
-          snapshot: mt5_execution_snapshot
-          prepare: mt5_execution_prepare
-          submit: mt5_execution_submit
-          recover: mt5_execution_recover
-          command: mt5_execution_command
-          cancel: mt5_execution_cancel
+          identity: mt5_execution_v2_identity
+          snapshot: mt5_execution_v2_snapshot
+          check: mt5_execution_v2_check
+          submit: mt5_execution_v2_submit
+          modify: mt5_execution_v2_modify
+          cancel: mt5_execution_v2_cancel
+          recover: mt5_execution_v2_recover
+          protect: mt5_execution_v2_protect
+          subscribeQuotes: mt5_execution_v2_subscribeQuotes
     knowledge:
       - id: reference-0
         path: instructions.md
@@ -2647,7 +3979,14 @@ x-sesame:
           additionalProperties: false
         operations:
           handle: beforeRunRelease
-    stateCollections: []
+    stateCollections:
+      - name: execution-v2-operations
+        schemaVersion: "1"
+        mode: document
+        access: private
+        schema:
+          type: object
+          additionalProperties: true
     artifactSchemas:
       - id: resource
         kind: resource

@@ -181,11 +181,19 @@ test('service disposal closes quote and bar polling together and invalidates eve
   await assert.rejects(service.account.snapshot({account:accountRef(config)},{bindingId:'account'}),{code:'CONNECTION_CHANGED'});
   await Promise.all([quotes.close(),bars.close()]);assert.equal(calls,stoppedAt);
 });
-test('unverified native order/fill time rejects normalized contracts; raw day-only reads remain available',async t=>{
- const {host,config}=await fixture(t);let calls=0;const service=createService(host,{platform:'win32',request:async()=>{calls++;return receipt({items:[{order_id:'9007199254740993',order_time:'93001'}],coverage:{scope:'current_trading_day',complete_history:false}})}});t.after(()=>service.dispose());
- assert.equal(descriptors[1].capabilities.includes('orders.query'),false);assert.equal(descriptors[1].capabilities.includes('fills.query'),false);
- for(const method of ['queryOrders','queryFills'])await assert.rejects(service.account[method]({account:accountRef(config),page:{limit:1}}),{code:'UNSUPPORTED_CAPABILITY'});
- assert.equal(calls,0);const raw=await service.native('orders',{});assert.equal(raw.items[0].order_time,'93001');assert.equal(raw.coverage.complete_history,false);
+test('only attributable current-day orders and fills enter normalized queries; ambiguous native clocks retain explicit gaps',async t=>{
+ const {host,config}=await fixture(t), common={account_id:config.account_id,stock_code:'600000.SH',order_type:'23',order_id:'9007199254740993'};
+ const ord={...common,order_status:'50',order_time:'1700000000',price_type:'11',is_fixed_price:true,price:'10',order_volume:'200',traded_volume:'100'};
+ const deal={...common,traded_id:'f-123',traded_time:'1700000000000',traded_price:'10',traded_volume:'100'};
+ const service=createService(host,{platform:'win32',request:async({action})=>receipt({items:action==='orders'?[ord,{...ord,order_id:'200',order_time:'93001'}]:[deal],coverage:{scope:'current_trading_day',complete_history:false}})});t.after(()=>service.dispose());
+ assert.ok(descriptors[1].capabilities.includes('orders.query')&&descriptors[1].capabilities.includes('fills.query'));
+ await bind(service,'account');const q={account:accountRef(config),page:{limit:10}},ctx={bindingId:'account'};
+ const orders=await service.account.queryOrders({...q,scope:'working'},ctx);assert.equal(orders.data.items[0].nativeId.value,ord.order_id);
+ assert.equal(orders.data.items[0].createdAt.unixMs,1700000000000);assert.equal(orders.nativeCoverage.omitted_rows,1);assert.equal(orders.nativeCoverage.complete_history,false);
+ assert.ok(orders.meta.warnings.some(w=>w.code==='UNVERIFIED_NATIVE_ROWS'));
+ const fills=await service.account.queryFills({...q,orderIds:[ord.order_id]},ctx);assert.equal(fills.data.items[0].nativeId,deal.traded_id);
+ assert.equal(fills.data.items[0].fees.status,'unknown');assert.equal(fills.data.items[0].nativeOrderId.value,ord.order_id);
+ const raw=await service.native('orders',{});assert.equal(raw.items[1].order_time,'93001');assert.equal(raw.coverage.complete_history,false);
  for(const status of ['51','52'])assert.equal(orderStatus(status),'cancel_pending');
 });
 test('explicit trading intents persist before transport, reuse exact results and never replay unknown outcomes',async t=>{

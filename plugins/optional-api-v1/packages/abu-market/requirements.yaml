@@ -1,0 +1,11 @@
+goal: 从固定行情计算指标、趋势、价格结构、波动和同期收益相似性。 保留可修改的研究基线及其固定输入与结果。
+acceptance:
+  discovery:
+    case: abu-market-discovery
+    tools:
+      - abu_indicators_analyze
+      - abu_trend_analyze
+      - abu_price_structure_analyze
+      - abu_volatility_analyze
+      - abu_similarity_analyze
+    resource: skills/abu-market/SKILL.md

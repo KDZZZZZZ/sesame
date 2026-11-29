@@ -1,0 +1,21 @@
+id: strategy-dev-single-strategy-fast-path
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: 单策略快车道
+  - step: 0
+    pointer: /instructions
+    contains: 禁止抓取券商官网
+  - step: 0
+    pointer: /instructions
+    contains: native-ea
+  - step: 0
+    pointer: /instructions
+    contains: order_intent
+  - step: 0
+    pointer: /instructions
+    contains: backtrader_program_step

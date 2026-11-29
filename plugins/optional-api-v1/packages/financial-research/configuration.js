@@ -3,17 +3,21 @@ import { records } from './records.js';
 import { CONFIG_FIELDS, CREDENTIAL_FIELDS } from './schema.js';
 import { SOURCE_KINDS } from './sources.js';
 
-const DEFAULTS = Object.freeze({ fmp_key_env: 'FMP_API_KEY', fred_key_env: 'FRED_API_KEY', sec_user_agent_env: 'SEC_USER_AGENT', reddit_token_env: 'REDDIT_ACCESS_TOKEN', reddit_user_agent_env: 'REDDIT_USER_AGENT' });
-export const SOURCE_CREDENTIAL_FIELDS = Object.freeze({ sec: ['sec_user_agent_env'], fmp: ['fmp_key_env'], fred: ['fred_key_env'], reddit: ['reddit_token_env', 'reddit_user_agent_env'], cftc: [] });
+const DEFAULTS=Object.freeze({fmp_key_env:'FMP_API_KEY',sec_user_agent_env:'SEC_USER_AGENT'});
+const HOST_FIELDS=Object.freeze({fmp_key_env:'SESAME_FINANCIAL_FMP_API_KEY',sec_user_agent_env:'SESAME_FINANCIAL_SEC_USER_AGENT'});
+export const SOURCE_CREDENTIAL_FIELDS=Object.freeze({sec:['sec_user_agent_env'],fmp:['fmp_key_env']});
 
 const fail = (condition, message, code = 'INVALID_ARGUMENT') => { if (!condition) throw Object.assign(new Error(message), { code }); };
 
 // Credential values remain in host configuration; private plugin records contain
 // only environment-variable names. This module never contacts remote sources.
 export function createConfiguration(host, { now = Date.now, env = process.env } = {}) {
-  const config = () => ({ ...DEFAULTS, ...records(host).get('research_config', 'default', true)?.values });
+  const config = () => {
+    const saved=records(host).get('research_config','default',true)?.values;
+    return Object.fromEntries(CONFIG_FIELDS.map(field=>[field,saved?.[field]??DEFAULTS[field]]));
+  };
   const credential = field => {
-    const value = env[config()[field]];
+    const value = env[HOST_FIELDS[field]] || env[config()[field]];
     fail(typeof value === 'string' && value.trim().length > 0 && !/[\r\n]/.test(value), 'A required source environment variable is unavailable.', 'SOURCE_CREDENTIAL_MISSING');
     return value.trim();
   };
@@ -36,13 +40,13 @@ export function createConfiguration(host, { now = Date.now, env = process.env } 
       fail(command_id === undefined || typeof command_id === 'string' && /^[A-Za-z0-9_-]{16,128}$/.test(command_id), 'command_id requires 16–128 letters, digits, underscores or hyphens.');
       for (const value of Object.values(mapping)) fail(typeof value === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(value), 'The *_env fields require environment-variable names; put source values in credentials.');
       const settings = { ...config(), ...mapping };
+      fail(new Set(Object.values(settings)).size === Object.keys(settings).length, 'Different source credentials require separate environment-variable names.');
       if (credentials !== undefined) {
-        fail(credentials && typeof credentials === 'object' && !Array.isArray(credentials) && Object.keys(credentials).length > 0 && Object.keys(credentials).every(key => Object.hasOwn(CREDENTIAL_FIELDS, key)), 'credentials supports fmp_api_key, fred_api_key, sec_user_agent, reddit_access_token and reddit_user_agent.');
+        fail(credentials && typeof credentials === 'object' && !Array.isArray(credentials) && Object.keys(credentials).length > 0 && Object.keys(credentials).every(key => Object.hasOwn(CREDENTIAL_FIELDS, key)), 'credentials supports fmp_api_key and sec_user_agent.');
         const changes = {};
         for (const [key, value] of Object.entries(credentials)) {
           fail(value === null || typeof value === 'string' && value.trim().length > 0 && value.length <= 8192 && !/[\r\n\0]/.test(value), 'Each credential must be a nonempty single-line value of at most 8192 characters or null to remove it.');
-          const name = settings[CREDENTIAL_FIELDS[key]], normalized = value === null ? null : value.trim();
-          fail(!Object.hasOwn(changes, name) || changes[name] === normalized, 'Different source credentials cannot overwrite the same environment-variable name.');
+          const name = HOST_FIELDS[CREDENTIAL_FIELDS[key]], normalized = value === null ? null : value.trim();
           changes[name] = normalized;
         }
         signal?.throwIfAborted();

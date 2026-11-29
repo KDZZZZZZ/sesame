@@ -19,13 +19,13 @@
 
 `instructions` 给出相关能力、因果明确的原则与约束，`objective` 给出可核验目标；不要让子任务重新猜测已经知道的输入或依赖。`allowedCalls` 使用 `{pluginId,capabilityId}`，其中 `capabilityId` 是局部 ID，例如 `{pluginId:"sesame/data-access",capabilityId:"data_query"}`。每个 Agent 自动拥有 host_runs_read / host_runs_wait / host_runs_interrupt / host_resources_read 四项基础能力；`allowedCalls:[]` 不授予业务工具、再次委派、恢复或取消权限。
 
-委派子任务读取固定资料或网页时，在 `instructions` 中明确要求：先列出回答问题所需的全部字段；**已经知道位置且互不依赖的字段，在同一轮并行读取**，只有依赖上一轮输出才能定位的字段才顺序读取；遇到大型 HTML/文本资源时务必在 `allowedCalls` 中授予 `extract_webpage` 或脚本解析工具，并在所需字段覆盖后立即交付，来源未给出的值标为未知。
+委派子任务读取固定资料或网页时，在 `instructions` 中明确要求：先列出回答问题所需的全部字段；**已经知道位置且互不依赖的字段，在同一轮并行读取**，只有依赖上一轮输出才能定位的字段才顺序读取；遇到大型 HTML/文本资源时务必在 `allowedCalls` 中授予 `{pluginId:"sesame/web-sources",capabilityId:"sources_extract"}` 读取冻结的 HTML；按实际格式授予其他解析工具，并在所需字段覆盖后立即交付，来源未给出的值标为未知。
 
 `plugins` 只选择知识，不授予工具；工具所属插件会自动加入。选中包的 SKILL 入口正文直接可见，方法参考文件通过获授的 plugin_read 按需读取。纯知识无须虚构执行结果，未选中或被禁用的包不能借读取或再次委派加载。
 
 `model` 省略时复用宿主配置，显式选择需使用 `host#models` 返回的 `{provider,id,configurationDigest}`。需要幂等操作标识时，通过 `host.capabilities.invoke`（工具 `host_capabilities_invoke`）向 `host.agent.run` 传递 `input` 和 `operationId`；不要把 `operationId` 塞入 Agent 任务输入或以新 ID 重启未确认的动作。
 
-研究阶段、数据量大或复杂的分析任务，以及明确要求报告或指定报告路径的任务，必须传 `output:{type:"report",space:"research",path:"comparison.html"}`，也可用 `space:"strategy"`。工作流调用将同样的交付声明放入宿主调用选项 `task.output`。这是该 Run 的报告交付位置，正文标题由最终报告内容决定；宿主自动创建缺失父目录。单文件报告直接使用文件路径，不另包一层任务目录。直接父 Run 已绑定报告且本子任务负责共同交付时，可用 `output:{type:"report",target:"parent"}` 复用该文件。日常问答和其他不需要报告的简单任务可省略 `output` 或使用 `{type:"none"}`；这不适用于应交付报告的研究或复杂分析。已绑定 none 却需要交付报告时向所属 Agent 报告不匹配，不自行改绑定。
+研究阶段、数据量大或复杂的分析任务，以及明确要求报告或指定报告路径的任务，必须传 `output:{type:"report",space:"research"|"strategy",path:"项目/主题.html"}`（`strategy` 专用于**可交易的策略报告**，含可执行规则/SVL、回测与参数优化；`research` 用于市场/宏观/事件研判、账户 IPS/委托书、探索性研究与交易复盘；路径不嵌套 `reports/` 目录）。工作流调用将同样的交付声明放入宿主调用选项 `task.output`。这是该 Run 的报告交付位置，正文标题由最终报告内容决定；宿主自动创建缺失父目录。单文件报告直接使用文件路径，不另包一层任务目录。直接父 Run 已绑定报告且本子任务负责共同交付时，可用 `output:{type:"report",target:"parent"}` 复用该文件。日常问答和其他不需要报告的简单任务可省略 `output` 或使用 `{type:"none"}`；这不适用于应交付报告的研究或复杂分析。已绑定 none 却需要交付报告时向所属 Agent 报告不匹配，不自行改绑定。
 
 报告负责 Agent 的 `allowedCalls` 需包含实际写作、发布与核验能力。现有组合为 `sesame/reports` 的 `components_list`、`components_describe`、`components_show`、`report_check`、`report_read`，`sesame/workspace` 的 `read`、`write`、`edit`，读取固定数据的 `sesame/data-access#data_read` 和读取设计/方法资料的 `sesame/plugin-manager#plugin_read`；按 `{pluginId,capabilityId}` 逐项授予。绑定 output 只声明交付位置，不自动授予工具。直接 components_show({target:"report",content:{kind:"document",sections:[...]},...}) 发布；不清楚组件时才查目录或说明，不增加模板步骤。Research 与专业知识负责调查和内容，Reports 只管统一视觉。发布后核验精确修订的实际 rendered 回执和最终文件路径。
 
@@ -65,7 +65,7 @@
 }
 ```
 
-这是基础能力组合；需要数值计算、额外来源或原生回测时，把对应的真实能力一并授予，不能把缺少能力留给子 Agent 猜。回测/策略报告按任务使用 `space:"strategy"`。
+这是基础能力组合；需要数值计算、额外来源或原生回测时，把对应的真实能力一并授予，不能把缺少能力留给子 Agent 猜。可交易的策略报告（可执行规则/SVL、策略回测与参数优化）使用 `space:"strategy"`，其余研究、IPS 与复盘使用 `space:"research"`。
 
 收到受理结果后保存其真实 `run.id`。独立阶段可以继续创建；有依赖时先读取该 Run 的 completed 输出，再将实际结果和固定成果引用放入下一任务的 `input`。`host_agent_run` 没有 `dependsOn`、`nodes`、`edges` 等任务字段，不能用未声明参数表达自动调度。
 

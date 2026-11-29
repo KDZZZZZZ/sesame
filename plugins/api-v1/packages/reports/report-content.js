@@ -27,6 +27,12 @@ function valueTone(tone, value, path, tonePath) {
 }
 export const reportStyles = Object.freeze({ layouts: ['document'] });
 
+function metricDisplayWidth(value) {
+  let width = 0;
+  for (const char of String(value ?? '').trim()) width += /[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(char) ? 2 : 1;
+  return width;
+}
+
 function renderMetrics(items, path, opening = false) {
   list(items, 12);
   return `<dl class="report-metrics${opening ? ' report-highlights' : ''}"${opening ? ` data-count="${items.length}"` : ''}>${items.map((item, index) => {
@@ -38,7 +44,9 @@ function renderMetrics(items, path, opening = false) {
         check(typeof item.value !== 'string' || item.value.trim(), `${path}/${index}/value: Opening key result needs a nonempty value`);
       }
       const tone = valueTone(item.tone, item.value, `${path}/${index}/value`, `${path}/${index}/tone`);
-      return `<div class="report-metric"${tone ? ` data-tone="${tone}"` : ''}><dt>${e(item.label)}</dt><dd>${e(item.value)}</dd></div>`;
+      const width = opening ? metricDisplayWidth(item.value) : 0;
+      const size = opening ? (width > 20 ? 'sm' : width > 10 ? 'md' : '') : '';
+      return `<div class="report-metric"${tone ? ` data-tone="${tone}"` : ''}${size ? ` data-size="${size}"` : ''}><dt>${e(item.label)}</dt><dd>${e(item.value)}</dd></div>`;
     } catch (error) {
       if (!error.message.startsWith('/input/')) error.message = `${path}/${index}: ${error.message}`;
       throw error;
@@ -171,7 +179,12 @@ export async function renderStructuredReport(host, args, signal) {
       check(extraData.every(item=>object(item)&&Object.keys(item).every(key=>['property','data_id'].includes(key))&&item.property==='nodes'&&bindings.some(binding=>binding.id===item.data_id)),'Extra chart data must be a declared nodes binding');
       check(extraData.length<=1&&!(extraData.length&&row.nodes),'Choose one fixed nodes input');
       const id=`content-chart-${charts.length+1}`;
-      charts.push({id,scope:context.scope,filter:row.filter,optionControls:row.option_controls,title:row.title??row.kind,kind:row.kind,columns:row.columns,options:{height:style.tokens.chart_height,...row.options??{}},...(row.rows?{rows:row.rows}:{dataId:row.data_id}),...(row.nodes?{nodes:row.nodes}:{}),...(extraData.length?{chartData:extraData}:{})});
+      const explicitHeight = row.options?.height !== undefined || style.hasCustomChartHeight;
+      const adaptiveKind = row.kind === 'hbar' || row.kind === 'bar';
+      const chartOptions = adaptiveKind && !explicitHeight
+        ? { ...row.options??{} }
+        : { height:style.tokens.chart_height, ...row.options??{} };
+      charts.push({id,scope:context.scope,filter:row.filter,optionControls:row.option_controls,title:row.title??row.kind,kind:row.kind,columns:row.columns,options:chartOptions,...(adaptiveKind && !explicitHeight ? {defaultHeight:style.tokens.chart_height} : {}),...(row.rows?{rows:row.rows}:{dataId:row.data_id}),...(row.nodes?{nodes:row.nodes}:{}),...(extraData.length?{chartData:extraData}:{})});
       const heading = row.title && !isDuplicateText(row.title,context.titles) ? `<figcaption class="kit-chart-head"><strong>${e(row.title)}</strong></figcaption>` : '';
       return `<figure class="kit-chart">${heading}<div id="${id}" class="module-chart-plot"></div></figure>`;
     }

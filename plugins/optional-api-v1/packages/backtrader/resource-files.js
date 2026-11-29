@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 export async function readArtifact(host,ref) {return {ref,manifest:await host.resources.read(ref,{part:'manifest'})};}
 export async function readEntry(host,ref,entry,maxBytes=32*1024*1024) {
  const parts=[];let offset=0;
- do {const value=await host.resources.read(ref,{part:'content',entry,offset,length:256*1024,encoding:'base64'});if(value.total>maxBytes)throw new Error('Artifact entry exceeds declared read budget');parts.push(Buffer.from(value.content,'base64'));offset=value.nextOffset;if(offset!==undefined&&value.length===0)throw new Error('Artifact read made no progress');}while(offset!==undefined);
+ do {
+  const value=await host.resources.read(ref,{part:'content',entry,offset,length:256*1024,encoding:'base64'});
+  const bytes=Buffer.from(value.content,'base64');
+  if(value.total>maxBytes||offset+bytes.length>maxBytes)throw new Error('Artifact entry exceeds declared read budget');
+  parts.push(bytes);
+  if(value.nextOffset!==undefined&&(value.nextOffset!==offset+bytes.length||!bytes.length))throw new Error('Artifact read did not advance contiguously');
+  offset=value.nextOffset;
+ }while(offset!==undefined);
  return Buffer.concat(parts);
 }
 export async function publishFiles(host,{operationId,kind,content,files={},dependencies=[],provenance,artifactId,expectedRevision},signal) {

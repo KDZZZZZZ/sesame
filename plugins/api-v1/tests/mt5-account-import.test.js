@@ -83,7 +83,9 @@ test('credential ingress remains explicit, main-user-only, expiring and safe on 
   await assert.rejects(importConfiguration(f.host, f.mt5, f.imports, f.request('msg_expire')), { code: 'mt5_import_expired' });
   assert.deepEqual(f.imports.pending(), []);
   assert.equal(f.official.settings().account.password_configured, false);
-  await assert.rejects(updateConfiguration(f.host, f.mt5, { command_id: 'ordinary_password_denied', expected_version: 1, changes: { account: { password: 'private-secret' } } }), error => !error.message.includes('private-secret'));
+  const delegated = { ...f.host, context: { ...f.host.context, kind: 'subagent' } };
+  await assert.rejects(updateConfiguration(delegated, f.mt5, { command_id: 'delegated_password_denied', expected_version: 1, changes: { account: { password: 'private-secret' } } }),
+    error => error.status === 403 && !error.message.includes('private-secret'));
   assert.doesNotMatch(JSON.stringify(f.store.events), /private-secret/);
 });
 
@@ -126,14 +128,26 @@ test('same import command queued by plugin lock reuses receipt after reference r
   assert.deepEqual(f.imports.pending(), []); assert.equal(f.store.list('configuration_change').length, 1);
 });
 
-test('conflicting multipart credentials fail before persistence and tool metadata remains credential-free', async t => {
+test('conflicting multipart credentials fail before persistence and only the configuration writer accepts write-only credentials', async t => {
   const f = await setup(t), config = password => JSON.stringify({ mt5Account: { login: '700123', server: 'Fixture-Demo', password } });
   assert.throws(() => f.prepare('msg_conflict', [config('first-private'), config('second-private')]), error => error.code === 'mt5_account_import_invalid' && !/first-private|second-private/.test(error.message));
   assert.deepEqual(f.imports.pending(), []); assert.deepEqual(f.store.list('message'), []);
   const capabilities = createCapabilities(f.host, f.mt5, f.imports), declared = readPackageDirectory(new URL('../../optional-api-v1/packages/mt5/', import.meta.url)).capabilities;
-  const schemas = capabilities.map(capability => {
+  const credentialFields = [];
+  for (const capability of capabilities) {
     const entry = declared.capabilities.find(item => item.binding.name === capability.name); assert.ok(entry);
-    assert.equal(typeof capability.execute, 'function'); return entry.inputSchema;
-  });
-  assert.doesNotMatch(JSON.stringify(schemas), /password|token|Authorization/);
+    assert.equal(typeof capability.execute, 'function');
+    function inspect(schema) {
+      if (!schema || typeof schema !== 'object') return;
+      for (const [key, value] of Object.entries(schema.properties ?? {})) {
+        if (!['password', 'token', 'Authorization'].includes(key)) continue;
+        assert.equal(capability.name, 'mt5_update_configuration');
+        assert.equal(value.writeOnly, true);
+        credentialFields.push(key);
+      }
+      Object.values(schema).forEach(inspect);
+    }
+    inspect(entry.inputSchema);
+  }
+  assert.deepEqual(credentialFields.sort(), ['password', 'password', 'token', 'token', 'token']);
 });

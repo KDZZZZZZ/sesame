@@ -1,0 +1,39 @@
+name: optimizer_routing_rules
+title: optimizer_routing_rules
+description: 读取场景到专属插件的路由规则表，并可附带草稿或已装插件的工作流步骤工具映射
+inputSchema:
+  type: object
+  properties:
+    scenario:
+      type: string
+      minLength: 1
+    draft:
+      type: string
+      minLength: 1
+  required: []
+  additionalProperties: false
+outputSchema:
+  type: object
+  additionalProperties: true
+annotations: {}
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Inspect the recorded diagnostic before retrying.
+x-sesame:
+  kind: function
+  consumers:
+    - agent
+  execution: immediate
+  effects:
+    - read
+  usage:
+    purpose: 查看各业务场景应使用的专属插件、禁绕行规则及工作流声明的工具映射
+    inputs: scenario (可选), draft (可选)
+    outputs: 返回场景路由表、当前会话已装插件状态与工作流步骤工具映射。
+    prerequisites: []
+    limitations:
+      - 只读取规则定义、已授权的插件清单与本地草稿工作流。
+  binding:
+    type: native
+    name: optimizer_routing_rules

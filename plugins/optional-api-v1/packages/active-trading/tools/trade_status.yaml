@@ -1,0 +1,83 @@
+{
+  "name": "trade_status",
+  "title": "交易回执与对账",
+  "description": "Read plan state, order receipts and protection status. Set reconcile=true to query the broker using the original operation identity.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "binding_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "receipt_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "order_ref": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "plan_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "reconcile": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "binding_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Trading operation failed.",
+      "recovery": "Inspect the original durable status and its evidence with trade_status."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read",
+      "plugin.state.write",
+      "external-trading"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "trade_status"
+    },
+    "usage": {
+      "purpose": "Read plan state, order receipts and protection status. Set reconcile=true to query the broker using the original operation identity.",
+      "inputs": "Use declared fields and exact IDs/revisions returned by trade_bind, trade_account, or trade_plan. All active order prices must be explicit decimal strings; market orders are forbidden.",
+      "outputs": "Returns broker acceptance, filled/remaining quantities, protection state and coverage gaps.",
+      "prerequisites": [
+        "An enabled broker adapter, the owning main conversation, and confirmed account IPS risk rules for risk-increasing execution."
+      ],
+      "limitations": [
+        "Market orders are forbidden. Turning off the conversation auto-trading switch immediately blocks new entries while keeping protection, cancellations and limit exits available."
+      ]
+    }
+  }
+}

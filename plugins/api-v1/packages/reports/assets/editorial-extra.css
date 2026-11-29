@@ -2,24 +2,24 @@
 html{scrollbar-color:var(--scrollbar-color);scrollbar-width:thin}
 
 /* Optional data-unit and linked-record charts; they use the same report palette. */
-:root{--report-paper:var(--surface-secondary);--report-ink:var(--foreground);--report-muted:var(--muted);--report-line:var(--border);--report-accent:var(--chart-series-1);--report-negative:var(--danger);--report-tint:var(--selection);--report-sans:var(--sans);--report-mono:var(--mono)}
+:root{--report-paper:var(--surface-secondary);--report-ink:var(--foreground);--report-muted:var(--muted);--report-line:var(--border);--report-accent:var(--chart-series-1);--report-negative:var(--danger);--report-tint:var(--selection);--report-reading:var(--reading-font,var(--report-default-reading-font));--report-sans:var(--report-ui-sans,'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei UI',sans-serif);--report-mono:var(--report-ui-mono,ui-monospace,'Cascadia Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace)}
 /* Report data roles only. Page backgrounds and trading/status colors stay in the host theme. */
 :root {
   --report-data: var(--chart-series-1);
   --report-context: var(--chart-series-2);
-  --report-ramp-1: #7586c2;
-  --report-ramp-2: #546ab7;
-  --report-ramp-3: #334eac;
-  --report-ramp-4: #2c3f80;
-  --report-ramp-5: #253054;
+  --report-ramp-1: color-mix(in srgb, var(--report-accent) 48%, var(--report-paper));
+  --report-ramp-2: color-mix(in srgb, var(--report-accent) 74%, var(--report-paper));
+  --report-ramp-3: var(--report-accent);
+  --report-ramp-4: color-mix(in srgb, var(--report-accent) 82%, var(--report-ink));
+  --report-ramp-5: color-mix(in srgb, var(--report-accent) 64%, var(--report-ink));
   --report-accent: var(--report-data);
 }
 :root[data-theme="dark"] {
-  --report-ramp-1: #6683d9;
-  --report-ramp-2: #8098e0;
-  --report-ramp-3: #9bb3ff;
-  --report-ramp-4: #b4c5ff;
-  --report-ramp-5: #d3ddff;
+  --report-ramp-1: color-mix(in srgb, var(--report-accent) 62%, var(--report-paper));
+  --report-ramp-2: color-mix(in srgb, var(--report-accent) 82%, var(--report-paper));
+  --report-ramp-3: var(--report-accent);
+  --report-ramp-4: color-mix(in srgb, var(--report-accent) 76%, var(--report-ink));
+  --report-ramp-5: color-mix(in srgb, var(--report-accent) 52%, var(--report-ink));
 }
 /* Alternate blue with theme-opposite neutral steps for category comparisons. */
 :root{--chart-series-2:#343434;--chart-series-4:#626262;--chart-series-6:#929292}
@@ -48,7 +48,7 @@ html[data-report-layout="unified"] .report-metric dd{color:var(--report-accent)}
 html[data-report-layout="unified"] .report-metric small{display:block;margin-top:8px;color:var(--report-muted);font-size:12px;line-height:1.6}
 .report-group{display:grid;gap:24px 36px;margin:24px 0}.report-group>div{min-width:0}.report-group-columns{grid-template-columns:repeat(var(--report-columns,2),minmax(0,1fr))}.report-group-stack{grid-template-columns:1fr}
 .report-judgment{margin:24px 0 30px}.report-judgment>p{font-size:clamp(22px,2.4vw,30px);font-weight:550;line-height:1.5;margin:0;max-width:38ch;text-wrap:pretty}.report-judgment>small{display:block;color:var(--report-muted);font-size:14px;margin-top:12px;line-height:1.7;max-width:72ch}
-.report-reasoning-steps{list-style:none;counter-reset:reason;display:grid;gap:18px;padding:0;margin:28px 0}.report-reasoning-steps li{counter-increment:reason;display:grid;grid-template-columns:24px 1fr;gap:12px;line-height:1.65}.report-reasoning-steps li::before{content:counter(reason,decimal-leading-zero);color:var(--report-accent);font-size:12px;padding-top:3px;font-variant-numeric:tabular-nums}
+.report-reasoning-steps{list-style:none;display:grid;gap:14px;padding:0;margin:24px 0}.report-reasoning-steps li{display:block;line-height:1.65}
 .report-range,.report-scores figure{margin:24px 0;min-width:0}.report-range figcaption,.report-scores figcaption{display:flex;justify-content:space-between;gap:20px;align-items:baseline;font-size:14px}.report-range strong,.report-scores strong{font-size:20px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--report-accent)}
 .report-range-track{position:relative;height:6px;margin:24px 6px 12px;border-radius:4px;background:var(--report-line)}.report-range-track>span{position:absolute;top:-5px;width:4px;height:16px;transform:translateX(-50%);background:var(--report-accent);border-radius:2px}.report-range-ends{display:flex;justify-content:space-between;color:var(--report-muted);font-size:12px;font-variant-numeric:tabular-nums}
 .report-scores{display:grid;grid-template-columns:repeat(var(--report-columns,2),minmax(0,1fr));gap:8px 36px}.report-scores meter{display:block;width:100%;height:8px;margin-top:15px;border:0;border-radius:4px;background:var(--report-line);appearance:none}.report-scores meter::-webkit-meter-bar{height:8px;background:var(--report-line);border:0;box-shadow:none}.report-scores meter::-webkit-meter-optimum-value{background:var(--report-accent);border-radius:4px}.report-scores meter::-moz-meter-bar{background:var(--report-accent)}
@@ -69,7 +69,7 @@ html[data-report-layout="unified"] .report-metric[data-tone="neutral"] dd{color:
 
 /* A text role owns its position and type scale across reports and answers.
    Context contains information needed to read the result, never a tiny footer. */
-.report [data-report-text]:is([data-report-text="body"],[data-report-text="context"]){font-family:var(--report-sans);font-size:var(--report-body-size,15px);font-weight:400;line-height:1.7;color:var(--report-ink);margin:10px 0;overflow-wrap:anywhere}
+.report [data-report-text]:is([data-report-text="body"],[data-report-text="context"]){font-family:var(--report-reading);font-size:var(--report-body-size,15px);font-weight:400;line-height:1.7;color:var(--report-ink);margin:10px 0;overflow-wrap:anywhere}
 .report [data-report-text="legend"],.report [data-report-text="evidence"]{font-family:var(--report-sans);font-size:max(13px,calc(var(--report-body-size,15px) - 1px));line-height:1.6;color:var(--report-muted);overflow-wrap:anywhere}
 .report-metric>[data-report-text="context"]{display:block;margin-top:8px}
 .report .sc-chart-reading{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}

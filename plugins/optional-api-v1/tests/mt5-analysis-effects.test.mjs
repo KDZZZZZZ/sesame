@@ -10,10 +10,8 @@ const manifest = readPackageDirectory(new URL('../packages/mt5/', import.meta.ur
 const definitions = new Map(manifest.capabilities.map(cap => [cap.id, cap]));
 const routing = Object.create(MT5Official.prototype);
 const writes = [
-  ['python', 'order_send', 'mt5_trade', 'external-trading'],
   ['python', 'initialize', 'mt5_trade', 'native-connection'],
   ['python', 'login', 'mt5_trade', 'native-connection'],
-  ['terminal', 'trade_close_single_position', 'mt5_trade', 'external-trading'],
   ['terminal', 'chart_add_expert', 'mt5_trade', 'external-strategy-operation'],
   ['terminal', 'chart_add_script', 'mt5_trade', 'external-strategy-operation'],
   ['terminal', 'chart_open', 'mt5_trade', 'external-strategy-operation'],

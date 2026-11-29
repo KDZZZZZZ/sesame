@@ -21,31 +21,38 @@ test('search is a supported functional category while unknown categories remain 
 
 test('task responsibility groups guides with workflows and knowledge with reusable analysis independently of implementation', () => {
   const byId = Object.fromEntries(buildInventory().packages.map(item => [item.id, item]));
-  for (const name of ['ict', 'price-action', 'abu-trend', 'auto-factor-mining', 'strategy-authoring', 'market-data-parser']) {
+  for (const name of ['ict', 'price-action', 'auto-factor-mining', 'strategy-authoring']) {
     assert.equal(byId[`sesame/${name}`].functionalCategory, 'analysis', name);
   }
-  for (const name of ['investment-research', 'strategy-development', 'trading-decision', 'portfolio-execution', 'judgment-evolution', 'kurumi-replay', 'ultra', 'deep-reasoning']) {
+  for (const name of ['investment-research', 'strategy-development', 'active-trading', 'judgment-evolution', 'kurumi-replay', 'ultra', 'deep-reasoning']) {
     assert.equal(byId[`sesame/${name}`].functionalCategory, 'business', name);
   }
-  for (const name of ['mt5', 'qmt', 'binance', 'backtrader', 'vnpy', 'data-access', 'quantskills-catalog']) {
+  for (const name of ['mt5', 'qmt', 'binance', 'news-stream', 'backtrader', 'vnpy', 'data-access', 'quantskills-catalog']) {
     assert.equal(byId[`sesame/${name}`].functionalCategory, 'integration', name);
   }
-  for (const name of ['web-sources', 'rss-collect', 'web-extract', 'financial-research']) {
-    assert.equal(byId[`sesame/${name}`].functionalCategory, 'search', name);
-    assert.equal(byId[`sesame/${name}`].category, 'data', 'search navigation preserves the legacy category');
-    assert.equal(byId[`sesame/${name}`].distribution, 'optional');
+  const web = byId['sesame/web-sources'];
+  assert.equal(web.functionalCategory, 'search');
+  assert.equal(web.category, 'data');
+  assert.equal(web.distribution, 'optional');
+  assert.equal(web.version, '4.0.0');
+  assert.deepEqual(web.tools.toSorted(), ['sources_channels', 'sources_extract', 'sources_fetch', 'sources_query', 'sources_search']);
+  assert.deepEqual(web.hostContributions.sources.map(({ id, contract, operations }) => [id, contract, operations.query]),
+    [['http', 'sesame.rows/1', 'http_query'], ['evidence', 'sesame.rows/1', 'sources_evidence_query']]);
+  assert.deepEqual(web.permissions.scopes, []);
+  const { exclude } = JSON.parse(readFileSync(join(root, '../optional-api-v1/bundle-profile.json')));
+  assert.equal(exclude.filter(name => name.startsWith('abu-')).length, 17);
+  for (const name of exclude) {
+    assert.equal(byId[`sesame/${name}`], undefined, name);
+    assert.ok(!Object.hasOwn(policy, name), name);
   }
-  assert.deepEqual(byId['sesame/rss-collect'].hostContributions.sources, [], 'feed parsing does not acquire a source');
-  assert.deepEqual(byId['sesame/web-extract'].hostContributions.sources, [], 'HTML parsing does not acquire a source');
-  assert.deepEqual(byId['sesame/rss-collect'].implementationKinds, ['function']);
-  assert.deepEqual(byId['sesame/web-extract'].implementationKinds, ['function']);
+  assert.deepEqual(byId['sesame/news-stream'].hostContributions.sources.map(({ id, contract }) => [id, contract]), [['feed', 'sesame.news/1']]);
+  assert.deepEqual(byId['sesame/news-stream'].implementationKinds, ['workflow', 'adapter']);
+  assert.deepEqual(byId['sesame/active-trading'].implementationKinds, ['service', 'workflow']);
   assert.deepEqual(byId['sesame/web-sources'].implementationKinds, ['adapter']);
-  assert.deepEqual(byId['sesame/financial-research'].implementationKinds, ['adapter']);
   for (const name of ['canvas-control', 'reports']) assert.equal(byId[`sesame/${name}`].functionalCategory, 'presentation', name);
   for (const name of ['configuration', 'plugin-manager', 'workspace', 'memory', 'orchestration', 'user-guide']) assert.equal(byId[`sesame/${name}`].functionalCategory, 'platform', name);
   assert.deepEqual(byId['sesame/ict'].implementationKinds, ['knowledge']);
   assert.deepEqual(byId['sesame/auto-factor-mining'].implementationKinds, ['function']);
-  assert.deepEqual(byId['sesame/abu-trend'].implementationKinds, ['function']);
 });
 
 test('each included package has its declared catalog text and supported classification', () => {
@@ -88,20 +95,27 @@ test('inventory projects current declared abilities and versions, including rese
   assert.ok(inventory.packages.find(item => item.id === 'sesame/investment-research').tools.includes('investment_research_ask'));
 });
 
-test('ABU navigation covers every real capability, including both independent trade-result computations', () => {
+test('ABU navigation and reviewed policy cover the four official domains and their 18 public tools', () => {
   const entries = JSON.parse(readFileSync(join(root, '../optional-api-v1/abu-plugins.json')));
   const actual = buildInventory().packages.filter(item => item.id.startsWith('sesame/abu-'));
-  assert.equal(entries.length, 17);
+  assert.deepEqual(entries.map(entry => entry.directory).sort(), ['abu-market', 'abu-ml', 'abu-risk-eval', 'abu-signals']);
   assert.equal(entries.reduce((count, entry) => count + entry.tools.length, 0), 18);
   assert.deepEqual(entries.map(entry => entry.id).sort(), actual.map(entry => entry.id).sort());
   for (const entry of entries) {
-    assert.equal(entry.tool, undefined, 'navigation must enumerate all capabilities rather than a one-tool assumption');
-    assert.deepEqual(entry.tools, actual.find(item => item.id === entry.id).tools);
-    const manifest = readPackageDirectory(join(root, '../optional-api-v1/packages', entry.directory)).manifest;
+    const domain = actual.find(item => item.id === entry.id);
+    assert.deepEqual(entry.tools.map(method => method.id), domain.tools);
+    assert.equal(domain.version, '1.0.0');
+    assert.equal(domain.distribution, 'optional');
+    assert.equal(domain.category, 'research');
+    assert.equal(domain.functionalCategory, 'analysis');
+    assert.deepEqual(domain.implementationKinds, ['function']);
+    const { manifest, catalog } = readPackageDirectory(join(root, '../optional-api-v1/packages', entry.directory));
     assert.equal(entry.title, manifest.title);
+    assert.deepEqual(policy[entry.directory], catalog);
   }
-  const diagnostics = actual.find(item => item.id === 'sesame/abu-trade-metrics');
-  assert.deepEqual(diagnostics.tools, ['abu_trade_metrics_analyze', 'abu_trade_results_audit']);
+  const diagnostics = actual.find(item => item.id === 'sesame/abu-risk-eval');
+  assert.deepEqual(diagnostics.tools, ['abu_position_sizing_analyze', 'abu_exit_rules_analyze',
+    'abu_trade_metrics_analyze', 'abu_trade_results_audit', 'abu_parameter_search_analyze']);
   assert.ok(!actual.some(item => item.tools.includes('abu_backtest_lab_analyze')));
 });
 
@@ -132,7 +146,7 @@ test('remediation version pairs exceed documented installed QA floors without re
 
 test('configuration readers and workflow probes explicitly declare truthful read-only effects', () => {
   for (const [name, id, effects] of [
-    ['financial-research', 'financial_research_status', ['state.read']],
+    ['web-sources', 'sources_channels', ['state.read']],
     ['trading-decision', 'trading_decision_workflow_dependencies', ['read']],
     ['auto-factor-mining', 'factor_configuration_read', ['read']],
   ]) {
@@ -142,9 +156,14 @@ test('configuration readers and workflow probes explicitly declare truthful read
     assert.equal(capability.execution, 'immediate');
     assert.deepEqual(capability.effects, effects, id);
     assert.deepEqual(capability.configurationRequirements ?? [], [], 'configuration reads/probes cannot require the configuration they inspect');
-    if (name === 'financial-research') {
-      assert.equal(declaration.configuration.fields.length, 5);
-      assert.ok(declaration.configuration.fields.every(field => field.binding.read === id));
+    if (name === 'web-sources') {
+      assert.deepEqual(capability.configurationRequirements, []);
+      assert.deepEqual(declaration.configuration.fields.map(field => field.id), ['fmp_api_key', 'sec_user_agent']);
+      assert.deepEqual(declaration.configuration.fields.map(field => field.binding), [
+        { type: 'environment', name: 'SESAME_FINANCIAL_FMP_API_KEY' },
+        { type: 'environment', name: 'SESAME_FINANCIAL_SEC_USER_AGENT' },
+      ]);
+      assert.ok(declaration.configuration.fields.every(field => field.schema.writeOnly));
     }
   }
 });
@@ -153,8 +172,8 @@ test('permission requests follow actual privileged ports, not category or native
   const expectedScopes = {
     orchestration:['workflows.navigate'], ultra: ['capabilities.compose'],
     'canvas-control': ['capabilities.compose'], configuration: ['application.configure'], 'data-access': ['capabilities.compose'], memory: ['workspace.messages.read'], 'plugin-manager': ['plugins.manage'], workspace: ['process.execute'],
-    'auto-factor-mining': ['capabilities.compose', 'process.execute'], backtrader: ['process.execute'], ccxt: ['process.execute'], 'financial-research': ['application.configure'], 'investment-research': ['capabilities.compose'], 'strategy-development': ['capabilities.compose', 'process.execute'],
-    'judgment-evolution': ['capabilities.compose', 'workspace.messages.read'], 'kurumi-replay': ['plugins.manage', 'workspace.messages.read'], 'market-data-parser': ['process.execute'], mt5: ['workspace.messages.read'], 'rss-collect': ['process.execute'], 'trading-decision': ['capabilities.compose'], vnpy: ['process.execute'], 'web-extract': ['process.execute'],
+    'auto-factor-mining': ['capabilities.compose', 'process.execute'], backtrader: ['process.execute'], ccxt: ['process.execute'], 'investment-research': ['capabilities.compose'], 'strategy-development': ['capabilities.compose', 'process.execute'],
+    'judgment-evolution': ['capabilities.compose', 'workspace.messages.read'], 'kurumi-replay': ['plugins.manage', 'workspace.messages.read'], mt5: ['workspace.messages.read'], vnpy: ['process.execute'],
   };
   const packages = buildInventory().packages, byId = new Map(packages.map(item => [item.id, item]));
   for (const item of packages) {
@@ -173,12 +192,19 @@ test('permission requests follow actual privileged ports, not category or native
   const reports = byId.get('sesame/reports');
   assert.deepEqual(reports.permissions.scopes, []);
   assert.deepEqual(reports.permissions.calls, ['host.artifacts.query', 'host.records.query', 'host.reports.publish', 'host.reports.describe']);
-  // Portfolio supports exactly the declared MT5/QMT adapter services, not any
-  // dynamically selected publisher. Raw SDK subprocesses are not host.exec.
-  const portfolio = byId.get('sesame/portfolio-execution');
-  assert.deepEqual(portfolio.permissions.scopes, []);
-  assert.equal(portfolio.permissions.calls.filter(call => typeof call === 'object').length, 14);
-  assert.deepEqual(portfolio.permissions.calls.filter(call => typeof call === 'string'), ['sesame/mt5#mt5_trading_pause']);
+  const trading = byId.get('sesame/active-trading').permissions;
+  assert.deepEqual(trading.scopes, ['capabilities.compose', 'process.execute']);
+  const brokers = ['sesame/mt5', 'sesame/qmt', 'sesame/binance'];
+  const operations = ['identity', 'snapshot', 'check', 'submit', 'modify', 'cancel', 'recover', 'protect', 'subscribeQuotes'];
+  assert.deepEqual(trading.calls.filter(call => typeof call === 'object'),
+    brokers.flatMap(pluginId => operations.map(operation => ({ pluginId, serviceId: 'execution-v2', operation }))));
+  assert.deepEqual(trading.calls.filter(call => typeof call === 'string'), [
+    'sesame/memory#memory_trading_context', 'sesame/backtrader#backtrader_program_step', 'sesame/strategy-authoring#strategy_decision',
+    'sesame/news-stream#news_inbox', 'sesame/news-stream#news_channels', 'sesame/news-stream#news_query',
+    'sesame/data-access#market_read', 'sesame/data-access#market_instruments',
+    'sesame/active-trading#active_plan_run', 'sesame/active-trading#active_account_maintain',
+    'host.runs.wait', 'host.resources.read', 'host.resources.create', 'host.resources.publish', 'sesame/data-access#data_snapshot', 'host.process.exec',
+  ]);
   for (const id of ['sesame/mt5', 'sesame/qmt']) assert.equal(byId.get(id).permissions.scopes.includes('process.execute'), false);
 });
 

@@ -1,31 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const hostRoot = process.env.SESAME_HOST_ROOT;
-test('pipeline tool resolves real artifacts, preserves demo evidence and rejects identity drift', { skip: !hostRoot }, async t => {
+test('pipeline tool resolves real artifacts, preserves demo evidence and rejects identity drift', { skip: !hostRoot, timeout: 90000 }, async t => {
   const load = path => import(pathToFileURL(join(hostRoot, path)));
   await load('modules/plugins/sdk-loader.js');
   const { Store } = await load('modules/agent/store.js');
-  const { ContractArtifacts } = await load('modules/plugins/artifacts.js');
-  const svl = await load('modules/plugins/svl.js');
-  const { Type } = await import('@sesame/plugin-sdk/schema');
-  const { createTools } = await import('../packages/strategy-authoring/index.js');
+  const { Runtime } = await load('modules/agent/runtime.js');
+  const { createHostContextV2 } = await load('modules/plugins/host-v2/context.js');
+  const { invokeValue } = await import('@sesame/plugin-sdk/capabilities');
   const { createPipelineFixture } = await import('../packages/strategy-authoring/examples/pipeline-fixture.js');
   const { createMethodWorkflow } = await import('../packages/strategy-authoring/examples/method-workflow.js');
-  const directory = mkdtempSync(join(tmpdir(), 'sesame-pipeline-tool-')), store = new Store(directory), api = new ContractArtifacts(store);
-  const workspace = join(directory, 'work'); mkdirSync(workspace);
-  t.after(() => { store.close(); rmSync(directory, { recursive: true, force: true }); });
-  const producer = { id: 'sesame/strategy-authoring', version: '1.1.0', digest: `sha256:${'a'.repeat(64)}` };
-  const string = description => Type.String({ description, minLength: 1, maxLength: 20000 });
-  const host = { svl, tools: { Type, string, optional: description => Type.Optional(string(description)), define: (name, description, properties, execute) => ({ name, execute }) },
-    workspace: { file: async (op, path, content) => { const full = join(workspace, path); assert.ok(full.startsWith(workspace + sep)); if (op === 'read') return readFileSync(full); writeFileSync(full, content); return { path }; } },
-    artifacts: { read: ref => api.read(ref), blob: bytes => api.blob(bytes), readBlob: blob => api.readBlob(blob), publish: value => api.publish(producer, value) } };
-  const tools = new Map(createTools(host).map(tool => [tool.name, tool]));
-  const call = (name, args) => tools.get(name).execute(args);
+  const directory = mkdtempSync(join(tmpdir(), 'sesame-pipeline-tool-')), store = new Store(join(directory, 'state'));
+  const runtime = await new Runtime(store, { piDir: join(directory, 'pi'), officialPluginsDirectory: join(directory, 'empty') }).init();
+  t.after(async () => { await runtime.close(); store.close(); rmSync(directory, { recursive: true, force: true, maxRetries: 8 }); });
+  const session = 'conv_main', workspace = runtime.workspaces.root(session);
+  for (const name of ['workspace', 'strategy-authoring']) {
+    const draft = join(workspace, 'draft-' + name);
+    cpSync(new URL('../packages/' + name + '/', import.meta.url), draft, { recursive: true });
+    const inspected = await runtime.plugins.manager.test(session, { path: draft });
+    assert.equal(inspected.passed, true, JSON.stringify(inspected.diagnostics));
+    const installed = await runtime.plugins.manager.install(session, { path: draft, digest: inspected.digest });
+    assert.equal(installed.runtime_status, 'ready', JSON.stringify(installed.diagnostics));
+    runtime.plugins.activate(session, 'sesame/' + name);
+  }
+  const api = runtime.contractArtifacts;
+  const { id, version, digest } = runtime.plugins.entry('sesame/strategy-authoring');
+  const producer = { id, version, digest };
+  const host = createHostContextV2(runtime, runtime.capabilities.hostEntry, session);
+  const call = (name, args) => invokeValue(host, 'sesame/strategy-authoring#' + name, args);
   const sourceBytes = readFileSync(new URL('../packages/strategy-authoring/examples/function-threshold.svl.json', import.meta.url));
   writeFileSync(join(workspace, 'source.json'), sourceBytes);
   const source = await call('strategy_publish', { operation_id: 'demo-source', source_path: 'source.json', title: 'Demo function source', change_summary: 'Offline fixture' });

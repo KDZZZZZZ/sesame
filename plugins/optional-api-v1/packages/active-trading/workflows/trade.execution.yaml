@@ -1,0 +1,49 @@
+workflow: trade.execution
+goal: ActiveTradePlan
+title: 主动交易执行与托管
+description: 统一经 active-trading 限价单轨完成账户核验、IPS 风险确认、计划校验、激活监控与复盘；单笔快单无需强开 workflow_plan。
+imports:
+  ValidatedStrategy: sesame/strategy-development
+steps:
+  account_and_risk:
+    title: 核验账户与 IPS 红线
+    hint: 绑定并读取真实账户余额、持仓、报价与自动交易开关，同轮读取账户 IPS 硬红线。
+    requires_any:
+    - TradeIntent
+    - ValidatedStrategy
+    uses:
+    - tool/trade_bind
+    - tool/trade_account
+    - sesame/memory:tool/memory_trading_context
+    produces:
+    - AccountContext
+    - RiskPolicy
+  plan_and_validate:
+    title: 创建并校验限价计划
+    hint: 禁止市价单；确保限价具备现实可成交性、带保护腿与合理有效期。
+    requires:
+    - AccountContext
+    - RiskPolicy
+    uses:
+    - tool/trade_plan
+    produces:
+    - ValidatedPlan
+  activate_and_monitor:
+    title: 激活执行并动态复评
+    hint: 自动交易开关开启时激活计划并核对状态；定期动态复评在途挂单并按需改撤或退出。
+    requires:
+    - ValidatedPlan
+    uses:
+    - tool/trade_plan
+    - tool/trade_status
+    produces:
+    - ActiveTradePlan
+  review:
+    title: 交易归因复盘
+    when: user_requests_review
+    requires:
+    - ActiveTradePlan
+    uses:
+    - tool/trade_review
+    produces:
+    - TradeReview

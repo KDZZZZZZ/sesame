@@ -1,0 +1,118 @@
+{
+  "name": "trade_review",
+  "title": "交易复盘",
+  "description": "Freeze fills, fees, slippage, protection status and signal/model attribution up to a cutoff time.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "binding_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "receipt_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "plan_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "baseline_ref": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false
+      },
+      "as_of": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "format": "date-time"
+          }
+        ]
+      }
+    },
+    "required": [
+      "binding_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": true
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Trading operation failed.",
+      "recovery": "Inspect the original durable status and its evidence with trade_status."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "state.read",
+      "plugin.state.write"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "trade_review"
+    },
+    "usage": {
+      "purpose": "Freeze fills, fees, slippage, protection status and signal/model attribution up to a cutoff time.",
+      "inputs": "Use declared fields and exact IDs/revisions returned by trade_bind, trade_account, or trade_plan. All active order prices must be explicit decimal strings; market orders are forbidden.",
+      "outputs": "Returns immutable review_ref with fills, costs, slippage, attribution and gaps.",
+      "prerequisites": [
+        "An enabled broker adapter, the owning main conversation, and confirmed account IPS risk rules for risk-increasing execution."
+      ],
+      "limitations": [
+        "Market orders are forbidden. Turning off the conversation auto-trading switch immediately blocks new entries while keeping protection, cancellations and limit exits available."
+      ]
+    }
+  }
+}

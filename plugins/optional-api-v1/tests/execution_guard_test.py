@@ -124,6 +124,48 @@ class GuardTests(unittest.TestCase):
         self.mt.sent=[];self.request['volume']=0.2
         with self.assertRaises(mt.GuardRejected) as caught:self.send()
         self.assertEqual(caught.exception.code,'POSITION_CHANGED');self.assertFalse(self.mt.sent)
+    def test_mt5_resting_limit_guards_order_price_and_rechecks_position(self):
+        self.guard.update(limit_order=True,side='sell',price_limit='105')
+        self.request.update(action=self.mt.TRADE_ACTION_PENDING,type=self.mt.ORDER_TYPE_SELL_LIMIT,position=100,price=105)
+        self.send()
+        self.assertEqual((self.mt.sent[0]['price'],self.mt.sent[0]['position']),(105,100))
+        self.request['price']=104
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'INVALID_ARGUMENT')
+        self.request.update(price=105,volume=0.2)
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'POSITION_CHANGED')
+        self.assertEqual(len(self.mt.sent),1)
+    def test_mt5_limit_order_allows_30s_quote_age_while_market_stays_capped_at_5s(self):
+        self.guard.update(limit_order=True,side='sell',price_limit='105',max_quote_age_ms=30000)
+        self.request.update(action=self.mt.TRADE_ACTION_PENDING,type=self.mt.ORDER_TYPE_SELL_LIMIT,position=100,price=105)
+        self.mt.quote_age=18000
+        self.send()
+        self.assertEqual(len(self.mt.sent),1)
+        self.mt.quote_age=30001
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'STALE_QUOTE')
+        self.guard['max_quote_age_ms']=30001
+        self.mt.quote_age=1000
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'INVALID_ARGUMENT')
+        self.setUp()
+        self.guard['max_quote_age_ms']=10000
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'INVALID_ARGUMENT')
+        self.assertFalse(self.mt.sent)
+    def test_mt5_plan_exit_can_coexist_with_exact_partially_filled_entry(self):
+        working=N(ticket=700,symbol='FIXTURE',state=3,type=2,volume_current=0.02,price_open=99)
+        self.mt.orders=[working]
+        self.request.update(action=self.mt.TRADE_ACTION_PENDING,type=self.mt.ORDER_TYPE_SELL_LIMIT,position=100,price=105)
+        self.guard.update(limit_order=True,side='sell',price_limit='105',
+                          expected_positions=[{'ticket':'100','type':0,'volume':'0.1'}],
+                          expected_orders=[{'ticket':'700','quantity':'0.02','side':'buy','price':'99'}])
+        self.send()
+        working.volume_current=0.01
+        with self.assertRaises(mt.GuardRejected) as caught:self.send()
+        self.assertEqual(caught.exception.code,'WORKING_ORDERS')
+        self.assertEqual(len(self.mt.sent),1)
     def test_mt5_changes_during_order_check_reject_before_final_send(self):
         changes = [(lambda:setattr(self.mt.account,'login',43),'ACCOUNT_MISMATCH'),(lambda:setattr(self.mt.account,'server','Other'),'ACCOUNT_MISMATCH'),(lambda:setattr(self.mt.account,'trade_allowed',False),'FORBIDDEN'),(lambda:setattr(self.mt.terminal,'tradeapi_disabled',True),'FORBIDDEN')]
         for mutate,code in changes:
@@ -284,6 +326,14 @@ class GuardTests(unittest.TestCase):
     def test_qmt_checks_native_account_quote_then_sends_once(self):
         state,request,execute=self.qmt_fixture();order,timing=execute()
         self.assertEqual(order,123);self.assertEqual(state.sent,1);self.assertEqual(timing['send_to_receipt_ms'],15)
+    def test_qmt_resting_limit_checks_native_price_while_ask_is_above_it(self):
+        state,request,execute=self.qmt_fixture()
+        request['execution_guard'].update(limit_order=True,price_limit='10')
+        self.assertEqual(execute()[0],123)
+        request['price']='10.01'
+        with self.assertRaises(qmt.GuardRejected) as caught:execute()
+        self.assertEqual(caught.exception.code,'INVALID_ARGUMENT')
+        self.assertEqual(state.sent,1)
     def qmt_expected(self,request):
         request['execution_guard']['expected_positions']=[{'account_id':'fixture','stock_code':'600000.SH','volume':'100','can_use_volume':'100'}]
     def test_qmt_full_position_expectation_matched_and_terminal_orders_send_once(self):

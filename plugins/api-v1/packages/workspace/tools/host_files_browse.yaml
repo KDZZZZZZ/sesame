@@ -1,0 +1,66 @@
+name: host_files_browse
+title: host_files_browse
+description: 列出目录、按文件名搜索，或将普通文件导入为持久资源。接受工作区相对路径及 filePolicy 允许的显式绝对路径。
+inputSchema:
+  type: object
+  required: [action, path]
+  properties:
+    action:
+      type: string
+      enum: [list, search, import]
+    path:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      description: 工作区相对路径或宿主允许读取的显式绝对路径
+    query:
+      type: string
+      minLength: 1
+      maxLength: 200
+    depth:
+      type: integer
+      minimum: 0
+      maximum: 8
+    offset:
+      type: integer
+      minimum: 0
+      maximum: 10000
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 200
+  oneOf:
+    - type: object
+      properties: {action: {const: list}, path: {}, offset: {}, limit: {}}
+      additionalProperties: false
+    - type: object
+      required: [query]
+      properties: {action: {const: search}, path: {}, query: {}, depth: {}, offset: {}, limit: {}}
+      additionalProperties: false
+    - type: object
+      properties: {action: {const: import}, path: {}}
+      additionalProperties: false
+  additionalProperties: false
+outputSchema:
+  type: object
+annotations:
+  readOnlyHint: false
+errors:
+  internal_error:
+    message: The operation failed.
+    recovery: Inspect the recorded diagnostic before retrying.
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: [filesystem.read, filesystem.write]
+  usage:
+    purpose: 浏览工作区或宿主文件，按需复制为受管资源。
+    inputs: list 和 search 的 path 指向目录，offset 从 0 起，limit 默认 100、最多 200。search 的 query 匹配相对路径或文件名片段，depth 默认 3、最大 8。import 的 path 指向普通文件。
+    outputs: list 和 search 返回 items、next_offset、scanned、scan_truncated 和 read_only=true。import 返回 ref、受管副本的 path，以及 provenance 中的 sourcePath、modifiedAt、sha256、bytes。
+    prerequisites: []
+    limitations:
+      - 每次最多扫描 10000 项，搜索跳过符号链接。导入最多 8 MiB，保留原文件。
+  binding:
+    type: native
+    name: host_files_browse

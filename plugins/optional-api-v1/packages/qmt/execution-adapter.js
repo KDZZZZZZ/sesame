@@ -111,5 +111,5 @@ export function createExecutionAdapter(host, service, { now = Date.now, account 
   return { identity, snapshot, prepare, submit, recover, command, cancel };
 }
 export function createExecutionCapabilities(host, getService) {
-  return ['identity', 'snapshot', 'prepare', 'submit', 'recover', 'command', 'cancel'].map(operation => capability(`qmt_execution_${operation}`, (args, signal) => createExecutionAdapter(host, getService())[operation](args, signal)));
+  return ['identity', 'snapshot', 'prepare', 'recover', 'command'].map(operation => capability(`qmt_execution_${operation}`, (args, signal) => createExecutionAdapter(host, getService())[operation](args, signal)));
 }

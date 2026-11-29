@@ -12,19 +12,21 @@ author:
 entry: index.js
 x-sesame:
   catalog:
-    category: "research"
-    functionalCategory: "business"
-    implementationKinds: ["workflow", "service"]
+    category: research
+    functionalCategory: business
+    implementationKinds:
+      - workflow
+      - service
     title:
-      en: "Ultra continuous collaboration"
-      zh: "Ultra 持续协作"
+      en: Ultra continuous collaboration
+      zh: Ultra 持续协作
     summary:
-      en: "Coordinate persistent parallel research and monitoring goals using existing agents, workflows and domain plugins."
-      zh: "围绕用户目标持续并行协作，组合现有 Agent、工作流、知识、数据与执行插件。"
+      en: Coordinate persistent parallel research and monitoring goals using existing agents, workflows and domain plugins.
+      zh: 围绕用户目标持续并行协作，组合现有 Agent、工作流、知识、数据与执行插件。
     dependencies:
-      en: "A configured model and the selected domain capabilities. Uses native Run checkpoints and completion notifications; trading follows the selected execution backend and existing user authorization."
-      zh: "需要已配置模型及所选领域能力；复用宿主 Run 检查点和完成通知，交易沿用执行后端与既有用户授权。"
-    implementationReason: "A resumable native workflow owns planning and waits; function controls persist, dispatch and stop the same goal through public host ports."
+      en: A configured model and the selected domain capabilities. Uses native Run checkpoints and completion notifications; trading follows the selected execution backend and existing user authorization.
+      zh: 需要已配置模型及所选领域能力；复用宿主 Run 检查点和完成通知，交易沿用执行后端与既有用户授权。
+    implementationReason: A resumable native workflow owns planning and waits; function controls persist, dispatch and stop the same goal through public host ports.
   default_state: mounted
   agent_scope: all
   permissions:

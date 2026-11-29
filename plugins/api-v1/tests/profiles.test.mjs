@@ -36,11 +36,16 @@ test('discovery includes every selected package and preserves the core and optio
   assert.ok(!options.packages.some(item => item.id === 'sesame/ultra'));
   assert.ok(options.packages.some(item => item.id === 'sesame/mt5'));
   assert.ok(options.packages.some(item => item.id === 'sesame/binance'));
-  for (const id of ['sesame/host-files', 'sesame/manual-trading', 'sesame/factor-research', 'sesame/strategy-research', 'sesame/abu-backtest-lab']) assert.ok(!ids.includes(id));
-  for (const id of ['sesame/research', 'sesame/investment-research', 'sesame/strategy-development', 'sesame/historical-evidence', 'sesame/trading-decision', 'sesame/ultra', 'sesame/user-guide']) assert.ok(ids.includes(id));
+  for (const id of ['sesame/host-files', 'sesame/manual-trading', 'sesame/factor-research', 'sesame/strategy-research', 'sesame/abu-backtest-lab', 'sesame/portfolio-execution', 'sesame/trading-decision', 'sesame/rss-collect', 'sesame/web-extract', 'sesame/market-data-parser', 'sesame/financial-research']) assert.ok(!ids.includes(id), id);
+  for (const id of ['sesame/research', 'sesame/investment-research', 'sesame/strategy-development', 'sesame/historical-evidence', 'sesame/active-trading', 'sesame/news-stream', 'sesame/web-sources', 'sesame/ultra', 'sesame/user-guide']) assert.ok(ids.includes(id), id);
   const names = defaults.packages.flatMap(pkg => readPackageDirectory(join(core, 'packages', pkg.directory)).capabilities.capabilities.filter(cap => cap.consumers.includes('agent')).map(cap => cap.id));
   assert.equal(new Set(names).size, names.length);
-  for (const name of ['read', 'host_files_run', 'data_read', 'research_register', 'market_read', 'components_show', 'research_methods', 'research_read', 'strategy_validate']) assert.ok(names.includes(name), name);
+  const workspace = readPackageDirectory(join(core, 'packages/workspace'));
+  assert.equal(workspace.manifest.version, '4.0.0');
+  assert.deepEqual(workspace.capabilities.capabilities.map(cap => cap.id).sort(),
+    ['bash', 'edit', 'host_files_browse', 'host_files_manage', 'read', 'write']);
+  assert.deepEqual(workspace.manifest.main_tool_names, ['host_files_manage']);
+  for (const name of ['read', 'host_files_browse', 'host_files_manage', 'data_read', 'research_register', 'market_read', 'components_show', 'research_methods', 'research_read', 'strategy_validate']) assert.ok(names.includes(name), name);
 });
 test('the actual core archive contains only the core packages and their exact file list', () => {
   const lock = buildLock(core), bytes = gunzipSync(createArchive(core, lock)), names = [];

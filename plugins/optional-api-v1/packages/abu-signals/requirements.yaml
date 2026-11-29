@@ -1,0 +1,11 @@
+goal: 在给定股票池或历史 K 线上计算筛选得分、突破、均线、趋势回撤和日历信号。 保留可修改的研究基线及其固定输入与结果。
+acceptance:
+  discovery:
+    case: abu-signals-discovery
+    tools:
+      - abu_stock_screening_analyze
+      - abu_breakout_analyze
+      - abu_moving_average_analyze
+      - abu_trend_pullback_analyze
+      - abu_seasonality_analyze
+    resource: skills/abu-signals/SKILL.md

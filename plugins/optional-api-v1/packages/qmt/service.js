@@ -13,5 +13,11 @@ export function createService(host, { platform = process.platform, now = Date.no
   const { market, download } = createMarket(transport, state, { now, pollMs });
   const account = createAccount(transport, state);
   const { commandRecord, command } = createCommands(host, transport, { now });
-  return { market, account, commandRecord, download, command, native: transport.native, dispose: state.dispose };
+  return { market, account, commandRecord, download, command, native: transport.native, dispose: state.dispose,
+    dispatchV2(expected,action,payload,signal) {
+      const c=transport.current();
+      if(c.account_id!==expected.accountId||c.connection_id!==expected.connectionId||String(c.version)!==expected.revision||c.execution_environment!=='live')
+        throw Object.assign(new Error('QMT execution binding changed'),{code:'CONNECTION_CHANGED',details:{submission_attempted:false}});
+      return transport.read(c,action,payload,signal);
+    } };
 }

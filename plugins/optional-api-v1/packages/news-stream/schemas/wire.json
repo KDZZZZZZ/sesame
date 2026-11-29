@@ -1,0 +1,506 @@
+{
+  "$defs": {
+    "BindIn": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "domain.json#/$defs/BindingConfig"
+        }
+      },
+      "required": [
+        "binding"
+      ],
+      "additionalProperties": false
+    },
+    "BindOut": {
+      "$ref": "domain.json#/$defs/Binding"
+    },
+    "UnbindIn": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "domain.json#/$defs/Binding"
+        }
+      },
+      "required": [
+        "binding"
+      ],
+      "additionalProperties": false
+    },
+    "UnbindOut": {
+      "type": "object",
+      "properties": {
+        "closed": {
+          "const": true
+        }
+      },
+      "required": [
+        "closed"
+      ],
+      "additionalProperties": false
+    },
+    "PageIn": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "domain.json#/$defs/Binding"
+        },
+        "query": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "$ref": "domain.json#/$defs/BoundWindow"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "cursor": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "limit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "binding",
+        "query",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "PageOut": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "domain.json#/$defs/WindowItem"
+          },
+          "minItems": 0
+        },
+        "nextCursor": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "manifest": {
+              "$ref": "domain.json#/$defs/Manifest"
+            }
+          },
+          "required": [
+            "manifest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "items",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "SubscribeIn": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "domain.json#/$defs/Binding"
+        },
+        "query": {
+          "type": "object",
+          "properties": {
+            "lookbackMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "filter": {
+              "$ref": "domain.json#/$defs/Filter"
+            },
+            "resumeToken": {
+              "type": "string"
+            },
+            "initialPageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "lookbackMs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "binding",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "Frame": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "snapshot_chunk"
+            },
+            "chunkIndex": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "isLastChunk": {
+              "const": false
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "domain.json#/$defs/WindowItem"
+              },
+              "minItems": 0
+            },
+            "position": {
+              "$ref": "domain.json#/$defs/Position"
+            },
+            "consistency": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "barrier"
+                },
+                "journalBarriers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "domain.json#/$defs/Position"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "mode",
+                "journalBarriers"
+              ],
+              "additionalProperties": false
+            },
+            "recovery": {
+              "type": "object",
+              "properties": {
+                "resumeToken": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "resumeToken",
+                "expiresAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "type",
+            "chunkIndex",
+            "isLastChunk",
+            "items",
+            "position",
+            "consistency",
+            "recovery"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "snapshot_chunk"
+            },
+            "chunkIndex": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "isLastChunk": {
+              "const": true
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "domain.json#/$defs/WindowItem"
+              },
+              "minItems": 0
+            },
+            "position": {
+              "$ref": "domain.json#/$defs/Position"
+            },
+            "consistency": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "barrier"
+                },
+                "journalBarriers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "domain.json#/$defs/Position"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "mode",
+                "journalBarriers"
+              ],
+              "additionalProperties": false
+            },
+            "recovery": {
+              "type": "object",
+              "properties": {
+                "resumeToken": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "resumeToken",
+                "expiresAt"
+              ],
+              "additionalProperties": false
+            },
+            "manifest": {
+              "$ref": "domain.json#/$defs/Manifest"
+            }
+          },
+          "required": [
+            "type",
+            "chunkIndex",
+            "isLastChunk",
+            "items",
+            "position",
+            "consistency",
+            "recovery",
+            "manifest"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "streamId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "seq": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "eventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "schemaVersion": {
+              "const": "sesame.news.frame/1"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resumeToken": {
+              "type": "string"
+            },
+            "type": {
+              "const": "event"
+            },
+            "payload": {
+              "$ref": "domain.json#/$defs/Event"
+            }
+          },
+          "required": [
+            "streamId",
+            "epoch",
+            "seq",
+            "eventId",
+            "schemaVersion",
+            "observedAt",
+            "resumeToken",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "streamId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "seq": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "eventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "schemaVersion": {
+              "const": "sesame.news.frame/1"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resumeToken": {
+              "type": "string"
+            },
+            "type": {
+              "const": "binding_invalidated"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "replacementChannelRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "domain.json#/$defs/EntityRef"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "bindingId",
+                "reason",
+                "replacementChannelRefs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "streamId",
+            "epoch",
+            "seq",
+            "eventId",
+            "schemaVersion",
+            "observedAt",
+            "resumeToken",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "heartbeat"
+            },
+            "observedAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lastPosition": {
+              "$ref": "domain.json#/$defs/Position"
+            }
+          },
+          "required": [
+            "type",
+            "observedAt",
+            "lastPosition"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ActivateOut": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "restoredCollectorCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "domain.json#/$defs/Error"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "active",
+        "restoredCollectorCount",
+        "blockers"
+      ],
+      "additionalProperties": false
+    },
+    "DisposeOut": {
+      "type": "object",
+      "properties": {
+        "closed": {
+          "const": true
+        }
+      },
+      "required": [
+        "closed"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

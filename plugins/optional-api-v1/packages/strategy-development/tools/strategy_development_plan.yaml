@@ -304,6 +304,17 @@ inputSchema:
             - framework
             - state_machine
             - hybrid
+        program_modules:
+          description: Ordered custom modules expected in the executable program. Build verifies each declared ID and optional file:function.
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            properties:
+              id: {type: string, minLength: 1, maxLength: 120}
+              entry: {type: string, minLength: 1, maxLength: 300}
+            required: [id]
+            additionalProperties: false
         components:
           type: object
           properties:

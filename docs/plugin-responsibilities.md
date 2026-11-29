@@ -1,6 +1,6 @@
 # 插件职责清单
 
-整理日期：2026-10-19。原核查覆盖 24 个非专业能力插件与 31 个专业能力包，按用户要求排除 Kurumi，逐项专业能力责任见[专业能力职责清单](analysis-plugin-responsibilities.md)。因子插件说明于 2026-11-17 单独更新为现行专业能力；其余条目及总数保留历史核查口径。
+整理日期：2026-10-19。原核查覆盖 24 个非专业能力插件与 31 个专业能力包，按用户要求排除 Kurumi，逐项专业能力责任见[专业能力职责清单](analysis-plugin-responsibilities.md)。因子插件说明于 2026-11-17 更新，按需来源与消息流职责于 2026-11-28 更新；其余条目及总数保留历史核查口径。
 
 本文承接当时源码审查与[边界方案](../.omx/plans/plugin-boundaries-2026-10-19-plan.md)：24 个包保持原身份、252 个原有能力契约、权限与状态归属；统一配置另新增 MT5、QMT 各两个仅宿主适配器。当时共 256 个能力入口，168 个可供 Agent 调用、88 个仅宿主使用，见[逐项能力清单](plugin-capabilities-by-responsibility.md)。实施与验证证据见[边界实施记录](plans/2026-10-19-plugin-boundaries-implementation.md)；当前全量声明见 [inventory](../plugins/api-v1/inventory.json)，源码状态与已发行、已安装版本分别核对。
 
@@ -56,10 +56,8 @@
 
 | 插件 | 核心责任 | 主要交付与状态归属 | 协作边界 |
 | --- | --- | --- | --- |
-| [web-sources](../plugins/optional-api-v1/packages/web-sources/capabilities.json) | 无 Key 关键词搜索候选，按明确 HTTP/HTTPS URL 获取完整原文并冻结证据 | 搜索页和原文各自的固定引用、候选链接、来源与哈希、获取状态 | 只取搜索首页；摘要不是原文事实，拒绝/挑战/结构变化返回不可用；全文与订阅解析交独立工具 |
-| [rss-collect](../plugins/optional-api-v1/packages/rss-collect/capabilities.json) | 解析已有 RSS/Atom 原文或固定 source_ref | 订阅条目、原始发布时间、链接与来源 | 不联网、不自动取得每篇全文，不推断市场影响 |
-| [web-extract](../plugins/optional-api-v1/packages/web-extract/capabilities.json) | 解析已有完整 HTML 或固定 source_ref | 标题、正文、链接、元数据与来源 | 不联网、不执行 JS，不能把解析器当第二个独立信源 |
-| [financial-research](../plugins/optional-api-v1/packages/financial-research/capabilities.json) | 接入金融研究信息源，管理来源凭据映射和访问状态，按查询与截止时点取得或复用证据，保存原始与规范化内容 | 金融来源证据、来源/可见时间/覆盖信息、历史证据目录、固定引用与访问状态；拥有证据记录 | 来源语义与历史时间约束留本包；投资问题拆解、观点综合交给 investment-research。复用历史证据按原规则判断所需配置 |
+| [web-sources](../plugins/optional-api-v1/packages/web-sources/plugin.yaml) | 一次搜索、公开网页抓取、离线 HTML/FX 文档提取、SEC/FMP 渠道查询 | 固定原文引用、证据行、来源、可见时间与覆盖信息；按数据集 ID 分页复读历史证据 | 查一次即冻结；持续事件交给消息流，交易与回测行情由市场适配器提供 |
+| [news-stream](../plugins/optional-api-v1/packages/news-stream/plugin.yaml) | 订阅、采集和解析事件流 | RSS/Atom、新闻、公告与宏观事件的修订链、频道窗口与收件箱 | 消息可得时间与当地首次观察时间分别记录 |
 
 ## 资源接入：数据、平台、原生引擎与参考目录
 
@@ -115,9 +113,8 @@ Python 环境动作的可选解释器选择继续沿各引擎的原环境入口�
 | 共用范围 | 统一维护什么 | 原插件继续负责什么 |
 | --- | --- | --- |
 | judgment-evolution / trading-decision | 已核实相同的固定证据快照读取实现 | 各自的时间/证据规则、判断或交易业务、原 host/context 与数据库 |
-| financial-research / web-sources | 相同的资源读取与文件发布基础代码 | 各自的原始来源、publishRows、输入输出差异、固定引用和发布归属 |
-| web-extract / rss-collect / market-data-parser | 相同的固定来源读取、宿主进程调用和长结果发布 transport | 各自 Python 格式解析、能力身份、原输入边界和成果归属 |
-| 17 个 ABU 局部计算包 | 既有输入/时间校验、摘要、固定成果与 CLI runtime | 各自 baseline 算法、参数和能力；完整职责见[专业能力清单](analysis-plugin-responsibilities.md) |
+| web-sources | 按需渠道共用冻结证据和发布资源的入口 | 保留 SEC 与 FMP 的归属、时间口径和授权；原文、派生正文与数据行可按固定引用复读 |
+| 4 个 ABU 域包、18 项计算 | 既有输入/时间校验、摘要、固定成果与 CLI runtime | 各自 baseline 算法、参数和能力；完整职责见[专业能力清单](analysis-plugin-responsibilities.md) |
 | reports / data-access | 保留已有 report_data → data_snapshot 委托 | 报告与通用证据捕获分别负责各自原契约 |
 | workspace 两组文件接口 | 保留已有 FileAccess 与进程桥接 | 路径、行/字节分页、默认覆盖与文件策略等不同入口语义 |
 
@@ -129,7 +126,7 @@ Python 环境动作的可选解释器选择继续沿各引擎的原环境入口�
 
 | 插件 | 内部职责安排 |
 | --- | --- |
-| financial-research | configuration（配置适配）、transport（来源访问策略）、evidence（证据生命周期）；复用既有 sources 和 records |
+| web-sources | source-options.yaml 与 channels/registry.js 声明按需渠道，extract.js 离线解析 HTML/FX，evidence-store.js 冻结并分页复读数据集 |
 | mt5 | 工程与编译分别由 projects、compiler 负责；现有连接/来源/Tester/部署模块保留，共用原队列和生命周期 |
 | qmt | connection、market、account、commands；共享原 provider-state、service 生命周期和最终授权校验 |
 | ccxt | connection、instruments、history、stream；共享原状态、路线 worker 和取消/释放机制 |

@@ -54,30 +54,12 @@
 边界与恢复：写入MiniQMT本地行情缓存；普通market_read不会自动下载。下载回执不是全区间完整性证明。
 
 ## qmt_order
-调用者：agent、host。在明确授权账户上提交一次有限价的股票意图。
 
-输入：{operation_id:<稳定1–100字符ID>,user_authorized:true,account_id:<配置实际账号>,connection_revision:<配置version字符串>,symbol:"000001.SZ",side:"buy"|"sell",shares:"100",price:"10.20",execution_guard?}；股份为正整数字符串、price为正限价；guard含 observed_at/expires_at/max_quote_age_ms/max_quote_to_send_ms/price_limit，可附原生 expected_positions。示例数值仅解释形状，实际来自用户意图和真实观察。
-
-输出与状态：{id,action,fingerprint,connection,accountId,remark,status,createdAt,result?,meta?,error?}；status=submitted|cancel_requested 只表示原生受理，rejected证明拒绝，outcome_unknown保留不确定；result.order_id 是后续核对凭据。
-
-依赖入口：主会话须有对应用户明确交易指令。委派执行仅允许 portfolio/workflow 已冻结且由宿主证明的实时调用链；普通Agent不构造authorization签名。
-
-副作用：external-trading、plugin.state.write
-
-边界与恢复：会提交真实限价单/撤单。T+1、可卖股数、价格/数量规则由券商决定；受理不是成交/撤成。未知或超时用原operation_id读 qmt_command/qmt_trading_command 和当日orders/fills，不换ID重报。
+该历史写入口已退役。所有限价交易（直接限价规则单与持续策略）、改单、撤单和显式限价减仓平仓统一经 `sesame/active-trading`（`trade_plan` / `trade_event`），禁止市价单并受自动交易开关约束。未知回执携原操作标识用 `trade_status` 核实。
 
 ## qmt_cancel
-调用者：agent、host。针对原始下单意图提交撤单请求。
 
-输入：{operation_id:<本次撤单稳定ID>,user_authorized:true,account_id,connection_revision,original_operation_id:<原order键>,order_id:<原生正整数文本>}；只引用本连接原请求及唯一匹配订单。
-
-输出与状态：{id,action,fingerprint,connection,accountId,remark,status,createdAt,result?,meta?,error?}；status=submitted|cancel_requested 只表示原生受理，rejected证明拒绝，outcome_unknown保留不确定；result.order_id 是后续核对凭据。
-
-依赖入口：主会话须有对应用户明确交易指令。委派执行仅允许 portfolio/workflow 已冻结且由宿主证明的实时调用链；普通Agent不构造authorization签名。
-
-副作用：external-trading、plugin.state.write
-
-边界与恢复：会提交真实限价单/撤单。T+1、可卖股数、价格/数量规则由券商决定；受理不是成交/撤成。未知或超时用原operation_id读 qmt_command/qmt_trading_command 和当日orders/fills，不换ID重报。
+该历史写入口已退役。所有限价交易（直接限价规则单与持续策略）、改单、撤单和显式限价减仓平仓统一经 `sesame/active-trading`（`trade_plan` / `trade_event`），禁止市价单并受自动交易开关约束。未知回执携原操作标识用 `trade_status` 核实。
 
 ## qmt_command
 调用者：agent、host。读取已保留的QMT命令回执，不重新提交。
@@ -106,30 +88,12 @@
 边界与恢复：history_days记录请求意图，不扩展SDK当日历史；不得说读到了7天完整成交。
 
 ## qmt_trading_order
-调用者：agent、host。在明确授权账户上提交一次有限价的股票意图。
 
-输入：{operation_id:<稳定1–100字符ID>,user_authorized:true,account_id:<配置实际账号>,connection_revision:<配置version字符串>,symbol:"000001.SZ",side:"buy"|"sell",shares:"100",price:"10.20",execution_guard?}；股份为正整数字符串、price为正限价；guard含 observed_at/expires_at/max_quote_age_ms/max_quote_to_send_ms/price_limit，可附原生 expected_positions。示例数值仅解释形状，实际来自用户意图和真实观察。
-
-输出与状态：{id,action,fingerprint,connection,accountId,remark,status,createdAt,result?,meta?,error?}；status=submitted|cancel_requested 只表示原生受理，rejected证明拒绝，outcome_unknown保留不确定；result.order_id 是后续核对凭据。
-
-依赖入口：主会话须有对应用户明确交易指令。委派执行仅允许 portfolio/workflow 已冻结且由宿主证明的实时调用链；普通Agent不构造authorization签名。
-
-副作用：external-trading、plugin.state.write
-
-边界与恢复：会提交真实限价单/撤单。T+1、可卖股数、价格/数量规则由券商决定；受理不是成交/撤成。未知或超时用原operation_id读 qmt_command/qmt_trading_command 和当日orders/fills，不换ID重报。
+该历史写入口已退役。所有限价交易（直接限价规则单与持续策略）、改单、撤单和显式限价减仓平仓统一经 `sesame/active-trading`（`trade_plan` / `trade_event`），禁止市价单并受自动交易开关约束。未知回执携原操作标识用 `trade_status` 核实。
 
 ## qmt_trading_cancel
-调用者：agent、host。针对原始下单意图提交撤单请求。
 
-输入：{operation_id:<本次撤单稳定ID>,user_authorized:true,account_id,connection_revision,original_operation_id:<原order键>,order_id:<原生正整数文本>}；只引用本连接原请求及唯一匹配订单。
-
-输出与状态：{id,action,fingerprint,connection,accountId,remark,status,createdAt,result?,meta?,error?}；status=submitted|cancel_requested 只表示原生受理，rejected证明拒绝，outcome_unknown保留不确定；result.order_id 是后续核对凭据。
-
-依赖入口：主会话须有对应用户明确交易指令。委派执行仅允许 portfolio/workflow 已冻结且由宿主证明的实时调用链；普通Agent不构造authorization签名。
-
-副作用：external-trading、plugin.state.write
-
-边界与恢复：会提交真实限价单/撤单。T+1、可卖股数、价格/数量规则由券商决定；受理不是成交/撤成。未知或超时用原operation_id读 qmt_command/qmt_trading_command 和当日orders/fills，不换ID重报。
+该历史写入口已退役。所有限价交易（直接限价规则单与持续策略）、改单、撤单和显式限价减仓平仓统一经 `sesame/active-trading`（`trade_plan` / `trade_event`），禁止市价单并受自动交易开关约束。未知回执携原操作标识用 `trade_status` 核实。
 
 ## qmt_trading_command
 调用者：agent、host。读取已保留的QMT命令回执，不重新提交。
@@ -242,7 +206,7 @@
 
 输出与状态：{bindingId,connection:{id,revision},sourceId,health:"configured",limitations}；实际数据可用性以原生读取为准，不启动终端。
 
-依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
+依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `qmt_trading_context`，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
 
 副作用：plugin.session.write
 
@@ -255,7 +219,7 @@
 
 输出与状态：{closed:true}。
 
-依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
+依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `qmt_trading_context`，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
 
 副作用：plugin.session.write
 
@@ -268,7 +232,7 @@
 
 输出与状态：{items:[{ref:{connectionId,accountId},label?,currency,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；仅当前配置账户，不代表全机登录账户。
 
-依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
+依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `qmt_trading_context`，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
 
 副作用：process、network
 
@@ -281,7 +245,7 @@
 
 输出与状态：{items:[<账户资产快照>],metadata:{meta,connection?,...}}；快照包含精确account、asOf/观察时间与各资产字段的value/unknown状态，不能把未知资金当0。
 
-依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
+依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `qmt_trading_context`，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
 
 副作用：process、network
 
@@ -294,7 +258,7 @@
 
 输出与状态：{items:[{id,revision,account,instrument,side,quantity,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；quantity保留单位，未知数量不归零。
 
-依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
+依赖入口：宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `qmt_trading_context`，原生查询使用该包公开工具。 qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
 
 副作用：process、network
 

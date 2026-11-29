@@ -5,11 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createTradingMemory, MEMORY_LIMITS } from '../packages/trading-decision/memory.js';
-import { createService as createResearchService } from '../packages/financial-research/service.js';
+import { createEvidenceStore, closeEvidenceStore } from '../packages/web-sources/evidence-store.js';
 import { records, closeRecords } from '../packages/trading-decision/records.js';
-import { records as researchRecords, closeRecords as closeResearchRecords } from '../packages/financial-research/records.js';
-import { createCapabilities as createResearchCapabilities } from '../packages/financial-research/index.js';
-import { publishRows } from '../packages/financial-research/resource-files.js';
+import { createCapabilities as createResearchCapabilities } from '../packages/web-sources/index.js';
+import { publishRows } from '../packages/web-sources/resource-files.js';
 import { datasetSnapshot } from '../packages/trading-decision/data.js';
 import { JudgmentService as StandaloneJudgmentService } from '../packages/judgment-evolution/service.js';
 import { createCapabilities as createStandaloneJudgmentCapabilities } from '../packages/judgment-evolution/tools.js';
@@ -227,35 +226,35 @@ test('decision time admits fills before episode completion without making the ep
 });
 
 test('financial research source ancestry supports time-bounded memory review through actual data.query', { skip: !hostRoot }, async t => {
-  const f = fixture(t), memory = f.memory(); memory.record(run());
-  const native = await nativeHost(t), host = native.attach('financial-research', createResearchCapabilities);
-  native.onDispose(() => closeResearchRecords(host));
+  const f = fixture(t), memory = f.memory(); memory.record(run({ symbols: ['ACME'] }));
+  const native = await nativeHost(t), host = native.attach('web-sources', createResearchCapabilities);
+  native.onDispose(() => closeEvidenceStore(host));
   f.setTime(T0 + 120000);
   const published = new Date(T0 + 60000).toISOString(), acquired = new Date(f.now()).toISOString();
-  const research = createResearchService(host, { now: f.now, env: { FMP_API_KEY: 'fixture-only-no-network' }, fetch: async address => {
-    assert.equal(new URL(address).pathname, '/stable/news/stock');
-    return new Response(JSON.stringify(Array.from({ length: 3 }, (_, index) => ({ symbol: 'EURUSD', publishedDate: published, title: `Source observation after the saved decision ${index}`, body: 'x'.repeat(30000), url: 'https://news.example/observed-event' }))));
+  const research = createEvidenceStore(host, { now: f.now, env: { FMP_API_KEY: 'fixture-only-no-network' }, fetch: async address => {
+    assert.equal(new URL(address).pathname, '/stable/grades');
+    return new Response(JSON.stringify(Array.from({ length: 3 }, (_, index) => ({ symbol: 'ACME', publishedDate: published, gradingCompany: `Fixture research ${index}`, newGrade: 'Buy', note: 'x'.repeat(30000) }))));
   } });
-  const evidence = await research.query({ kind: 'news', symbol: 'EURUSD', limit: 3 });
+  const evidence = await research.query({ kind: 'analyst', symbol: 'ACME', limit: 3 });
   assert.ok(evidence.dataset_id); assert.ok(evidence.raw_dataset_id);
-  const saved = researchRecords(host).get('datasets', evidence.dataset_id);
-  assert.deepEqual(saved.input_ids, [evidence.raw_dataset_id]);
-  assert.equal(saved.provenance.source_kind, 'external'); assert.equal(saved.provenance.as_of, acquired);
+  const saved = await research.queryEvidence({ dataset_id: evidence.dataset_id }, { limit: 3 });
+  assert.deepEqual(saved.metadata.input_ids, [evidence.raw_dataset_id]);
+  assert.equal(saved.metadata.provenance.source_kind, 'external'); assert.equal(saved.metadata.provenance.as_of, acquired);
   const reference = { ...evidence.evidence, kind: 'observation', observedAtField: 'observed_at', symbolField: 'data.symbol' };
-  assert.equal(reference.source.providerId, 'sesame/financial-research#evidence');
+  assert.equal(reference.source.providerId, 'sesame/web-sources#evidence');
   const snapshot = await datasetSnapshot(host, [reference]);
   assert.equal(snapshot.get(evidence.dataset_id).rows.length, 3);
-  assert.equal(snapshot.get(evidence.dataset_id).rows[0].data.body.length, 30000, 'the source returns full frozen rows, not the shortened Agent preview');
+  assert.equal(snapshot.get(evidence.dataset_id).rows[0].data.note.length, 30000, 'the source returns full frozen rows, not the shortened Agent preview');
   const first = await host.data.query({ source: reference.source, input: reference.query, limit: 1 });
   assert.equal(first.items.length, 1); assert.ok(first.nextCursor);
   assert.deepEqual(await host.data.query({ source: reference.source, input: reference.query, limit: 1, cursor: first.nextCursor }), await host.data.query({ source: reference.source, input: reference.query, limit: 1, cursor: first.nextCursor }));
   await assert.rejects(datasetSnapshot(host, [{ ...reference, source: { ...reference.source, revision: 'stale' } }]), { code: 'STALE_REVISION' });
   assert.deepEqual(native.store.list('dataset'), [], 'evidence remains in the producer private store; no host dataset registration');
-  assert.equal(snapshot.get(evidence.raw_dataset_id).producer_plugin_id, 'sesame/financial-research');
+  assert.equal(snapshot.get(evidence.raw_dataset_id).producer_plugin_id, 'sesame/web-sources');
   assert.throws(() => memory.review({ runId: 'run-1', asOf: T0 + 90000, evidence: [reference], reflection: 'Cannot use an earlier publication date to backdate our knowledge.' }, snapshot), { code: 'FUTURE_EVIDENCE' });
-  const reviewed = memory.review({ runId: 'run-1', evidence: [reference], reflection: 'This later news is a source observation; the target remains unexecuted.' }, snapshot);
+  const reviewed = memory.review({ runId: 'run-1', evidence: [reference], reflection: 'The later analyst rating is an observation. The target remains unexecuted.' }, snapshot);
   assert.equal(reviewed.evidence[0].roots[0].datasetId, evidence.raw_dataset_id);
-  assert.equal(reviewed.evidence[0].roots[0].provider, 'fmp'); assert.equal(reviewed.evidence[0].row.data.title, saved.rows[0].data.title);
+  assert.equal(reviewed.evidence[0].roots[0].provider, 'fmp'); assert.equal(reviewed.evidence[0].row.data.gradingCompany, saved.items[0].data.gradingCompany);
   assert.equal(reviewed.outcome.executionConfirmed, false); assert.equal(reviewed.outcome.realizedPnl, null);
   assert.equal(memory.context({ accountId: 'account-1', asOf: T0 + 90000 }).lessons.length, 0);
   assert.equal(memory.context({ accountId: 'account-1' }).lessons.length, 1);
@@ -323,17 +322,20 @@ test('independent judgment publishes fixed criteria readable through the Agent r
 });
 
 test('independent judgment resolves actual financial source evidence and published artifact ancestry', { skip: !hostRoot }, async t => {
-  const native = await nativeHost(t), researchHost = native.attach('financial-research', createResearchCapabilities); let time = T0;
-  native.onDispose(() => closeResearchRecords(researchHost));
+  const native = await nativeHost(t), researchHost = native.attach('web-sources', createResearchCapabilities); let time = T0;
+  native.onDispose(() => closeEvidenceStore(researchHost));
   const host = native.attach('judgment-evolution', createStandaloneJudgmentCapabilities);
   const service = new StandaloneJudgmentService(host, { clock: () => new Date(time) }).init(); setJudgmentInstance(host, service);
   native.onDispose(async () => { await service.close(); setJudgmentInstance(host, null); });
   const call = (name, input) => native.call(`sesame/judgment-evolution#judgment_${name}`, input);
-  const forecast = { ...prediction, verification: { provider: 'fmp', metric: 'data.title', observed_at_field: 'observed_at', op: 'eq', target: 'Confirmed source publication', selector: { 'data.symbol': 'EURUSD' } } };
+  const forecast = { ...prediction, claim: 'The fixture analyst will rate ACME Buy.', verification: { provider: 'fmp', metric: 'data.newGrade', observed_at_field: 'observed_at', op: 'eq', target: 'Buy', selector: { 'data.symbol': 'ACME' } } };
   const sourceCase = await call('record', forecast), artifactCase = await call('record', { ...forecast, command_id: 'forecast-artifact' });
   time = T0 + 3660000;
-  const research = createResearchService(researchHost, { now: () => time, env: { FMP_API_KEY: 'fixture-only-no-network' }, fetch: async () => new Response(JSON.stringify([{ symbol: 'EURUSD', publishedDate: forecast.due_at, title: 'Confirmed source publication', url: 'https://news.example/fixed' }])) });
-  const evidence = await research.query({ kind: 'news', symbol: 'EURUSD', limit: 1 });
+  const research = createEvidenceStore(researchHost, { now: () => time, env: { FMP_API_KEY: 'fixture-only-no-network' }, fetch: async address => {
+    assert.equal(new URL(address).pathname, '/stable/grades');
+    return new Response(JSON.stringify([{ symbol: 'ACME', publishedDate: forecast.due_at, newGrade: 'Buy' }]));
+  } });
+  const evidence = await research.query({ kind: 'analyst', symbol: 'ACME', limit: 1 });
   const resolution = { judgment_id: sourceCase.id, dataset_id: evidence.dataset_id, source: evidence.evidence.source, query: evidence.evidence.query };
   const entry = native.runtime.plugins.entry('sesame/judgment-evolution');
   const defaults = native.runtime.authority.list(entry.id)[0];
@@ -349,7 +351,7 @@ test('independent judgment resolves actual financial source evidence and publish
   native.runtime.authority.update({ plugin_id: entry.id, expected_version: authority.version, expected_revision: entry.digest, scopes: ['capabilities.compose'], channels: [] });
   const resolved = await call('resolve', resolution);
   assert.equal(resolved.review.evidence.outcome, 1); assert.equal(resolved.review.evidence.roots[0].dataset_id, evidence.raw_dataset_id);
-  const entered = await publishRows(researchHost, { title: 'User-entered claim', rows: researchRecords(researchHost).get('datasets', evidence.dataset_id).rows,
+  const entered = await publishRows(researchHost, { title: 'User-entered claim', rows: evidence.rows,
     provenance: { kind: 'user_input', source_kind: 'user_input', provider: 'fmp', as_of: new Date(time).toISOString() } });
   await assert.rejects(call('resolve', { judgment_id: artifactCase.id, dataset_id: entered.id, artifact: entered }), /手工|合成|来源/);
   const reviewed = await call('review_due', { evidence: [{ datasetId: evidence.ref.id, artifact: evidence.ref }] });
@@ -358,13 +360,13 @@ test('independent judgment resolves actual financial source evidence and publish
   assert.equal(second.review.evidence.dataset_id, evidence.ref.id); assert.equal(second.review.evidence.roots[0].dataset_id, evidence.raw_ref.id);
   assert.deepEqual(native.store.list('dataset'), [], 'only explicit data ports and immutable artifacts bridge plugin-owned evidence');
   const frozen = await datasetSnapshot(host, [evidence.ref]);
-  assert.equal(frozen.get(evidence.ref.id).producer_plugin_id, 'sesame/financial-research');
+  assert.equal(frozen.get(evidence.ref.id).producer_plugin_id, 'sesame/web-sources');
   assert.equal(frozen.get(evidence.raw_ref.id).provenance.source_kind, 'external');
   await assert.rejects(datasetSnapshot(host, [{ ...evidence.ref, digest: `sha256:${'0'.repeat(64)}` }]), { code: 'NOT_FOUND' });
 
   const { createPluginsPort } = await import(pathToFileURL(join(hostRoot, 'modules/plugins/host-v2/plugins.js')));
   const child = native.runtime.createConversation('research', 'Selected research fixture', 'conv_main');
-  const researchEntry = native.runtime.plugins.entry('sesame/financial-research'), judgmentEntry = native.runtime.plugins.entry('sesame/judgment-evolution');
+  const researchEntry = native.runtime.plugins.entry('sesame/web-sources'), judgmentEntry = native.runtime.plugins.entry('sesame/judgment-evolution');
   const assignment = { id: 'selected-research-task', request: { tools: [] }, plugins: { [researchEntry.id]: researchEntry.digest, [judgmentEntry.id]: judgmentEntry.digest } };
   native.store.put('plugin_agent_task', assignment);
   native.store.update('conversation', child.id, { plugin_agent_task_id: assignment.id });

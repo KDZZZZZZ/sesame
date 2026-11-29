@@ -45,7 +45,7 @@ x-sesame:
     outputs: Exact source observations and status, or an explicit operation error.
     prerequisites:
       - Binance shared configuration is present and authenticated.
-      - The standard service is declared for explicit composition; portfolio-execution currently excludes Spot semantics. Use the direct Binance tools for this release.
+      - Use sesame/active-trading for Spot execution through the private execution-v2 service. This tool provides native account or order evidence.
     limitations:
       - No futures, margin, position-ticket close or attached stops. prepare observes existing permissions and does not alter exchange permissions.
   configurationRequirements:

@@ -54,7 +54,13 @@ function readMemory(memory, args) {
 export function createCapabilities(host) {
   return [
     { name: 'memory_search', execute: args => withMemory(host, s => s.memory.search(args)) },
-    { name: 'memory_trading_context', execute: args => withMemory(host, s => s.memory.tradingContext(args)) },
+    { name: 'memory_trading_context', execute: args => withMemory(host, async s => {
+      const result = s.memory.tradingContext(args);
+      if (s.context.kind !== 'main') return result;
+      const recent = await s.recentUserMessages(5);
+      const withRecent = { ...result, recent_user_messages: recent };
+      return Buffer.byteLength(JSON.stringify(withRecent, null, 2)) <= 31800 ? withRecent : result;
+    }) },
     { name: 'memory_read', execute: args => withMemory(host, s => memoryCall(host, s.memory, 'read', args, () => readMemory(s.memory, args))) },
     { name: 'memory_propose', execute: args => withMemory(host, s => s.memory.propose(args)) },
     { name: 'memory_mark_used', execute: args => withMemory(host, s => s.memory.markUsed(args)) },

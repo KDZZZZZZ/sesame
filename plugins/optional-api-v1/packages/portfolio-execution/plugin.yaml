@@ -3,7 +3,7 @@ protocolVersion: 2026-07-28
 id: sesame/portfolio-execution
 title: 目标仓位执行
 description: 独立执行能力：绑定既有账户，为工作流提供快照与目标仓位执行，保留原生校验、风险停止挂载、幂等回执和直接下单工具。
-version: 2.1.3
+version: 2.1.4
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.1 <0.4.0"
@@ -83,6 +83,7 @@ x-sesame:
         serviceId: execution
         operation: cancel
       - sesame/mt5#mt5_trading_pause
+      - sesame/mt5#mt5_execution_check
   contributions:
     configSchema:
       type: object
@@ -92,6 +93,69 @@ x-sesame:
       - tool/portfolio_execution_context
       - tool/portfolio_execution_status
       - tool/portfolio_execution_apply
+      - id: portfolio_online_order
+        kind: function
+        description: Check, submit or reconcile the owner’s one-shot strategy order on its bound MT5 demo account.
+        consumers: [host]
+        execution: immediate
+        effects: [backend.read, external-trading, plugin.state.write]
+        inputSchema:
+          type: object
+          properties:
+            action: {type: string, enum: [check, submit, status]}
+            instance_id: {type: string, minLength: 1, maxLength: 128}
+            operation_id: {type: string, pattern: '^online-[0-9a-f]{64}$'}
+            account:
+              type: object
+              properties:
+                accountId: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+                server: {type: string, minLength: 1, maxLength: 256}
+                revision: {type: string, minLength: 1, maxLength: 128}
+              required: [server, accountId, revision]
+              additionalProperties: false
+            instrument:
+              type: object
+              properties:
+                sourceId: {type: string, minLength: 1, maxLength: 256}
+                instrumentId: {type: string, minLength: 1, maxLength: 100}
+              required: [sourceId, instrumentId]
+              additionalProperties: false
+            event_id: {type: string, minLength: 1, maxLength: 256}
+            event_kind: {type: string, enum: [timer, quote, bar_closed, semantic_event, model_result, data_update, order_update]}
+            event_at: {type: integer, minimum: 1}
+            expires_at: {type: integer, minimum: 1}
+            order_type: {type: string, enum: [market, limit]}
+            side: {type: string, enum: [buy, sell]}
+            quantity: {type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40}
+            limit_price: {type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40}
+            price_limit: {type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]+)?$', maxLength: 40}
+            user_authorized: {type: boolean, const: true}
+          required: [action, instance_id, operation_id, account]
+          allOf:
+            - if: {properties: {action: {enum: [check, submit]}}}
+              then: {required: [instrument, event_id, event_kind, event_at, expires_at, order_type, side, quantity]}
+            - if: {properties: {action: {const: submit}}}
+              then: {required: [user_authorized, price_limit]}
+            - if: {properties: {order_type: {const: limit}}, required: [order_type]}
+              then: {required: [limit_price]}
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            id: {type: string}
+            instanceId: {type: string}
+            account: {type: object}
+            status: {type: string}
+            submission_attempted: {type: [boolean, 'null']}
+          required: [id, instanceId, account, status, submission_attempted]
+          additionalProperties: true
+        usage:
+          purpose: Run the online strategy controller's one-shot broker instruction within its bound MT5 demo account and trading window.
+          inputs: The native controller supplies its durable owner, event and authorized order. Recovery reuses just the same account, instance ID and operation ID.
+          outputs: Returns an owner-scoped record with the portfolio receipt or the native check result. The original broker command remains visible to manual_trade_status in its main conversation.
+          prerequisites: [A live host-proven online_strategy_run and a configured demo broker account.]
+          limitations: [A missing or uncertain original receipt permits status queries only.]
+        binding: {type: native, name: portfolio_online_order}
       - tool/manual_trade_inspect
       - tool/manual_trade_observe
       - tool/manual_trade_prepare

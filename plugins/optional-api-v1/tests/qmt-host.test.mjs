@@ -28,7 +28,8 @@ test('actual HostContext installs all QMT tools and preserves unknown trade inte
     const declared=manifest.capabilities.filter(tool=>tool.consumers.includes('agent')).map(tool=>tool.id).filter(name=>name.startsWith('qmt_')).sort();
     const registered=runtime.plugins.definitions({conversationId:'conv_main'}).map(tool=>tool.name).filter(name=>name.startsWith('qmt_')).sort();
     assert.deepEqual(registered,declared);
-    for(const name of ['qmt_trading_context','qmt_trading_order','qmt_trading_cancel','qmt_trading_command'])assert.ok(registered.includes(name),name);
+    for(const name of ['qmt_trading_context','qmt_trading_command']) assert.ok(registered.includes(name),name);
+    for(const name of ['qmt_order','qmt_cancel','qmt_trading_order','qmt_trading_cancel','qmt_execution_submit','qmt_execution_cancel']) assert.ok(!registered.includes(name),name);
     const inspected=await host.capabilities.invoke('sesame/qmt#qmt_environment',{action:'inspect'});
     assert.equal(inspected.type,'run');
     const inspectedRun=(await host.runs.wait(inspected.run,{until:'settled',timeoutMs:10000})).run;

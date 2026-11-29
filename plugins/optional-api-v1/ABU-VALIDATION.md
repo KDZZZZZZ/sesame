@@ -1,6 +1,23 @@
 # ABU 插件验收记录
 
-2026-10-29 源码整理：当前 17 个 ABU 包、18 项实际能力。逐笔审计原算法、GPL 和独有算例已迁入 `abu-trade-metrics` 2.1.0，旧包/旧入口删除。整理后 118 项数值/边界/工厂/CLI 与工作流调用检查通过，隔离 API 2 宿主实际安装 17 包、执行 18 项能力并重读固定结果通过；模型、行情商、券商调用均为 0。`abu-parameter-search` 2.0.4 和 `abu-similarity` 2.0.2 保留计算并澄清边界。详见 [本轮回执](../../output/abu-consolidation-20261029/verification-summary.json) 与 [退役证明](../api-v1/tests/fixtures/analysis-plugin-retirements.json)。
+## 四个域包（2026-11-28）
+
+`abu-market`、`abu-signals`、`abu-risk-eval` 和 `abu-ml` 各含一份运行时，共提供 18 个既有工具。契约校验逐项比对新旧工具 YAML。宿主测试覆盖安装、按会话加载、全部示例计算、固定工件及重启复读。发布清单、测试计数和执行环境见 [M3 验收记录](../../docs/verification/2026-11-28-m3-abu-and-orchestration.md)。
+
+从插件仓库根目录运行下列命令。环境变量 `SESAME_HOST_ROOT` 指向匹配宿主，`SESAME_PLUGIN_SDK_LOADER` 指向其 SDK loader 文件 URL。
+
+```powershell
+$root = 'plugins/optional-api-v1'
+$domains = Get-Content -Raw -Encoding utf8 "$root/abu-plugins.json" | ConvertFrom-Json
+$tests = @($domains | ForEach-Object { "$root/packages/$($_.directory)/tests/baseline.test.mjs" })
+$tests += "$root/tests/abu-packages.test.mjs", "$root/tests/abu-capability-contracts.test.mjs", "$root/tests/abu-host.test.mjs"
+node "$root/scripts/sync-abu-runtime.mjs" --check
+node --import $env:SESAME_PLUGIN_SDK_LOADER --test --test-concurrency=1 @tests
+```
+
+## 前次收束记录（2026-10-29）
+
+当时归并为 17 个 ABU 包、18 项实际能力。逐笔审计原算法、GPL 和独有算例已迁入 `abu-trade-metrics` 2.1.0。历史回执记录 118 项数值、边界、工厂、CLI 与工作流检查通过，API 2 宿主安装 17 包、执行 18 项能力并重读固定结果。模型、行情商、券商调用均为 0。`abu-parameter-search` 2.0.4 和 `abu-similarity` 2.0.2 保留计算并澄清边界。[退役证明](../api-v1/tests/fixtures/analysis-plugin-retirements.json)
 
 ## 早期 1.0.0 验收记录（历史）
 
@@ -32,21 +49,6 @@
 | 仓库验证器 | 65 项通过：贡献规则、目录、发布计划、语义审查记录与锁/归档验证器 |
 | 代码静态检查 | 修改范围 oxlint、83 个 JS/MJS 文件语法检查通过；18 份独立 runtime 副本一致 |
 | 源码锁 | 干净索引快照的 43 个可选包校验通过；新增 18 个 ABU 包，原有包仅 manual-trading 变动；9 个核心包的锁不变 |
-
-可复现算法与契约检查（宿主 SDK loader 由调用环境提供）：
-
-```powershell
-node plugins/optional-api-v1/scripts/sync-abu-runtime.mjs --check
-$tests = @('plugins/optional-api-v1/tests/abu-packages.test.mjs') + @(
-  Get-ChildItem plugins/optional-api-v1/packages -Directory -Filter 'abu-*' |
-    ForEach-Object { Join-Path $_.FullName 'tests/baseline.test.mjs' }
-)
-node --import <匹配宿主的-sdk-loader-文件URL> --test @tests
-```
-
-真实宿主验证还需设置 `SESAME_HOST_ROOT`，然后运行
-`tests/abu-host.test.mjs` 和 `tests/manual-trading-agent-host.test.mjs`。
-未设置宿主路径时测试会跳过，不应把跳过记作通过。
 
 ## 审查中修正的实质问题
 

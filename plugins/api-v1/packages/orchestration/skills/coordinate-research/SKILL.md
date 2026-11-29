@@ -16,7 +16,7 @@ description: 根据目标选择直接委派、定制现成工作流或自定义�
 流程导航只由主 Agent 使用。多步骤、需要委派或目标与某个已声明工作流相符的任务，按下面的顺序推进；日常问答和单步轻量请求跳过本节。
 
 1. **看目录**：调用 `workflow_status`。没有活动计划时它返回工作流目录：各插件声明的产物依赖工作流（id、目标、所属插件、是否已加载）和工作流型能力入口。所属插件未加载的，先用 plugin_read 读它的提示与方法，再用 plugin_load 加载。
-2. **写待办并开立计划**：`workflow_plan({action:"open", …})`。待办写这次要完成的事，每条给出标题和说明。目标与已声明工作流相符时传 `workflow` 作参考，把它的预设步骤按这次的需要编进待办：关系紧密的可以合在一条，用不到的不安排，工作流没有覆盖的事（如向用户汇报）用 `after` 接在后面。不确定怎么编时可以只传 `workflow` 开立，看返回的 `reference` 再用 `revise` 写待办。`have` 列出已经具备的输入和核对后可复用的产物，`refs` 给出它们的固定引用，`conditions` 写明用户是否要求了条件步骤（如报告）。研究结果会动用资金或交易授权、又没有仍有效的委托书时，第一条待办写“编写投资委托书”，用户确认后算完成，研究待办用 `after` 接在后面；参考 `strategy.development` 时这条待办包含预设步骤 `mandate`。做法见[投资委托书](../../references/investment-mandate.md)。
+2. **写待办并开立计划**。用 `workflow_plan({action:"open", …})` 写明待办的标题、目标和完成条件。用 `workflow` 选择参考流程，`presets` 编入所需预设步骤，`after` 只写真实依赖。也可先选工作流，读 `reference` 后再用 `revise` 加待办。`have` 和 `refs` 声明已核实的输入、产物及引用，`conditions` 声明条件步骤。涉及资金且缺当期委托书时安排起草，参考 `strategy.development` 则挂载 `mandate` 预设。采用默认双轨时，同时启动非下单机会扫描和量化假设、数据准备。具体写法见[投资委托书](../../references/investment-mandate.md)。
 3. **做可以开始的待办**：流程提示的 `ready` 列出现在可以做的待办，以及其中每个预设步骤需要的输入及引用、建议使用的真实能力和产出。互不依赖的待办并行安排。自己完成或委派均可；用 Run 执行时把该待办的 `task` 作为 `_task` 传入，本体会记录 Run 起止；仅在补挂未带标签的 Run 时传 runs。
 4. **上报并取得下一步**：每完成一条待办立即 `workflow_step({step, status:"done", produced, refs})`，只完成了其中一部分预设步骤时用 `presets` 列出。返回值就是新的流程提示，按它继续，不凭记忆排后续顺序。`attention` 提示有依赖已齐但没安排的预设步骤时，判断这次是否需要，需要就加进待办。
 5. **处理分支**：检查未通过、决定为修订或拒绝、待办失败时，流程提示会说明被什么阻断、哪些待办可以重做或需要重试。重做先上报 `started`；确定不做的待办上报 `skipped` 并说明原因；预设步骤声明了回退工作流而本身无法完成时，用 `fallback` 进入回退计划，写好它的待办，完成后自动回到原计划。
@@ -68,10 +68,10 @@ description: 根据目标选择直接委派、定制现成工作流或自定义�
 自定义协作按以下步骤执行：
 
 1. 为每个阶段写明问题、输入及来源、完成判据、所需知识与调用能力、依赖和成果去向。相互独立的阶段可以并行；综合、复核或回测必须拿到其需要的真实前序结果后再启动。
-2. 单次委派用 `host_agent_run` 的 `title`、`objective`、`instructions`、`input` 描述任务，`plugins` 选择方法知识，`allowedCalls` 授予实际工具，`output` 绑定交付。研究与回测报告分别放入适合的 research / strategy 空间，完整参数示例见 [Agent 与 Run 调用参考](../../references/agent-runs.md)。
+2. 单次委派用 `host_agent_run` 的 `title`、`objective`、`instructions`、`input` 描述任务，`plugins` 选择方法知识，`allowedCalls` 授予实际工具，`output` 绑定交付。可交易的策略报告（规则/SVL、策略回测与优化）放入 `strategy` 空间，市场研判、IPS 与复盘放入 `research` 空间，完整参数示例见 [Agent 与 Run 调用参考](../../references/agent-runs.md)。
 3. 直接由主 Agent 协调几个阶段时，逐个提交独立 Run 并保存真实引用。需要一个独立协调者管理成员时，明确授权它再次委派，传入所需的宿主和业务能力；默认“子 Agent 不递归委派”的规则不阻止这一项明确分工。
 4. 需要显示协作结构时，通过 `host_capabilities_invoke` 的 `task.collaboration` 声明稳定成员及关系，内部成员调用以 `task.agentId` 绑定身份。关系线是展示信息，不执行依赖调度；协调者或业务控制器仍须实际安排调用、等待结果和传递证据。具体例子见 [工作流计划与可调整阶段](../../references/workflow-plans.md)。
-5. 定制现成工作流时，只修改它公开支持的计划字段。Investment Research 可以改阶段及阶段内并行成员，Trading Decision 可以配顺序复核；两者都不能用一个任意 DAG 替代其真实执行合同。Auto Factor Mining 没有内置总控，各步能力由主 Agent 直接组织，步骤间的产物依赖用第 2 节的流程计划跟踪。
+5. 定制现成工作流时，只修改它公开支持的计划字段。Investment Research 可以改阶段及阶段内并行成员；Auto Factor Mining 没有内置总控，各步能力由主 Agent 直接组织，步骤间的产物依赖用第 2 节的流程计划跟踪；实际交易统一走 `sesame/active-trading#trade_plan`，受账户长期 IPS、单次委托书与聊天输入框下方自动交易开关约束，不能用任意 DAG 替代其执行合同。
 
 协作图、计划文本、流程计划与普通 Agent Run 都不自动变成业务 workflow。要求启动真实工作流时，仍须使用已注册的工作流或其公开启动函数，以实际受理的 Run 为准。
 
@@ -87,9 +87,11 @@ function 类型的 Run 结束后宿主不会唤醒主 Agent。等待它的结果
 
 ## 7. 应用本次要求与长期偏好
 
-业务流程按任务调整：当前明确要求优先于适用的长期偏好，再采用插件默认。用户明确要求长期沿用时，使用 memory 保存 user/workflow 与真实用户消息来源；执行前读取正文、适用范围和版本，将选择转换成该工作流声明支持的计划。临时变更不改长期默认，偏好不授予交易权限、不绕过证据和风险约束。已受理的 Run 保留冻结计划，改变计划另开研究。
+先按本次指定的任务、风格和周期安排。未指定时，从上下文、`trading/style`、`user/workflow`、`trading/strategy-knowledge`、持仓、活跃策略和 IPS 硬约束推断。已有完整 IPS、用户只说“要赚钱”且仍无法推断时，默认主观快线与量化长线并行。快线低预设，事件发生后择机，小额限价试点并复盘。长线高预设，后台开发规则并验证成本后样本外表现。两线统一经 `sesame/active-trading#trade_plan` 执行。在委托书复审时逐步分配主力额度给已验证上线的量化策略，并将快线反复验证的模式纳入规则。
 
-需要选择 Investment Research 或 Trading Decision 的可配置阶段，或了解因子研究的独立能力时，按需读取 [工作流计划与可调整阶段](../../references/workflow-plans.md)。
+用户明确要求长期沿用时，使用 memory 保存 `user/workflow` 与真实用户消息来源。执行前读取正文、适用范围和版本。临时变更只影响本次计划，交易权限由宿主开关、IPS 硬红线与单次计划边界决定。已受理的 Run 保留冻结计划，改变计划另开研究。
+
+需要选择 Investment Research 的可配置阶段、了解因子研究的独立能力，或核对 `sesame/active-trading#trade_plan` 的执行流程时，按需读取 [工作流计划与可调整阶段](../../references/workflow-plans.md)。
 
 ## 调用参考
 

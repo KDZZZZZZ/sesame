@@ -9,7 +9,7 @@ import { perform } from './index.mjs';
 import { sandboxCall } from './sandbox.mjs';
 import { writeYaml, parseYaml } from '../directory.mjs';
 const optional=fileURLToPath(new URL('../../optional-api-v1/packages/',import.meta.url));
-const tests=['abu-breakout','plugin-optimizer'];
+const tests=['abu-signals','plugin-optimizer'];
 for(const name of tests) test(name+' detects a seeded description defect against an independently frozen case',async t=>{
   const root=mkdtempSync(join(tmpdir(),'sesame-eval-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
   const env={draftRoot:join(root,'drafts'),recordRoot:join(root,'records')};
@@ -41,7 +41,7 @@ for(const name of tests) test(name+' detects a seeded description defect against
 test('sandbox runs a native package as a low-privilege user without the parent namespace', {skip:process.platform!=='linux' && !(process.platform==='win32' && process.env.SESAME_SANDBOX_DISTRO)},t=>{
   const root=mkdtempSync(join(tmpdir(),'sesame-isolation-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
   const marker=join(root,'control-marker');writeFileSync(marker,'fixture');
-  const draft=join(root,'pkg');cpSync(join(optional,'abu-breakout'),draft,{recursive:true});
+  const draft=join(root,'pkg');cpSync(join(optional,'abu-signals'),draft,{recursive:true});
   const cap=packageSnapshot(draft).tools[0].name;
   writeFileSync(join(draft,'index.js'),"import fs from 'node:fs';import os from 'node:os';export function createCapabilities(){return [{name:"+JSON.stringify(cap)+",execute(){return {uid:process.getuid(),marker:fs.existsSync("+JSON.stringify(marker)+"),interfaces:Object.keys(os.networkInterfaces()),secret:process.env.SESAME_FIXTURE_SECRET??null}}}]}");
   const result=sandboxCall(packageSnapshot(draft),{name:cap,arguments:{}}).structuredContent;

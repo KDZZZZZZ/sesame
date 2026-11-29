@@ -8,10 +8,10 @@
 | --- | --- | --- | --- |
 | 宏观任务方法、研究路线和验收原则 | business / knowledge；knowledge 的 skill/reference，capabilities 可为空 | 不为了步骤说明注册 workflow，不另造调度或报告发布 | research/skills/research/SKILL.md、research/references/methods/ |
 | 局部领域知识、判据与反例 | analysis / knowledge；SKILL 说明输入、解释边界，长参考按需读 | 不附加联网、账户或交易，不把文档描述当计算回执 | ict 的 skills/ict、examples/ |
-| 给定输入的确定性计算、解析 | analysis / function；显式 input/outputSchema，普通 JSON 或真实固定成果 | 不另写取数、Agent 团队、账户状态或通用文件工具 | abu-trend、market-data-parser、auto-factor-mining 的声明与注册入口 |
-| 外部数据、终端或原生引擎 | integration / adapter；原生 function，按宿主实际 contract 声明 sources/services；订阅用 transport:subscription | 不同时负责研究结论、目标仓位或 Sesame 窗口布局 | web-sources、financial-research、mt5、qmt；backtrader/vnpy 保留独立引擎规则 |
+| 给定输入的确定性计算、解析 | analysis / function；显式 input/outputSchema，普通 JSON 或真实固定成果 | 不另写取数、Agent 团队、账户状态或通用文件工具 | abu-market、auto-factor-mining 的声明与注册入口 |
+| 外部数据、终端或原生引擎 | integration / adapter；原生 function，按宿主实际 contract 声明 sources/services；订阅用 transport:subscription | 不同时负责研究结论、目标仓位或 Sesame 窗口布局 | web-sources、mt5、qmt；backtrader/vnpy 保留独立引擎规则 |
 | 按任务组织模型、证据与业务交接 | business / workflow；kind:workflow + execution:run，调用 host.agent.run、host.capabilities、host.runs | 不复制 Agent、Run、模型认证、资源库；不强制所有任务用同一团队 | investment-research/src/{runtime,members,composition,artifacts,team}.js |
-| 兑现已有授权目标、维持业务账本 | business / service 或 workflow；原生能力、现有 source/service、私有状态 | 不自行推断授权，不把原生平台适配或用户风险记忆一并接管 | portfolio-execution；judgment-evolution |
+| 兑现已有授权目标、维持业务账本 | business / service 或 workflow；原生能力、现有 source/service、私有状态 | 不自行推断授权，不把原生平台适配或用户风险记忆一并接管 | active-trading；judgment-evolution |
 | 展示已有成果和数据 | presentation / service；host.views，host.resources 发布/读取；静态 views 绑定 | 不重取数据或重做研究，不创建第二套成果身份 | reports、canvas-control |
 | 管理配置、插件、文件或记忆 | platform；复用相应 host 端口和明确服务贡献 | 不把业务状态、凭据或部署权限藏到知识提示词 | configuration、plugin-manager、workspace、memory |
 
@@ -25,7 +25,7 @@ plugin.yaml 声明 formatVersion: 1、protocolVersion: 2026-07-28、插件 ID、
 
 ## 功能分类与文件组织
 
-官方源码保持 packages/<slug> 平铺。在 plugin.yaml 的 x-sesame.catalog 填写双语 title、summary 和 functionalCategory；functionalCategory 表示插件在完整任务中的主要职责，implementationKinds 表示实际实现形态。先判断插件负责的结果，再选代码或文档模板。分类描述不授予能力，也不改变发布成员。web-sources、rss-collect、web-extract、financial-research 归 search；RSS/HTML 解析器不因分类而获得搜索或抓取能力，分类也不将消息采集交给 Report。
+官方源码保持 packages/<slug> 平铺。在 plugin.yaml 的 x-sesame.catalog 填写双语 title、summary 和 functionalCategory；functionalCategory 表示插件在完整任务中的主要职责，implementationKinds 表示实际实现形态。先判断插件负责的结果，再选代码或文档模板。分类描述不授予能力，也不改变发布成员。web-sources 归 search，按需特殊渠道由渠道模块与 source-options.yaml 声明。news-stream 负责持续事件流、订阅与修订链。离线解析只读调用方已提供的内容。
 
 | functionalCategory | 主要职责 |
 | --- | --- |
@@ -36,7 +36,7 @@ plugin.yaml 声明 formatVersion: 1、protocolVersion: 2026-07-28、插件 ID、
 | presentation | 交互呈现：工作台、图表、报告和交互 |
 | platform | 平台管理：配置、插件、工作空间和记忆等基础管理 |
 
-implementationKinds 可使用 knowledge、function、adapter、workflow、service，一包按真实实现声明一个或多个值。它不是 capability.kind：例如 service 实现仍通过 function 能力和 services/hooks 等贡献对接宿主。investment-research 是 business / workflow，工作流内可同时声明研究 knowledge；ict 是 analysis / knowledge，abu-trend、auto-factor-mining 是 analysis / function。auto-factor-mining 提供独立的准备、搜索、计算、评价与库操作，研究顺序由调用它的 Agent 或工作流决定。knowledge 仅指文档载体，不表示局部专业知识或宏观业务流程中的任何一种。不要因为说明含有几个步骤，就把局部分析工具归为业务流程。
+implementationKinds 可使用 knowledge、function、adapter、workflow、service，一包按真实实现声明一个或多个值。它不是 capability.kind：例如 service 实现仍通过 function 能力和 services/hooks 等贡献对接宿主。investment-research 是 business / workflow，工作流内可同时声明研究 knowledge；ict 是 analysis / knowledge，abu-market、auto-factor-mining 是 analysis / function。auto-factor-mining 提供独立的准备、搜索、计算、评价与库操作，研究顺序由调用它的 Agent 或工作流决定。knowledge 仅指文档载体，不表示局部专业知识或宏观业务流程中的任何一种。不要因为说明含有几个步骤，就把局部分析工具归为业务流程。
 
 供 Agent 阅读的长期内容分四层，只建实际用到的文件。`instructions.md` 说明何时使用、负责什么、必须遵守的原则，以及数据、判断、编排或呈现交给哪项能力。`skills/<任务>/SKILL.md` 写一类任务的最短路径：识别需求、复用已有输入、执行、必要分支和验收。方法、字段、接口、案例和故障细节放包根 `references/`，材料多了再按主题分子目录。可复用的角色职责才放 `references/roles/`。本次任务的目标、输入、范围、能力和交付写进已有 Agent 调用字段，不另建合同文件，也不按每个工具拆一篇 Skill。每份正文在 knowledge 里登记一次。
 

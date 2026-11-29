@@ -1,0 +1,12 @@
+id: active-trading-discovery
+environment: {mode: replay}
+steps:
+  - operation: server/discover
+  - operation: tools/list
+  - operation: resources/read
+    params: {uri: "sesame://plugins/sesame/active-trading/README.md"}
+expect:
+  - {step: 0, pointer: /serverInfo/name, equals: sesame/active-trading}
+  - {step: 1, pointer: /tools/0/name, equals: trade_account}
+  - {step: 1, pointer: /tools/5/name, equals: trade_status}
+  - {step: 2, pointer: /contents/0/text, contains: "主动交易"}

@@ -1,9 +1,11 @@
 import { canonical, digest } from '@sesame/plugin-sdk/protocol';
 import { isRef, readText, requireThat } from './records.js';
+import { behaviorDigest } from './program.js';
 
 const equal = (a, b) => canonical(a ?? null) === canonical(b ?? null);
 const scalar = v => typeof v === 'boolean' || typeof v === 'string' || Number.isFinite(v);
-const controls = ['class_name', 'backend', 'development', 'columns', 'config', 'objective', 'constraints'];
+
+const controls = ['class_name', 'backend', 'development', 'columns', 'config', 'objective', 'constraints', 'program_inputs', 'model_timeline', 'event_stream'];
 
 // Other coordinates are the exact frozen winner's values. A full Cartesian grid
 // already tested the intervention iff its varied axis contained the new value.
@@ -68,18 +70,18 @@ function environmentComparison(a, b) {
 
 export function planParameterTrial(baseline, baselineRef, input) {
   const best = baseline?.experiment?.best;
-  requireThat(isRef(baselineRef, 'resource') && isRef(baseline?.experiment?.selectionRef, 'resource') && best && baseline.implementation?.nativeHash,
+  requireThat(isRef(baselineRef, 'resource') && isRef(baseline?.experiment?.selectionRef, 'resource') && best && behaviorDigest(baseline.implementation),
     'A controlled change needs a completed, frozen native development baseline.');
   const name = input.parameter;
   requireThat(Object.hasOwn(best.parameters, name), 'Run the baseline with an explicit value for the parameter you intend to change.');
   requireThat(scalar(input.to) && !equal(best.parameters[name], input.to), 'Choose a different scalar value for the intervention.');
   return { ...input, from: best.parameters[name], baselineRef, baselineSelectionRef: baseline.experiment.selectionRef,
-    baselineNativeHash: baseline.implementation.nativeHash, baselineWasSelected: baseline.experiment.counts.planned > 1,
+    baselineNativeHash: behaviorDigest(baseline.implementation), baselineWasSelected: baseline.experiment.counts.planned > 1,
     alreadyTestedOnBaselineGrid: testedOnBaseline(baseline, name, input.to) };
 }
 
 export function fixedTrialExperiment(baseline, trial, pythonPath) {
-  requireThat(equal(baseline.experiment?.selectionRef, trial.baselineSelectionRef) && baseline.implementation?.nativeHash === trial.baselineNativeHash,
+  requireThat(equal(baseline.experiment?.selectionRef, trial.baselineSelectionRef) && behaviorDigest(baseline.implementation) === trial.baselineNativeHash,
     'The original baseline selection and source must match the registered intervention.');
   const fixed = Object.fromEntries(controls.filter(key => baseline.protocol[key] !== undefined).map(key => [key, baseline.protocol[key]]));
   const python = pythonPath ?? baseline.protocol.python_path;
@@ -94,7 +96,7 @@ export function assessParameterTrial(a, b) {
   if (!trial || !equal(a.projectRef, trial.baselineRef)) return null;
   const issues = [];
   if (!equal(a.experiment?.selectionRef, trial.baselineSelectionRef)) issues.push('baselineSelection');
-  if (a.implementation?.nativeHash !== trial.baselineNativeHash || b.implementation?.nativeHash !== trial.baselineNativeHash) issues.push('nativeSource');
+  if (behaviorDigest(a.implementation) !== trial.baselineNativeHash || behaviorDigest(b.implementation) !== trial.baselineNativeHash) issues.push('nativeSource');
   if (!equal(a.mandateRef, b.mandateRef)) issues.push('mandate');
   for (const key of ['mode', 'components', 'bindings', 'factors'])
     if (!equal(a.structure?.[key], b.structure?.[key])) issues.push('structure.' + key);

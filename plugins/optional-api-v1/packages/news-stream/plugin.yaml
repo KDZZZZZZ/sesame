@@ -1,0 +1,2764 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/news-stream
+title: 消息流 · News Stream
+description: 持久采集消息，按可得时间查询修订并交付可恢复订阅。
+version: 0.4.1
+license: MIT
+engines:
+  sesame: ">=0.3.0-dev.2 <0.4.0"
+entry: index.js
+x-sesame:
+  catalog:
+    category: backend
+    functionalCategory: integration
+    implementationKinds:
+      - workflow
+      - adapter
+    implementationReason: A finite collection workflow and a queryable, subscribable host data source are both public interfaces.
+    title:
+      en: News Stream
+      zh: 消息流
+    summary:
+      en: Retain versioned news with as-of queries and resumable subscriptions.
+      zh: 持久采集消息，按可得时间查询修订并交付可恢复订阅。
+    dependencies:
+      en: Requires the Sesame host and Node SQLite. Some optional news sources need a configured credential or contact.
+      zh: 依赖 Sesame 宿主与 Node SQLite。可选消息源的凭据和联系信息见 source-options.yaml。
+  default_state: discoverable
+  agent_scope: all
+  main_tool_names:
+    - news_collect
+  prompts:
+    - instructions.md
+  resources:
+    - README.md
+    - PROVENANCE.md
+    - source-options.yaml
+  permissions:
+    scopes: []
+    calls: []
+  contributions:
+    capabilities:
+      - tool/news_channels
+      - tool/news_collect
+      - tool/news_query
+      - tool/news_fetch
+      - tool/news_parse_feed
+      - tool/news_inbox
+      - id: news_feed_bind
+        kind: function
+        description: news feed bind
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - plugin.state.write
+        binding:
+          type: native
+          name: news_feed_bind
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              $ref: "#/$defs/BindingConfig"
+          required:
+            - binding
+          additionalProperties: false
+          $defs:
+            BindingConfig:
+              type: object
+              properties:
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                requiredLookbackMs:
+                  type: integer
+                  minimum: 0
+              required:
+                - channelRefs
+                - requiredLookbackMs
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+        outputSchema:
+          type: object
+          $ref: "#/$defs/Binding"
+          $defs:
+            Binding:
+              type: object
+              properties:
+                bindingId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                requiredLookbackMs:
+                  type: integer
+                  minimum: 0
+                createdAt:
+                  type: integer
+                  minimum: 0
+                scopeHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+              required:
+                - bindingId
+                - channelRefs
+                - requiredLookbackMs
+                - createdAt
+                - scopeHash
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+        usage:
+          purpose: news feed bind
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+      - id: news_feed_unbind
+        kind: function
+        description: news feed unbind
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - plugin.state.write
+        binding:
+          type: native
+          name: news_feed_unbind
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              $ref: "#/$defs/Binding"
+          required:
+            - binding
+          additionalProperties: false
+          $defs:
+            Binding:
+              type: object
+              properties:
+                bindingId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                requiredLookbackMs:
+                  type: integer
+                  minimum: 0
+                createdAt:
+                  type: integer
+                  minimum: 0
+                scopeHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+              required:
+                - bindingId
+                - channelRefs
+                - requiredLookbackMs
+                - createdAt
+                - scopeHash
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            closed:
+              const: true
+          required:
+            - closed
+          additionalProperties: false
+        usage:
+          purpose: news feed unbind
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+      - id: news_feed_query
+        kind: function
+        description: news feed query
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - backend.read
+        binding:
+          type: native
+          name: news_feed_query
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              $ref: "#/$defs/Binding"
+            query:
+              type: object
+              properties:
+                request:
+                  $ref: "#/$defs/BoundWindow"
+              required:
+                - request
+              additionalProperties: false
+            page:
+              type: object
+              properties:
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 200
+                cursor:
+                  type: string
+              required:
+                - limit
+              additionalProperties: false
+          required:
+            - binding
+            - query
+            - page
+          additionalProperties: false
+          $defs:
+            Binding:
+              type: object
+              properties:
+                bindingId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                requiredLookbackMs:
+                  type: integer
+                  minimum: 0
+                createdAt:
+                  type: integer
+                  minimum: 0
+                scopeHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+              required:
+                - bindingId
+                - channelRefs
+                - requiredLookbackMs
+                - createdAt
+                - scopeHash
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+            BoundWindow:
+              type: object
+              properties:
+                window:
+                  $ref: "#/$defs/TimeWindow"
+                timeBasis:
+                  $ref: "#/$defs/TimeBasis"
+                dataCutoffAt:
+                  type: integer
+                  minimum: 0
+                revisionPolicy:
+                  $ref: "#/$defs/RevisionPolicy"
+                representation:
+                  $ref: "#/$defs/Representation"
+                filter:
+                  $ref: "#/$defs/Filter"
+              required:
+                - window
+              additionalProperties: false
+            TimeWindow:
+              type: object
+              properties:
+                startAt:
+                  type: integer
+                  minimum: 0
+                endAt:
+                  type: integer
+                  minimum: 0
+              required:
+                - startAt
+                - endAt
+              additionalProperties: false
+            TimeBasis:
+              type: string
+              enum:
+                - availableAt
+                - publishedAt
+            RevisionPolicy:
+              type: string
+              enum:
+                - latest_as_of
+                - all_revisions
+            Representation:
+              type: string
+              enum:
+                - provider_payload
+                - full_text
+                - structured
+            Filter:
+              type: object
+              properties:
+                instruments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      namespace:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      id:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                    required:
+                      - namespace
+                      - id
+                    additionalProperties: false
+                  minItems: 0
+                topics:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                countries:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                publisherIds:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                kinds:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Kind"
+                  minItems: 0
+                changeKinds:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Change"
+                  minItems: 0
+              required: []
+              additionalProperties: false
+            Kind:
+              type: string
+              enum:
+                - news
+                - flash
+                - macro_release
+                - filing
+                - exchange_announcement
+                - social_post
+            Change:
+              type: string
+              enum:
+                - published
+                - updated
+                - retracted
+                - enriched
+        outputSchema:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/$defs/WindowItem"
+              minItems: 0
+            nextCursor:
+              type: string
+            metadata:
+              type: object
+              properties:
+                manifest:
+                  $ref: "#/$defs/Manifest"
+              required:
+                - manifest
+              additionalProperties: false
+          required:
+            - items
+            - metadata
+          additionalProperties: false
+          $defs:
+            WindowItem:
+              type: object
+              properties:
+                event:
+                  $ref: "#/$defs/Event"
+                inclusion:
+                  const: revision
+              required:
+                - event
+              additionalProperties: false
+            Event:
+              type: object
+              properties:
+                schemaVersion:
+                  const: sesame.news.event/1
+                sourceId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                eventId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                providerEventId:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                providerRevision:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                identityQuality:
+                  type: string
+                  enum:
+                    - strong
+                    - derived
+                    - weak
+                changeKind:
+                  $ref: "#/$defs/Change"
+                ingestMode:
+                  type: string
+                  enum:
+                    - live
+                    - recovery
+                    - backfill
+                supersedesRevision:
+                  anyOf:
+                    - type: integer
+                      minimum: 1
+                    - type: "null"
+                title:
+                  type: string
+                language:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                kind:
+                  $ref: "#/$defs/Kind"
+                sourceUrl:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                publisher:
+                  $ref: "#/$defs/Publisher"
+                publishedAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                sourceUpdatedAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                occurredAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                sourceTime:
+                  $ref: "#/$defs/SourceTime"
+                firstSeenAt:
+                  type: integer
+                  minimum: 0
+                receivedAt:
+                  type: integer
+                  minimum: 0
+                availableAt:
+                  type: integer
+                  minimum: 0
+                logPosition:
+                  $ref: "#/$defs/Position"
+                content:
+                  $ref: "#/$defs/Content"
+                entities:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      namespace:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                      id:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                      rawLabel:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                    required:
+                      - namespace
+                      - id
+                      - rawLabel
+                    additionalProperties: false
+                  minItems: 0
+                countries:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                topics:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                structuredFacts:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Fact"
+                  minItems: 0
+                classifications:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      label:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      author:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      version:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      availableAt:
+                        type: integer
+                        minimum: 0
+                    required:
+                      - label
+                      - author
+                      - version
+                      - availableAt
+                    additionalProperties: false
+                  minItems: 0
+                clusterId:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                provenanceRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/ArtifactRef"
+                  minItems: 0
+                attribution:
+                  type: object
+                  properties:
+                    feedPublisher:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                      additionalProperties: false
+                    namedSource:
+                      anyOf:
+                        - type: object
+                          properties:
+                            name:
+                              anyOf:
+                                - type: string
+                                - type: "null"
+                            url:
+                              anyOf:
+                                - type: string
+                                - type: "null"
+                          required:
+                            - name
+                            - url
+                          additionalProperties: false
+                        - type: "null"
+                    authors:
+                      type: array
+                      items:
+                        type: string
+                    rightsNotices:
+                      type: array
+                      items:
+                        type: string
+                    originalUrl:
+                      anyOf:
+                        - type: string
+                        - type: "null"
+                    contentType:
+                      enum:
+                        - reporting
+                        - analysis
+                        - opinion
+                        - community
+                        - mixed
+                        - unknown
+                  required:
+                    - feedPublisher
+                    - namedSource
+                    - authors
+                    - rightsNotices
+                    - originalUrl
+                    - contentType
+                  additionalProperties: false
+                erasure:
+                  type: object
+                  properties:
+                    at:
+                      type: integer
+                      minimum: 0
+                    reason:
+                      enum:
+                        - provider_deleted
+                        - provider_removed
+                        - no_longer_available
+                        - verification_expired
+                    auditDigest:
+                      type: string
+                      minLength: 1
+                  required:
+                    - at
+                    - reason
+                    - auditDigest
+                  additionalProperties: false
+              required:
+                - schemaVersion
+                - sourceId
+                - eventId
+                - revision
+                - channelRefs
+                - providerEventId
+                - providerRevision
+                - identityQuality
+                - changeKind
+                - ingestMode
+                - supersedesRevision
+                - title
+                - language
+                - kind
+                - sourceUrl
+                - publisher
+                - publishedAt
+                - sourceUpdatedAt
+                - occurredAt
+                - sourceTime
+                - firstSeenAt
+                - receivedAt
+                - availableAt
+                - logPosition
+                - content
+                - entities
+                - countries
+                - topics
+                - structuredFacts
+                - classifications
+                - clusterId
+                - provenanceRefs
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+            Change:
+              type: string
+              enum:
+                - published
+                - updated
+                - retracted
+                - enriched
+            Kind:
+              type: string
+              enum:
+                - news
+                - flash
+                - macro_release
+                - filing
+                - exchange_announcement
+                - social_post
+            Publisher:
+              type: object
+              properties:
+                id:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                name:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                verification:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - id
+                - name
+                - verification
+              additionalProperties: false
+            SourceTime:
+              type: object
+              properties:
+                raw:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                timezone:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                precision:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                parserVersion:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - raw
+                - timezone
+                - precision
+                - parserVersion
+              additionalProperties: false
+            Position:
+              type: object
+              properties:
+                streamId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                epoch:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                seq:
+                  type: string
+                  pattern: ^(0|[1-9][0-9]*)$
+              required:
+                - streamId
+                - epoch
+                - seq
+              additionalProperties: false
+            Content:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - full_text
+                    - structured
+                    - excerpt
+                    - headline_only
+                    - unavailable
+                mediaType:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                textRef:
+                  anyOf:
+                    - $ref: "#/$defs/ArtifactRef"
+                    - type: "null"
+                rawRef:
+                  anyOf:
+                    - $ref: "#/$defs/ArtifactRef"
+                    - type: "null"
+                digest:
+                  anyOf:
+                    - type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    - type: "null"
+                byteLength:
+                  type: integer
+                  minimum: 0
+                transformationVersion:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                availabilityReason:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - status
+                - mediaType
+                - textRef
+                - rawRef
+                - digest
+                - byteLength
+                - transformationVersion
+                - availabilityReason
+              additionalProperties: false
+            ArtifactRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                digest:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+                kind:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                schemaVersion:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+              required:
+                - id
+                - revision
+                - digest
+                - kind
+                - schemaVersion
+              additionalProperties: false
+            Fact:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                rawValue:
+                  type: string
+                numericValue:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                unit:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                period:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                role:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - name
+                - rawValue
+                - numericValue
+                - unit
+                - period
+                - role
+              additionalProperties: false
+            Manifest:
+              type: object
+              properties:
+                schemaVersion:
+                  const: sesame.news.window/1
+                queryHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                window:
+                  $ref: "#/$defs/TimeWindow"
+                timeBasis:
+                  $ref: "#/$defs/TimeBasis"
+                dataCutoffAt:
+                  type: integer
+                  minimum: 0
+                barriers:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Position"
+                  minItems: 1
+                revisionPolicy:
+                  $ref: "#/$defs/RevisionPolicy"
+                representation:
+                  $ref: "#/$defs/Representation"
+                materialization:
+                  type: object
+                  properties:
+                    observedEligibleCount:
+                      type: integer
+                      minimum: 0
+                    materializedCount:
+                      type: integer
+                      minimum: 0
+                    trimmedCount:
+                      type: integer
+                      minimum: 0
+                    recordSetDigest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    missingContent:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          sourceId:
+                            type: string
+                            minLength: 1
+                            maxLength: 512
+                          eventId:
+                            type: string
+                            minLength: 1
+                            maxLength: 512
+                          revision:
+                            type: integer
+                            minimum: 1
+                          reason:
+                            type: string
+                        required:
+                          - sourceId
+                          - eventId
+                          - revision
+                          - reason
+                        additionalProperties: false
+                      minItems: 0
+                  required:
+                    - observedEligibleCount
+                    - materializedCount
+                    - trimmedCount
+                    - recordSetDigest
+                    - missingContent
+                  additionalProperties: false
+                mappingVersions:
+                  type: object
+                  properties:
+                    entities:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                    classifications:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                    clusters:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                  required:
+                    - entities
+                    - classifications
+                    - clusters
+                  additionalProperties: false
+                knowledgeMode:
+                  type: string
+                  enum:
+                    - recorded
+                    - historical_reconstruction
+                coverage:
+                  type: object
+                  properties:
+                    state:
+                      enum:
+                        - observed
+                        - gap
+                        - unknown
+                    gaps:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          channelRef:
+                            $ref: "#/$defs/EntityRef"
+                          startAt:
+                            type: integer
+                            minimum: 0
+                          endAt:
+                            type: integer
+                            minimum: 0
+                          reason:
+                            type: string
+                        required:
+                          - channelRef
+                          - startAt
+                          - endAt
+                          - reason
+                        additionalProperties: false
+                    truncated:
+                      type: boolean
+                  required:
+                    - state
+                    - gaps
+                    - truncated
+                  additionalProperties: false
+              required:
+                - schemaVersion
+                - queryHash
+                - channelRefs
+                - window
+                - timeBasis
+                - dataCutoffAt
+                - barriers
+                - revisionPolicy
+                - representation
+                - materialization
+                - mappingVersions
+                - knowledgeMode
+              additionalProperties: false
+            TimeWindow:
+              type: object
+              properties:
+                startAt:
+                  type: integer
+                  minimum: 0
+                endAt:
+                  type: integer
+                  minimum: 0
+              required:
+                - startAt
+                - endAt
+              additionalProperties: false
+            TimeBasis:
+              type: string
+              enum:
+                - availableAt
+                - publishedAt
+            RevisionPolicy:
+              type: string
+              enum:
+                - latest_as_of
+                - all_revisions
+            Representation:
+              type: string
+              enum:
+                - provider_payload
+                - full_text
+                - structured
+        usage:
+          purpose: news feed query
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+      - id: news_feed_subscribe
+        kind: function
+        description: news feed subscribe
+        consumers:
+          - host
+        execution: immediate
+        transport: subscription
+        effects:
+          - backend.read
+        binding:
+          type: native
+          name: news_feed_subscribe
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              $ref: "#/$defs/Binding"
+            query:
+              type: object
+              properties:
+                lookbackMs:
+                  type: integer
+                  minimum: 0
+                filter:
+                  $ref: "#/$defs/Filter"
+                resumeToken:
+                  type: string
+                initialPageSize:
+                  type: integer
+                  minimum: 1
+                  maximum: 200
+              required:
+                - lookbackMs
+              additionalProperties: false
+          required:
+            - binding
+            - query
+          additionalProperties: false
+          $defs:
+            Binding:
+              type: object
+              properties:
+                bindingId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                requiredLookbackMs:
+                  type: integer
+                  minimum: 0
+                createdAt:
+                  type: integer
+                  minimum: 0
+                scopeHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+              required:
+                - bindingId
+                - channelRefs
+                - requiredLookbackMs
+                - createdAt
+                - scopeHash
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+            Filter:
+              type: object
+              properties:
+                instruments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      namespace:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      id:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                    required:
+                      - namespace
+                      - id
+                    additionalProperties: false
+                  minItems: 0
+                topics:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                countries:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                publisherIds:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                kinds:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Kind"
+                  minItems: 0
+                changeKinds:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Change"
+                  minItems: 0
+              required: []
+              additionalProperties: false
+            Kind:
+              type: string
+              enum:
+                - news
+                - flash
+                - macro_release
+                - filing
+                - exchange_announcement
+                - social_post
+            Change:
+              type: string
+              enum:
+                - published
+                - updated
+                - retracted
+                - enriched
+        outputSchema:
+          type: object
+          oneOf:
+            - type: object
+              properties:
+                type:
+                  const: snapshot_chunk
+                chunkIndex:
+                  type: integer
+                  minimum: 0
+                isLastChunk:
+                  const: false
+                items:
+                  type: array
+                  items:
+                    $ref: "#/$defs/WindowItem"
+                  minItems: 0
+                position:
+                  $ref: "#/$defs/Position"
+                consistency:
+                  type: object
+                  properties:
+                    mode:
+                      const: barrier
+                    journalBarriers:
+                      type: array
+                      items:
+                        $ref: "#/$defs/Position"
+                      minItems: 1
+                  required:
+                    - mode
+                    - journalBarriers
+                  additionalProperties: false
+                recovery:
+                  type: object
+                  properties:
+                    resumeToken:
+                      type: string
+                    expiresAt:
+                      anyOf:
+                        - type: integer
+                          minimum: 0
+                        - type: "null"
+                  required:
+                    - resumeToken
+                    - expiresAt
+                  additionalProperties: false
+              required:
+                - type
+                - chunkIndex
+                - isLastChunk
+                - items
+                - position
+                - consistency
+                - recovery
+              additionalProperties: false
+            - type: object
+              properties:
+                type:
+                  const: snapshot_chunk
+                chunkIndex:
+                  type: integer
+                  minimum: 0
+                isLastChunk:
+                  const: true
+                items:
+                  type: array
+                  items:
+                    $ref: "#/$defs/WindowItem"
+                  minItems: 0
+                position:
+                  $ref: "#/$defs/Position"
+                consistency:
+                  type: object
+                  properties:
+                    mode:
+                      const: barrier
+                    journalBarriers:
+                      type: array
+                      items:
+                        $ref: "#/$defs/Position"
+                      minItems: 1
+                  required:
+                    - mode
+                    - journalBarriers
+                  additionalProperties: false
+                recovery:
+                  type: object
+                  properties:
+                    resumeToken:
+                      type: string
+                    expiresAt:
+                      anyOf:
+                        - type: integer
+                          minimum: 0
+                        - type: "null"
+                  required:
+                    - resumeToken
+                    - expiresAt
+                  additionalProperties: false
+                manifest:
+                  $ref: "#/$defs/Manifest"
+              required:
+                - type
+                - chunkIndex
+                - isLastChunk
+                - items
+                - position
+                - consistency
+                - recovery
+                - manifest
+              additionalProperties: false
+            - type: object
+              properties:
+                streamId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                epoch:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                seq:
+                  type: string
+                  pattern: ^(0|[1-9][0-9]*)$
+                eventId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                schemaVersion:
+                  const: sesame.news.frame/1
+                observedAt:
+                  type: integer
+                  minimum: 0
+                resumeToken:
+                  type: string
+                type:
+                  const: event
+                payload:
+                  $ref: "#/$defs/Event"
+              required:
+                - streamId
+                - epoch
+                - seq
+                - eventId
+                - schemaVersion
+                - observedAt
+                - resumeToken
+                - type
+                - payload
+              additionalProperties: false
+            - type: object
+              properties:
+                streamId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                epoch:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                seq:
+                  type: string
+                  pattern: ^(0|[1-9][0-9]*)$
+                eventId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                schemaVersion:
+                  const: sesame.news.frame/1
+                observedAt:
+                  type: integer
+                  minimum: 0
+                resumeToken:
+                  type: string
+                type:
+                  const: binding_invalidated
+                payload:
+                  type: object
+                  properties:
+                    bindingId:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                    reason:
+                      type: string
+                    replacementChannelRefs:
+                      type: array
+                      items:
+                        $ref: "#/$defs/EntityRef"
+                      minItems: 0
+                  required:
+                    - bindingId
+                    - reason
+                    - replacementChannelRefs
+                  additionalProperties: false
+              required:
+                - streamId
+                - epoch
+                - seq
+                - eventId
+                - schemaVersion
+                - observedAt
+                - resumeToken
+                - type
+                - payload
+              additionalProperties: false
+            - type: object
+              properties:
+                type:
+                  const: heartbeat
+                observedAt:
+                  type: integer
+                  minimum: 0
+                lastPosition:
+                  $ref: "#/$defs/Position"
+              required:
+                - type
+                - observedAt
+                - lastPosition
+              additionalProperties: false
+          $defs:
+            WindowItem:
+              type: object
+              properties:
+                event:
+                  $ref: "#/$defs/Event"
+                inclusion:
+                  const: revision
+              required:
+                - event
+              additionalProperties: false
+            Event:
+              type: object
+              properties:
+                schemaVersion:
+                  const: sesame.news.event/1
+                sourceId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                eventId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                providerEventId:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                providerRevision:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                identityQuality:
+                  type: string
+                  enum:
+                    - strong
+                    - derived
+                    - weak
+                changeKind:
+                  $ref: "#/$defs/Change"
+                ingestMode:
+                  type: string
+                  enum:
+                    - live
+                    - recovery
+                    - backfill
+                supersedesRevision:
+                  anyOf:
+                    - type: integer
+                      minimum: 1
+                    - type: "null"
+                title:
+                  type: string
+                language:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                kind:
+                  $ref: "#/$defs/Kind"
+                sourceUrl:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                publisher:
+                  $ref: "#/$defs/Publisher"
+                publishedAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                sourceUpdatedAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                occurredAt:
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                    - type: "null"
+                sourceTime:
+                  $ref: "#/$defs/SourceTime"
+                firstSeenAt:
+                  type: integer
+                  minimum: 0
+                receivedAt:
+                  type: integer
+                  minimum: 0
+                availableAt:
+                  type: integer
+                  minimum: 0
+                logPosition:
+                  $ref: "#/$defs/Position"
+                content:
+                  $ref: "#/$defs/Content"
+                entities:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      namespace:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                      id:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                      rawLabel:
+                        anyOf:
+                          - type: string
+                          - type: "null"
+                    required:
+                      - namespace
+                      - id
+                      - rawLabel
+                    additionalProperties: false
+                  minItems: 0
+                countries:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                topics:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                  minItems: 0
+                structuredFacts:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Fact"
+                  minItems: 0
+                classifications:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      label:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      author:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      version:
+                        type: string
+                        minLength: 1
+                        maxLength: 512
+                      availableAt:
+                        type: integer
+                        minimum: 0
+                    required:
+                      - label
+                      - author
+                      - version
+                      - availableAt
+                    additionalProperties: false
+                  minItems: 0
+                clusterId:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                provenanceRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/ArtifactRef"
+                  minItems: 0
+                attribution:
+                  type: object
+                  properties:
+                    feedPublisher:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                      additionalProperties: false
+                    namedSource:
+                      anyOf:
+                        - type: object
+                          properties:
+                            name:
+                              anyOf:
+                                - type: string
+                                - type: "null"
+                            url:
+                              anyOf:
+                                - type: string
+                                - type: "null"
+                          required:
+                            - name
+                            - url
+                          additionalProperties: false
+                        - type: "null"
+                    authors:
+                      type: array
+                      items:
+                        type: string
+                    rightsNotices:
+                      type: array
+                      items:
+                        type: string
+                    originalUrl:
+                      anyOf:
+                        - type: string
+                        - type: "null"
+                    contentType:
+                      enum:
+                        - reporting
+                        - analysis
+                        - opinion
+                        - community
+                        - mixed
+                        - unknown
+                  required:
+                    - feedPublisher
+                    - namedSource
+                    - authors
+                    - rightsNotices
+                    - originalUrl
+                    - contentType
+                  additionalProperties: false
+                erasure:
+                  type: object
+                  properties:
+                    at:
+                      type: integer
+                      minimum: 0
+                    reason:
+                      enum:
+                        - provider_deleted
+                        - provider_removed
+                        - no_longer_available
+                        - verification_expired
+                    auditDigest:
+                      type: string
+                      minLength: 1
+                  required:
+                    - at
+                    - reason
+                    - auditDigest
+                  additionalProperties: false
+              required:
+                - schemaVersion
+                - sourceId
+                - eventId
+                - revision
+                - channelRefs
+                - providerEventId
+                - providerRevision
+                - identityQuality
+                - changeKind
+                - ingestMode
+                - supersedesRevision
+                - title
+                - language
+                - kind
+                - sourceUrl
+                - publisher
+                - publishedAt
+                - sourceUpdatedAt
+                - occurredAt
+                - sourceTime
+                - firstSeenAt
+                - receivedAt
+                - availableAt
+                - logPosition
+                - content
+                - entities
+                - countries
+                - topics
+                - structuredFacts
+                - classifications
+                - clusterId
+                - provenanceRefs
+              additionalProperties: false
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+            Change:
+              type: string
+              enum:
+                - published
+                - updated
+                - retracted
+                - enriched
+            Kind:
+              type: string
+              enum:
+                - news
+                - flash
+                - macro_release
+                - filing
+                - exchange_announcement
+                - social_post
+            Publisher:
+              type: object
+              properties:
+                id:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                name:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                verification:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - id
+                - name
+                - verification
+              additionalProperties: false
+            SourceTime:
+              type: object
+              properties:
+                raw:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                timezone:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                precision:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                parserVersion:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - raw
+                - timezone
+                - precision
+                - parserVersion
+              additionalProperties: false
+            Position:
+              type: object
+              properties:
+                streamId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                epoch:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                seq:
+                  type: string
+                  pattern: ^(0|[1-9][0-9]*)$
+              required:
+                - streamId
+                - epoch
+                - seq
+              additionalProperties: false
+            Content:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - full_text
+                    - structured
+                    - excerpt
+                    - headline_only
+                    - unavailable
+                mediaType:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                textRef:
+                  anyOf:
+                    - $ref: "#/$defs/ArtifactRef"
+                    - type: "null"
+                rawRef:
+                  anyOf:
+                    - $ref: "#/$defs/ArtifactRef"
+                    - type: "null"
+                digest:
+                  anyOf:
+                    - type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    - type: "null"
+                byteLength:
+                  type: integer
+                  minimum: 0
+                transformationVersion:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                availabilityReason:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - status
+                - mediaType
+                - textRef
+                - rawRef
+                - digest
+                - byteLength
+                - transformationVersion
+                - availabilityReason
+              additionalProperties: false
+            ArtifactRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                digest:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+                kind:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                schemaVersion:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+              required:
+                - id
+                - revision
+                - digest
+                - kind
+                - schemaVersion
+              additionalProperties: false
+            Fact:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                rawValue:
+                  type: string
+                numericValue:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                unit:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                period:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                role:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+              required:
+                - name
+                - rawValue
+                - numericValue
+                - unit
+                - period
+                - role
+              additionalProperties: false
+            Manifest:
+              type: object
+              properties:
+                schemaVersion:
+                  const: sesame.news.window/1
+                queryHash:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+                channelRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/EntityRef"
+                  minItems: 1
+                  maxItems: 256
+                window:
+                  $ref: "#/$defs/TimeWindow"
+                timeBasis:
+                  $ref: "#/$defs/TimeBasis"
+                dataCutoffAt:
+                  type: integer
+                  minimum: 0
+                barriers:
+                  type: array
+                  items:
+                    $ref: "#/$defs/Position"
+                  minItems: 1
+                revisionPolicy:
+                  $ref: "#/$defs/RevisionPolicy"
+                representation:
+                  $ref: "#/$defs/Representation"
+                materialization:
+                  type: object
+                  properties:
+                    observedEligibleCount:
+                      type: integer
+                      minimum: 0
+                    materializedCount:
+                      type: integer
+                      minimum: 0
+                    trimmedCount:
+                      type: integer
+                      minimum: 0
+                    recordSetDigest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    missingContent:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          sourceId:
+                            type: string
+                            minLength: 1
+                            maxLength: 512
+                          eventId:
+                            type: string
+                            minLength: 1
+                            maxLength: 512
+                          revision:
+                            type: integer
+                            minimum: 1
+                          reason:
+                            type: string
+                        required:
+                          - sourceId
+                          - eventId
+                          - revision
+                          - reason
+                        additionalProperties: false
+                      minItems: 0
+                  required:
+                    - observedEligibleCount
+                    - materializedCount
+                    - trimmedCount
+                    - recordSetDigest
+                    - missingContent
+                  additionalProperties: false
+                mappingVersions:
+                  type: object
+                  properties:
+                    entities:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                    classifications:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                    clusters:
+                      type: string
+                      minLength: 1
+                      maxLength: 512
+                  required:
+                    - entities
+                    - classifications
+                    - clusters
+                  additionalProperties: false
+                knowledgeMode:
+                  type: string
+                  enum:
+                    - recorded
+                    - historical_reconstruction
+                coverage:
+                  type: object
+                  properties:
+                    state:
+                      enum:
+                        - observed
+                        - gap
+                        - unknown
+                    gaps:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          channelRef:
+                            $ref: "#/$defs/EntityRef"
+                          startAt:
+                            type: integer
+                            minimum: 0
+                          endAt:
+                            type: integer
+                            minimum: 0
+                          reason:
+                            type: string
+                        required:
+                          - channelRef
+                          - startAt
+                          - endAt
+                          - reason
+                        additionalProperties: false
+                    truncated:
+                      type: boolean
+                  required:
+                    - state
+                    - gaps
+                    - truncated
+                  additionalProperties: false
+              required:
+                - schemaVersion
+                - queryHash
+                - channelRefs
+                - window
+                - timeBasis
+                - dataCutoffAt
+                - barriers
+                - revisionPolicy
+                - representation
+                - materialization
+                - mappingVersions
+                - knowledgeMode
+              additionalProperties: false
+            TimeWindow:
+              type: object
+              properties:
+                startAt:
+                  type: integer
+                  minimum: 0
+                endAt:
+                  type: integer
+                  minimum: 0
+              required:
+                - startAt
+                - endAt
+              additionalProperties: false
+            TimeBasis:
+              type: string
+              enum:
+                - availableAt
+                - publishedAt
+            RevisionPolicy:
+              type: string
+              enum:
+                - latest_as_of
+                - all_revisions
+            Representation:
+              type: string
+              enum:
+                - provider_payload
+                - full_text
+                - structured
+        usage:
+          purpose: news feed subscribe
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+      - id: news_activate
+        kind: function
+        description: news activate
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - plugin.state.write
+        binding:
+          type: native
+          name: news_activate
+        inputSchema:
+          type: object
+        outputSchema:
+          type: object
+          properties:
+            active:
+              type: boolean
+            restoredCollectorCount:
+              type: integer
+              minimum: 0
+            blockers:
+              type: array
+              items:
+                $ref: "#/$defs/Error"
+              minItems: 0
+          required:
+            - active
+            - restoredCollectorCount
+            - blockers
+          additionalProperties: false
+          $defs:
+            Error:
+              type: object
+              properties:
+                code:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                message:
+                  type: string
+                retryable:
+                  type: boolean
+                fieldErrors:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                      message:
+                        type: string
+                    required:
+                      - path
+                      - message
+                    additionalProperties: false
+                  minItems: 0
+                nextAction:
+                  anyOf:
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - read_current
+                            - configure
+                            - backfill
+                            - requery
+                            - adjust_request
+                            - contact_provider
+                            - retry_after
+                        target:
+                          type: string
+                        reason:
+                          type: string
+                      required:
+                        - kind
+                        - target
+                        - reason
+                      additionalProperties: false
+                    - type: "null"
+                evidenceRefs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/ArtifactRef"
+                  minItems: 0
+                statistics:
+                  type: object
+                  properties:
+                    observedEligibleCount:
+                      type: integer
+                      minimum: 0
+                    materializedCount:
+                      type: integer
+                      minimum: 0
+                    omittedRefs:
+                      type: array
+                      items:
+                        $ref: "#/$defs/EventRef"
+                  required:
+                    - observedEligibleCount
+                    - materializedCount
+                    - omittedRefs
+                  additionalProperties: false
+              required:
+                - code
+                - message
+                - retryable
+                - fieldErrors
+                - nextAction
+                - evidenceRefs
+              additionalProperties: false
+            ArtifactRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                digest:
+                  type: string
+                  pattern: ^sha256:[a-f0-9]{64}$
+                kind:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                schemaVersion:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+              required:
+                - id
+                - revision
+                - digest
+                - kind
+                - schemaVersion
+              additionalProperties: false
+            EventRef:
+              type: object
+              properties:
+                sourceId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                eventId:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - sourceId
+                - eventId
+                - revision
+              additionalProperties: false
+        usage:
+          purpose: news activate
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+      - id: news_dispose
+        kind: function
+        description: news dispose
+        consumers:
+          - host
+        execution: immediate
+        effects:
+          - plugin.state.write
+        binding:
+          type: native
+          name: news_dispose
+        inputSchema:
+          type: object
+        outputSchema:
+          type: object
+          properties:
+            closed:
+              const: true
+          required:
+            - closed
+          additionalProperties: false
+        usage:
+          purpose: news dispose
+          inputs: Host data or lifecycle envelope.
+          outputs: The declared wire result.
+          prerequisites: []
+          limitations: []
+    configSchema:
+      type: object
+      properties: {}
+      additionalProperties: false
+    configuration:
+      title: 可选消息源凭据与联系方式
+      fields:
+        - id: fred_api_key
+          title: FRED 经济数据发布日期与序列观测 · FRED_API_KEY
+          description: 由 fred-releases 的 fred 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: FRED_API_KEY
+        - id: finnhub_api_key
+          title: Finnhub 市场新闻 · FINNHUB_API_KEY
+          description: 由 finnhub-news 的 finnhub 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: FINNHUB_API_KEY
+        - id: cryptopanic_token
+          title: CryptoPanic 开发者新闻索引 · CRYPTOPANIC_AUTH_TOKEN
+          description: 由 cryptopanic 的 cryptopanic_developer 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: CRYPTOPANIC_AUTH_TOKEN
+        - id: reddit_access_token
+          title: Reddit 经批准的社区新帖 · REDDIT_ACCESS_TOKEN
+          description: 由 reddit-posts 的 reddit_oauth 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: REDDIT_ACCESS_TOKEN
+        - id: reddit_user_agent
+          title: Reddit 经批准的社区新帖 · REDDIT_USER_AGENT
+          description: 由 reddit-posts 的 reddit_oauth 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: REDDIT_USER_AGENT
+        - id: telegram_bot_token
+          title: Telegram 专用机器人频道消息 · SESAME_NEWS_TELEGRAM_BOT_TOKEN
+          description: 由 telegram-posts 的 telegram_bot 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: SESAME_NEWS_TELEGRAM_BOT_TOKEN
+        - id: sec_user_agent
+          title: SEC 公司申报 · SEC_USER_AGENT
+          description: 由 sec-edgar 的 sec_identity 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: SEC_USER_AGENT
+        - id: blockbeats_api_key
+          title: BlockBeats Pro RSS · BLOCKBEATS_API_KEY
+          description: 由 blockbeats-pro 的 blockbeats 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: BLOCKBEATS_API_KEY
+        - id: binance_news_key
+          title: Binance 公告 WebSocket · SESAME_NEWS_BINANCE_API_KEY
+          description: 由 binance-announcements 的 binance_news 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: SESAME_NEWS_BINANCE_API_KEY
+        - id: binance_news_secret
+          title: Binance 公告 WebSocket · SESAME_NEWS_BINANCE_API_SECRET
+          description: 由 binance-announcements 的 binance_news 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: SESAME_NEWS_BINANCE_API_SECRET
+        - id: fmp_api_key
+          title: FMP 股票新闻（需对应订阅权限） · FMP_API_KEY
+          description: 由 fmp-stock-news 的 fmp 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: FMP_API_KEY
+        - id: jin10_grant_reference
+          title: 金十快讯本地使用书面授权引用 · SESAME_NEWS_JIN10_GRANT_REFERENCE
+          description: 由 jin10-public 的 jin10_web_grant 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: SESAME_NEWS_JIN10_GRANT_REFERENCE
+        - id: bls_registration_key
+          title: BLS v2 统计数据较高额度 · BLS_API_KEY
+          description: 由 bls-api-v2 的 bls_v2 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: BLS_API_KEY
+        - id: cftc_app_token
+          title: CFTC Socrata 可选应用令牌 · CFTC_APP_TOKEN
+          description: 由 cftc-app-token 的 cftc_optional 配置使用。保存后从宿主环境读取。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding:
+            type: environment
+            name: CFTC_APP_TOKEN
+    sources:
+      - id: feed
+        description: Local versioned news journal
+        consumer: host
+        contract: sesame.news/1
+        configSchema:
+          type: object
+          properties:
+            channelRefs:
+              type: array
+              items:
+                $ref: "#/$defs/EntityRef"
+              minItems: 1
+              maxItems: 256
+            requiredLookbackMs:
+              type: integer
+              minimum: 0
+          required:
+            - channelRefs
+            - requiredLookbackMs
+          additionalProperties: false
+          $defs:
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+        operations:
+          bind: news_feed_bind
+          unbind: news_feed_unbind
+          queryNews: news_feed_query
+          subscribeNews: news_feed_subscribe
+    hooks:
+      - id: news-activate
+        contract: sesame.lifecycle/1
+        event: lifecycle.activate
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          additionalProperties: false
+        operations:
+          handle: news_activate
+      - id: news-dispose
+        contract: sesame.lifecycle/1
+        event: lifecycle.dispose
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          additionalProperties: false
+        operations:
+          handle: news_dispose
+    views: []
+    services: []
+    knowledge:
+      - id: connector-authoring
+        kind: reference
+        path: references/connector-authoring.md
+        description: Declare, verify and install a bounded news adapter.
+      - id: contracts
+        kind: reference
+        path: references/contracts.md
+        description: Pinned scopes, queries, stored evidence and subscription frames.
+      - id: recovery
+        kind: reference
+        path: references/recovery.md
+        description: Recover a control operation, collection checkpoint, frozen window or data subscription.
+    stateCollections: []
+    artifactSchemas:
+      - id: news-window
+        kind: news.window
+        schemaVersion: sesame.news.window/1
+        schema:
+          type: object
+          properties:
+            type:
+              const: news.window
+            path:
+              const: window.json
+            rowsPath:
+              const: rows.json
+            recordSetDigest:
+              type: string
+              pattern: ^sha256:[a-f0-9]{64}$
+            representation:
+              $ref: "#/$defs/Representation"
+            byteLength:
+              type: integer
+              minimum: 0
+            channelRefs:
+              type: array
+              items:
+                $ref: "#/$defs/EntityRef"
+              minItems: 1
+              maxItems: 256
+            dataCutoffAt:
+              type: integer
+              minimum: 0
+          required:
+            - type
+            - path
+            - rowsPath
+            - recordSetDigest
+            - representation
+            - byteLength
+          additionalProperties: false
+          $defs:
+            Representation:
+              type: string
+              enum:
+                - provider_payload
+                - full_text
+                - structured
+            EntityRef:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                revision:
+                  type: integer
+                  minimum: 1
+              required:
+                - id
+                - revision
+              additionalProperties: false
+      - id: news-data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            format:
+              const: json-rows
+            path:
+              const: rows.json
+            rowCount:
+              type: integer
+              minimum: 0
+            columns:
+              type: array
+              items:
+                type: object
+            coverage:
+              type: object
+            provenance:
+              type: object
+            text:
+              type: object
+          required:
+            - format
+            - path
+            - rowCount
+            - columns
+            - provenance
+          additionalProperties: false
+      - id: news-content
+        kind: resource
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            type:
+              enum:
+                - news.evidence
+                - news.evidence.part
+                - news.evidence.parts
+            path:
+              enum:
+                - content.bin
+                - parts.json
+            digest:
+              type: string
+              pattern: ^sha256:[a-f0-9]{64}$
+            byteLength:
+              type: integer
+              minimum: 0
+            mediaType:
+              type: string
+          required:
+            - type
+            - path
+            - digest
+            - byteLength
+          additionalProperties: false

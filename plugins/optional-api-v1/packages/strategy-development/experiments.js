@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isRef, publishRecord, readRecord } from './records.js';
+import { canonical, digest } from '@sesame/plugin-sdk/protocol';
+import { collectRefs, isRef, publishRecord, readRecord } from './records.js';
+import { PROGRAM } from './program.js';
 import { coverageOf, developmentNeighbors, parameterKey, prepareSelection, selectionSchema, selectNeighborhood } from './neighborhood.js';
 
 const BACKEND = 'sesame/backtrader#';
@@ -15,8 +17,12 @@ const refSchema = kind => object({ id: string, revision: string, digest: { type:
 const decimal = { type: 'string', pattern: '^(0|[1-9][0-9]*)(\\.[0-9]+)?$' };
 const metric = { type: 'string', enum: METRICS };
 const common = { operation_id: { ...string, maxLength: 160 }, backend: { const: 'backtrader' } };
+const bindings = { type: 'object', maxProperties: 64, additionalProperties: refSchema('data') };
 const search = {
   ...common, title: { ...string, maxLength: 180 }, strategy_path: string, class_name: { type: 'string', pattern: '^[A-Za-z_][A-Za-z0-9_]*$' },
+  program_ref: refSchema('resource'), adapter_digest: { type: 'string', pattern: '^sha256:[a-f0-9]{64}$' },
+  program_inputs: bindings, model_timeline: refSchema('data'), holdout_program_inputs: bindings, holdout_model_timeline: refSchema('data'),
+  event_stream: refSchema('data'), holdout_event_stream: refSchema('data'),
   development: refSchema('data'), holdout: refSchema('data'), python_path: string, source_digest: { type: 'string', pattern: '^sha256:[a-f0-9]{64}$' },
   config: object({ capital: decimal, commission: decimal, slippage: decimal, feed: object({
     timeframe: { type: 'string', enum: ['minutes', 'days', 'weeks', 'months'] }, compression: { type: 'integer', minimum: 1, maximum: 100000 },
@@ -33,6 +39,7 @@ const search = {
 export const experimentSchema = {
   type: 'object', anyOf: [
     object(search, ['backend', 'operation_id', 'title', 'strategy_path', 'class_name', 'development', 'config', 'parameter_space', 'max_trials', 'objective']),
+    object(search, ['backend', 'operation_id', 'title', 'program_ref', 'adapter_digest', 'development', 'config', 'parameter_space', 'max_trials', 'objective']),
     object({ ...common, selection_ref: refSchema('resource'), holdout: refSchema('data'), python_path: string }, ['backend', 'operation_id', 'selection_ref', 'holdout']),
     object({ backend: { const: 'mt5' }, operation_id: common.operation_id }, ['backend']),
   ],
@@ -126,7 +133,7 @@ async function partition(host, ref, columns, signal) {
   return (await readBarPartition(host, ref, columns, signal)).partition;
 }
 
-async function backendRun(host, name, input, operationId, signal) {
+export async function backendRun(host, name, input, operationId, signal) {
   signal?.throwIfAborted();
   const accepted = await host.capabilities.invoke(BACKEND + name, input, { signal, ...(operationId ? { operationId } : {}) });
   check(accepted.type === 'run' && accepted.run?.id, 'NATIVE_RUN_REQUIRED', 'Backtrader must return its tracked host Run.');
@@ -141,11 +148,19 @@ async function backendRun(host, name, input, operationId, signal) {
   }
 }
 
-async function nativeReceipt(host, output, data, optimizing) {
+async function nativeReceipt(host, output, args, optimizing, programDigest) {
   check(isRef(output?.ref, 'strategy.result'), 'MISSING_NATIVE_RECEIPT', 'A fixed native strategy.result is required. Inspect backtrader_operation for the original operation_id.');
   const { kind, content } = await host.resources.read(output.ref, { part: 'manifest' });
-  check(kind === 'strategy.result' && content.status === output.status && content.inputs?.length === 1 && sameRef(content.inputs[0], data) &&
+  check(kind === 'strategy.result' && content.status === output.status && content.inputs?.length === 1 && sameRef(content.inputs[0], args.data) &&
     isRef(content.nativeSource, 'resource') && ['completed', 'failed'].includes(content.status), 'INVALID_NATIVE_RECEIPT', 'The native result does not match its fixed input and source.');
+  if (args.program_ref) {
+    check(sameRef(content.programRef, args.program_ref) && sameRef(content.nativeSource, args.program_ref)
+      && content.programDigest === programDigest && content.adapterDigest === args.adapter_digest
+      && canonical(content.programInputs ?? {}) === canonical(args.program_inputs ?? {})
+      && canonical(content.modelTimeline ?? null) === canonical(args.model_timeline ?? null)
+      && canonical(content.eventStream ?? null) === canonical(args.event_stream ?? null),
+    'PROGRAM_RECEIPT_MISMATCH', 'The native run used a different strategy program, adapter or side input.');
+  } else check(!content.programRef, 'INVALID_NATIVE_RECEIPT', 'Expected the archived native Python strategy.');
   if (content.status === 'completed' && optimizing) check(content.optimizer?.native === true && content.optimizer.method === 'Cerebro.optstrategy', 'NATIVE_OPTIMIZER_REQUIRED', 'Expected a native Cerebro.optstrategy receipt.');
   return content;
 }
@@ -190,7 +205,30 @@ function metrics(statistics, equity, capital, expectedBars) {
 
 const violations = (values, rules) => rules.filter(rule => rule.op === '<=' ? values[rule.metric] > rule.value : values[rule.metric] < rule.value);
 const table = (receipt, id) => receipt.data?.find(item => item.id === id)?.ref;
-const baseArgs = (input, data, path) => ({ title: input.title, data, strategy_path: path, class_name: input.class_name, config: input.config, ...(input.columns ? { columns: input.columns } : {}) });
+function baseArgs(input, data, path, holdout = false) {
+  const args = { title: input.title, data, config: input.config, ...(input.columns ? { columns: input.columns } : {}) };
+  if (!input.program_ref) return { ...args, strategy_path: path, class_name: input.class_name };
+  const inputs = (holdout ? input.holdout_program_inputs : undefined) ?? input.program_inputs;
+  const timeline = (holdout ? input.holdout_model_timeline : undefined) ?? input.model_timeline;
+  const events = (holdout ? input.holdout_event_stream : undefined) ?? input.event_stream;
+  return { ...args, program_ref: input.program_ref, adapter_digest: input.adapter_digest,
+    ...(inputs ? { program_inputs: inputs } : {}), ...(timeline ? { model_timeline: timeline } : {}), ...(events ? { event_stream: events } : {}) };
+}
+
+async function freezeProgram(host, input) {
+  check(isRef(input.program_ref, 'resource') && /^sha256:[0-9a-f]{64}$/.test(input.adapter_digest) && !input.strategy_path && !input.class_name,
+    'INVALID_PROGRAM_INPUT', 'Supply the pinned program and adapter without a second strategy implementation.');
+  for (const refs of [input.program_inputs, input.holdout_program_inputs])
+    check(refs === undefined || refs && typeof refs === 'object' && !Array.isArray(refs) && Object.values(refs).every(ref => isRef(ref, 'data')),
+      'INVALID_PROGRAM_INPUT', 'Side inputs must be fixed DataRefs indexed by manifest alias.');
+  for (const ref of [input.model_timeline, input.holdout_model_timeline, input.event_stream, input.holdout_event_stream])
+    check(!ref || isRef(ref, 'data'), 'INVALID_PROGRAM_INPUT', 'A model timeline must be a fixed DataRef.');
+  const record = await readRecord(host, input.program_ref, PROGRAM);
+  const actual = digest(record);
+  check(record.version === 1 && record.runtimeVersion === 'strategy-ctx-v1' && (!input.source_digest || actual === input.source_digest),
+    'SOURCE_MISMATCH', 'The saved program bytes differ from this research candidate.');
+  return { ref: input.program_ref, digest: actual, adapterDigest: input.adapter_digest };
+}
 
 export function unusedRange(partition, priorHoldouts) {
   for (const prior of priorHoldouts) {
@@ -204,19 +242,23 @@ async function confirm(host, selection, selectionRef, holdoutRef, prefix, result
   check(isRef(holdoutRef, 'data') && !sameRef(holdoutRef, development.ref) && (!protocol.holdout || sameRef(protocol.holdout, holdoutRef)),
     'HOLDOUT_MISMATCH', 'Use the unexamined, separate holdout fixed in this protocol.');
   const confirmationRef = await publishRecord(host, 'strategy-holdout-protocol', { selectionRef, holdoutRef }, prefix + ':confirmation', [selectionRef, holdoutRef]);
-  const frozen = await frozenSource(host, source.ref, signal);
+  const frozen = protocol.program_ref ? await freezeProgram(host, protocol) : await frozenSource(host, source.ref, signal);
   check(frozen.digest === source.digest, 'SOURCE_MISMATCH', 'The selection and archived strategy disagree.');
+  if (protocol.program_ref) check(sameRef(frozen.ref, source.ref) && frozen.adapterDigest === source.adapterDigest, 'SOURCE_MISMATCH', 'Selection uses another program adapter.');
   const holdout = await partition(host, holdoutRef, protocol.columns, signal);
   check(development.last < holdout.first, 'OVERLAPPING_PARTITIONS', 'Holdout must begin strictly after the final development bar.');
   unusedRange(holdout, priorHoldouts);
   const operationId = prefix + ':holdout';
   await onPartition?.('holdout', holdout, selectionRef);
   result.holdout = { status: 'pending', operationId, partition: holdout, confirmationRef };
-  const answer = await backendRun(host, 'backtrader_backtest', { ...baseArgs(protocol, holdoutRef, frozen.path), operation_id: operationId, parameters: best.parameters }, operationId, signal);
-  const receipt = await nativeReceipt(host, answer, holdoutRef, false);
+  const args = { ...baseArgs(protocol, holdoutRef, frozen.path, true), operation_id: operationId, parameters: best.parameters };
+  const answer = await backendRun(host, 'backtrader_backtest', args, operationId, signal);
+  const receipt = await nativeReceipt(host, answer, args, false, source.digest);
   Object.assign(result.holdout, { nativeStatus: receipt.status, resultRef: answer.ref });
-  const { content } = await host.resources.read(receipt.nativeSource, { part: 'manifest' });
-  check(content.sourceDigest === source.digest, 'SOURCE_MISMATCH', 'The native holdout used different source bytes.');
+  if (!protocol.program_ref) {
+    const { content } = await host.resources.read(receipt.nativeSource, { part: 'manifest' });
+    check(content.sourceDigest === source.digest, 'SOURCE_MISMATCH', 'The native holdout used different source bytes.');
+  }
   if (receipt.status === 'failed') {
     result.holdout.status = 'failed';
     result.status = 'failed'; result.gaps.push(gap('HOLDOUT_FAILED', answer.diagnostics?.message ?? 'Inspect the failed native holdout receipt.')); return;
@@ -288,9 +330,14 @@ export async function runExperiments(host, input, signal, { priorHoldouts = [], 
     const rule = plan.method === 'neighborhood_worst' ? { selectionRule: { version: 1, support: 'center-and-both-axis-adjacent-levels', eligibility: 'all-observations-feasible',
       categories: 'held-fixed', defaultMaxStep: 'smallest-adjacent-distance-per-axis', effectiveMaxStep: result.selectionCoverage.effectiveMaxStep,
       aggregation: input.objective.direction === 'maximize' ? 'minimum' : 'maximum' } } : {};
-    result.protocolRef = await publishRecord(host, TYPE_PROTOCOL, { ...input, ...rule, developmentRange: development, planned: grid.size, batchLimit: limit, tieBreak: 'first declared combination in sorted parameter-name order' }, prefix + ':protocol', [input.development, ...(input.holdout ? [input.holdout] : [])]);
+    const program = input.program_ref ? await freezeProgram(host, input) : null;
+    check(program || ![input.program_inputs, input.model_timeline, input.holdout_program_inputs, input.holdout_model_timeline, input.event_stream, input.holdout_event_stream, input.adapter_digest].some(value => value !== undefined),
+      'INVALID_PROGRAM_INPUT', 'Bind side inputs and model timelines to a fixed strategy program.');
+    const dependencies = program ? collectRefs(input) : [input.development, ...(input.holdout ? [input.holdout] : [])];
+    result.protocolRef = await publishRecord(host, TYPE_PROTOCOL, { ...input, ...rule, developmentRange: development, planned: grid.size, batchLimit: limit, tieBreak: 'first declared combination in sorted parameter-name order' }, prefix + ':protocol', dependencies);
     await onPartition?.('development', development, null);
-    let source, best;
+    let source = program, best;
+    if (program) result.source = program;
     const observed = new Map();
     for (const [index, group] of groups.entries()) {
       operationId = prefix + ':dev:' + index;
@@ -300,14 +347,14 @@ export async function runExperiments(host, input, signal, { priorHoldouts = [], 
       const args = { ...baseArgs(input, input.development, source?.path ?? input.strategy_path), operation_id: operationId, parameters: input.parameters ?? {},
         ...(optimizing ? { parameter_space: group } : {}) };
       const answer = await backendRun(host, batch.method, args, operationId, signal);
-      const receipt = await nativeReceipt(host, answer, input.development, optimizing);
+      const receipt = await nativeReceipt(host, answer, args, optimizing, program?.digest);
       Object.assign(batch, { status: receipt.status, resultRef: answer.ref });
       if (!source) {
         source = await frozenSource(host, receipt.nativeSource, signal);
         check(!input.source_digest || input.source_digest === source.digest, 'SOURCE_MISMATCH', 'The first native pass used different source bytes from the project.');
         result.source = { ref: source.ref, digest: source.digest };
       }
-      else {
+      else if (!program) {
         const { content } = await host.resources.read(receipt.nativeSource, { part: 'manifest' });
         check(content.sourceDigest === source.digest, 'SOURCE_MISMATCH', 'Strategy bytes changed during the parameter search.');
       }

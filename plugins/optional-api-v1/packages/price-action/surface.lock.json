@@ -14,8 +14,8 @@
     "sesame/price-action:resource/references/validation.md": "d4dbd236c4e01a074b148d9f85e912a803d12166ef67c3fdea81ee648e064f97",
     "sesame/price-action:resource/scripts/bar_input.py": "7628efc0b5f3f311187649e279aacaa415f09b3936c0dc82db5fa6aadb96658b",
     "sesame/price-action:resource/scripts/observe.py": "2bea4ab05991ca16e38348a17c7be57f513b0a9e5401815cc8a4b83237c7df87",
-    "sesame/price-action:skill/price-action.body": "b09796a9ad14912beea8dec9850892298782c9bb7db172f88c27ed00c51ec6d3",
+    "sesame/price-action:skill/price-action.body": "1f95746b5dcbc4c71f0dcec229717aa86210ba17d3059a96c9ad219cadc516dc",
     "sesame/price-action:skill/price-action.description": "7ff644670a62d710d94afd314606c3e2e212735d8e925778317e68a28aca21cf"
   },
-  "digest": "e7911177e3d00def3c88392687e4bd44869d292fd22a4ecdd3bd875fde89aeaa"
+  "digest": "4e4b2f28c2a5b41c3ce96c9ecfa8b953072b8c7849f06710d8f0674e15a8c39c"
 }

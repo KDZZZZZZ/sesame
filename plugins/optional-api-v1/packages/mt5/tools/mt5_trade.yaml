@@ -1,6 +1,6 @@
 name: mt5_trade
 title: mt5_trade
-description: 调用 trading 所属的官方能力。先从 mt5_catalog 获取精确 tool / inputSchema；其他插件的方法不能从此入口调用。command_id 沿用同一动作的稳定 ID；结果 unknown 时先核对真实状态。save_as 可保存大 JSON。
+description: 私有委托执行以外的 MT5 连接和终端操作。通过 mt5_catalog 选择 callable 方法；单笔和持续交易使用 sesame/active-trading。
 inputSchema:
   type: object
   required:
@@ -62,19 +62,18 @@ x-sesame:
     - native-call
     - plugin.state.write
     - filesystem-on-save_as
-    - external-trading
     - external-strategy-operation
     - native-connection
     - native-process-start
   usage:
-    purpose: 调用目录已声明的trading原生交易方法，并保留原生回执。
+    purpose: 执行已获授权的 MT5 连接和终端操作。
     inputs: '{server,tool,arguments,command_id,save_as?}；从 mt5_catalog.items[].tools 取 agent_tool="mt5_trade" 且 callable:true 的具体方法。最小调用形状：{server:item.server,tool:method.name,arguments:<该方法声明的业务参数>,command_id:"native-operation-unique-01"}；server 取包含该方法的目录项，arguments 按该方法 inputSchema 与说明填写，不把其他组的方法当例子重试。command_id 稳定16–128字符；save_as 为工作区JSON路径。'
     outputs: "{id,conversation_id,server,tool,operation_class,status,result,dataset_id,error,created_at,completed_at}；status=returned|failed|unknown（运行中可为running）。returned只说明收到响应，实际操作还要读result.isError/error/retcode或业务status；dataset_id是本插件保存证据。save_as时省略result并返回saved_to。"
     prerequisites:
-      - 仅处理 trading原生交易；catalog给出参数与callable/blocked_reason，跨组方法按agent_tool调用。
+      - 用 catalog 选择 callable 的连接和终端操作。
     limitations:
       - 同一ID、同请求、同配置版本返回原回执；unknown保持原ID用mt5_command核对，不自动重放。调用前的明确submission_attempted:false才证明未发送。
-      - 会发生真实订单/EA等副作用，须对应用户交易指令；配置/编译请求不等于交易授权。
+      - 登录、切换账户和关闭图表可能改变当前终端状态。交易指令使用 sesame/active-trading。
   binding:
     type: native
     name: mt5_trade

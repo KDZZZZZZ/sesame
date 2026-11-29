@@ -1,0 +1,40 @@
+workflow: news.monitoring
+goal: NewsWindowEvidence
+title: 财经消息流采集与查询
+description: 先查已有频道，按需建 1–2 个高信噪比频道（单次快查 auto_start:false，持续组合管理按持仓相关性灵活采集），拉取后在不超前的时间窗内查询。
+steps:
+  channels:
+    title: 核对现有消息频道
+    requires:
+    - NewsRequest
+    uses:
+    - tool/news_channels
+    produces:
+    - ChannelCatalog
+  setup:
+    title: 按需登记采集频道
+    hint: 单次快查务必传 auto_start:false；持续组合管理按持仓相关性灵活启用后台采集。
+    requires:
+    - ChannelCatalog
+    uses:
+    - tool/news_collect
+    produces:
+    - ConfiguredChannels
+  fetch:
+    title: 拉取最新事件
+    hint: 同源 connector 避免 3+ 并发，防 RATE_LIMITED。
+    requires:
+    - ConfiguredChannels
+    uses:
+    - tool/news_fetch
+    produces:
+    - FetchedEvents
+  query:
+    title: 按安全时间窗查询
+    hint: window.endAt 必须小于等于上一步 observedAt。
+    requires:
+    - FetchedEvents
+    uses:
+    - tool/news_query
+    produces:
+    - NewsWindowEvidence

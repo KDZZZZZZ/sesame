@@ -37,3 +37,10 @@ guidance, and direct-tool report binding integration coverage. Source
 1.0.4 with per-asset holdings, same-environment USDT valuation and history-query
 suggestions, including explicit incomplete pricing. Source
 `62d6a730cb8cecf60d9b9365de4403e7d4abe1df` is pinned for PR #113.
+
+`dev.12` selects twelve core and 30 optional plugins for Sesame 0.4.0,
+excluding Kurumi. It adds `sesame/research` to core and consolidates optional
+plugins (`active-trading`, `news-stream`, `strategy-development`,
+`plugin-optimizer`, `deep-reasoning`, and the four `abu-*` packages) while
+updating execution guards, rejection diagnostics, and YAML plugin definitions.
+Source `1d22510ae9997b2017e5a87cec652fadce803b47` is pinned for PR #136.

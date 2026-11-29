@@ -62,6 +62,19 @@ outputSchema:
                 type: string
               status:
                 type: string
+              blockedBy:
+                type: object
+                properties:
+                  runId:
+                    type: [string, "null"]
+                  planId:
+                    type: [string, "null"]
+                  status:
+                    type: [string, "null"]
+                  reason:
+                    type: string
+                required: [runId, planId, status, reason]
+                additionalProperties: false
               executionMode:
                 enum: [decision_only, target_execution]
               supportsAttachedStops:
@@ -94,6 +107,19 @@ outputSchema:
           type: string
         status:
           type: string
+        blockedBy:
+          type: object
+          properties:
+            runId:
+              type: [string, "null"]
+            planId:
+              type: [string, "null"]
+            status:
+              type: [string, "null"]
+            reason:
+              type: string
+          required: [runId, planId, status, reason]
+          additionalProperties: false
         executionMode:
           enum: [decision_only, target_execution]
         supportsAttachedStops:
@@ -128,7 +154,7 @@ x-sesame:
   usage:
     purpose: Read saved trading runs including all shared team reports, target portfolios, mounted-strategy stop results, actual order receipts and report paths; cancel an active/queued run without undoing broker effects.
     inputs: action=list with plan_id?/offset?/limit?; read or cancel with run_id. Use the business run id returned by trading_decision_run, not the host workflow Run ID.
-    outputs: List and read expose the frozen executionMode, supportsAttachedStops and executionDisposition when recorded (decision_only or withheld_by_review). targetCount is null before a decision and zero for an empty target list. Use read for the actual decision, strategy pauses and execution receipts. workflow identifies the original host Run for interrupt inspection and resumption.
+    outputs: List and read expose the frozen executionMode, supportsAttachedStops and executionDisposition when recorded (decision_only or withheld_by_review). targetCount is null before a decision and zero for an empty target list. Use read for the actual decision, strategy pauses and execution receipts. workflow identifies the original host Run for interrupt inspection and resumption. A queued run with an account conflict exposes blockedBy with runId, planId, status and reason; the first three fields are null across conversations. A completed decision may still have reportPending and reportError for its publication.
     prerequisites:
       - Main conversation only; task/tool names do not grant a delegated Agent this authority.
     limitations:

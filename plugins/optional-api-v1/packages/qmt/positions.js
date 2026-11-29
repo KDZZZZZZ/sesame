@@ -105,6 +105,5 @@ export function createPositionManager(host, service, { now = Date.now } = {}) {
 }
 
 export function createPositionCapabilities(host, getService) {
-  return [capability('positions_close', (input, signal) => createPositionManager(host, getService()).close(input, signal)),
-    capability('positions_read_receipt', (input, signal) => createPositionManager(host, getService()).readReceipt(input, signal))];
+  return [capability('positions_read_receipt', (input, signal) => createPositionManager(host, getService()).readReceipt(input, signal))];
 }

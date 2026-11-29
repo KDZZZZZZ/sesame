@@ -7,5 +7,7 @@ acceptance:
       - backtrader_environment
       - backtrader_operation
       - backtrader_optimize
+      - backtrader_program_runtime
+      - backtrader_program_step
       - backtrader_result
     resource: skills/backtrader-fixed-research/SKILL.md
