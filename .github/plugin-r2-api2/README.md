@@ -44,3 +44,9 @@ plugins (`active-trading`, `news-stream`, `strategy-development`,
 `plugin-optimizer`, `deep-reasoning`, and the four `abu-*` packages) while
 updating execution guards, rejection diagnostics, and YAML plugin definitions.
 Source `1d22510ae9997b2017e5a87cec652fadce803b47` is pinned for PR #136.
+
+`dev.13` retains the twelve core and 30 optional selection (excluding Kurumi)
+and updates `engines.sesame` across all active API 2 YAML packages to
+`>=0.4.0 <0.5.0` with bumped patch versions so Sesame `0.4.0` loads every
+package cleanly while older `0.3.x` hosts skip YAML-format packages. Source
+`005cdd51dd03b71179f31c03737e882caa755eb7` is pinned for PR #139.
