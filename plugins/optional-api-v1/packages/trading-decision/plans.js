@@ -42,7 +42,7 @@ export async function makePlan(host, input, execution, previous, now = Date.now(
     symbols: [...new Set(symbols)], researchRefs: clone(researchRefs), intervalMinutes, eventKeys: [...new Set(eventKeys)], accountEvents: input.account_events ?? false,
     eventCooldownMs: cooldownSeconds * 1000, slippageBps,
     instructions: input.instructions ?? '', enabled: input.enabled ?? true, ownerConversationId: host.context.sessionId,
-    reportFolder: `交易决策日报/${safeName(input.title)}-${id}`, revision: (previous?.revision ?? 0) + 1,
+    reportFolder: previous?.reportFolder ?? `交易决策日报/${safeName(input.title)}`, revision: (previous?.revision ?? 0) + 1,
     createdAt: previous?.createdAt ?? now, updatedAt: now, nextDueAt: intervalMinutes === null ? null : now + intervalMinutes * 60000,
     lastEventAt: previous?.lastEventAt ?? null, lastRunId: previous?.lastRunId ?? null };
   check(typeof plan.enabled === 'boolean' && typeof plan.accountEvents === 'boolean', 'INVALID_ARGUMENT', 'enabled/account_events must be boolean');

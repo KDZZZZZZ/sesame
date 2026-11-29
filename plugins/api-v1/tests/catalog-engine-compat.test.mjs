@@ -24,7 +24,7 @@ function candidate(name, optional = false) {
 }
 
 test('catalog API 2 projects only explicit capabilities for native, MCP and knowledge-only packages', () => {
-  for (const [name, optional] of [['workspace', false], ['investment-research', true], ['trading-decision', true], ['market-data-parser', true], ['behavioral-finance', true]]) {
+  for (const [name, optional] of [['workspace', false], ['investment-research', true], ['trading-decision', true], ['web-sources', true], ['behavioral-finance', true]]) {
     const f = candidate(name, optional);
     assert.equal(f.entry.apiVersion, '2'); assert.equal(f.entry.capabilityManifest, 'plugin.yaml');
     assert.deepEqual(f.entry.tools, f.declaration.capabilities.filter(cap => cap.consumers.includes('agent')).map(cap => cap.id));
@@ -97,7 +97,7 @@ test('search classification reaches the catalog reader and keyword discovery wit
 const hostRoot = process.env.SESAME_HOST_ROOT;
 test('real package admission enforces the declared host minimum for current API 2 source', { skip: !hostRoot }, async () => {
   const { inspectPackage } = await import(pathToFileURL(join(hostRoot, 'modules/agent/plugin-system/package.js')));
-  const f = candidate('trading-decision', true);
+  const f = candidate('web-sources', true);
   const files = Object.fromEntries(f.pkg.files.map(file => [file.path, readFileSync(join(root, f.entry.source.path, file.path))]));
   assert.throws(() => inspectPackage(files, { applicationVersion: '0.2.0' }), { code: 'plugin_host_incompatible' });
   assert.throws(() => inspectPackage(files, { applicationVersion: '0.2.2' }), { code: 'plugin_host_incompatible' });

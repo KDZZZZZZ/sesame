@@ -134,6 +134,17 @@ outputSchema:
       items:
         type: object
         additionalProperties: true
+    historicalOutcome:
+      type: object
+      properties:
+        status: { enum: [order_cancelled, order_expired, rejected, partially_filled, execution_observed, outcome_unknown] }
+        terminal: { enum: [order_cancelled, order_expired, rejected] }
+        orderId: { type: string }
+        filledQuantity: { type: string }
+        remainingQuantity: { type: string }
+        reason: { type: string }
+      required: [status]
+      additionalProperties: false
     deals:
       type: array
       items:
@@ -185,7 +196,7 @@ x-sesame:
   usage:
     purpose: sesame.execution-adapter/1 recover; native SDK mechanics stay in this adapter.
     inputs: Use the declared normalized operation input, exact account/revision and retained operation IDs.
-    outputs: Versioned adapter projection plus unchanged raw native evidence. Snapshot/identity do not establish permission or broker readiness.
+    outputs: Returns the original command and native account evidence. historicalOutcome records a uniquely matched final pending order and its reconciled lots, or the reason its outcome is uncertain.
     prerequisites:
       - Delegated access requires a matching frozen execution task; writes additionally require a live workflow-to-portfolio apply invocation chain.
     limitations:

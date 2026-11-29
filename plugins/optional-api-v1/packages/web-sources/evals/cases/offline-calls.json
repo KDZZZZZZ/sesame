@@ -1,0 +1,199 @@
+[
+  {
+    "name": "sources_channels",
+    "arguments": {},
+    "result": {
+      "structuredContent": {
+        "plugin_id": "sesame/web-sources",
+        "channels": [
+          {
+            "id": "duckduckgo_lite",
+            "provider": "duckduckgo_lite",
+            "type": "search",
+            "kinds": [],
+            "fee": "none",
+            "fields": {},
+            "description": "DuckDuckGo Lite 首屏关键词检索，返回候选链接和覆盖说明。",
+            "configured": true,
+            "required_environment_names": [],
+            "last_checks": []
+          },
+          {
+            "id": "http",
+            "provider": "http",
+            "type": "fetch",
+            "kinds": [],
+            "fee": "none",
+            "fields": {},
+            "description": "按公开 HTTP(S) 地址抓取一次，保留原始字节、编码和来源。",
+            "configured": true,
+            "required_environment_names": [],
+            "last_checks": []
+          },
+          {
+            "id": "sec",
+            "provider": "sec",
+            "type": "structured",
+            "kinds": [
+              "fundamentals"
+            ],
+            "fee": "none",
+            "fields": {
+              "sec_user_agent": "SESAME_FINANCIAL_SEC_USER_AGENT"
+            },
+            "fallback_environment": {
+              "sec_user_agent": "SEC_USER_AGENT"
+            },
+            "description": "SEC XBRL 公司事实；历史身份需明确 CIK，按申报日期保守截止。",
+            "configured": false,
+            "required_environment_names": [
+              "SESAME_FINANCIAL_SEC_USER_AGENT",
+              "SEC_USER_AGENT"
+            ],
+            "last_checks": []
+          },
+          {
+            "id": "fmp",
+            "provider": "fmp",
+            "type": "structured",
+            "kinds": [
+              "prices",
+              "fundamentals",
+              "analyst",
+              "insiders"
+            ],
+            "fee": "entitlement_dependent",
+            "fields": {
+              "fmp_api_key": "SESAME_FINANCIAL_FMP_API_KEY"
+            },
+            "fallback_environment": {
+              "fmp_api_key": "FMP_API_KEY"
+            },
+            "description": "FMP 日线价格、财务三表、评级与内幕交易；历史版本只能复用截止前保存的快照。",
+            "configured": false,
+            "required_environment_names": [
+              "SESAME_FINANCIAL_FMP_API_KEY",
+              "FMP_API_KEY"
+            ],
+            "last_checks": []
+          }
+        ],
+        "credentials": {
+          "sec_user_agent": false,
+          "fmp_api_key": false
+        },
+        "recent_snapshots": []
+      },
+      "isError": false
+    }
+  },
+  {
+    "name": "sources_extract",
+    "arguments": {
+      "content": "<title>Note</title><nav>Menu</nav><p>Frozen evidence</p>"
+    },
+    "result": {
+      "structuredContent": {
+        "title": "Note",
+        "text": "Frozen evidence",
+        "text_preview": "Frozen evidence",
+        "text_length": 15,
+        "links": [],
+        "meta_description": "",
+        "word_count": 2,
+        "link_count": 0,
+        "source": "inline",
+        "version": "4.0.0"
+      },
+      "isError": false
+    }
+  },
+  {
+    "name": "sources_extract",
+    "arguments": {
+      "format": "fx_json",
+      "file_path": "sample_fx.json",
+      "codes": [
+        "EUR"
+      ]
+    },
+    "result": {
+      "structuredContent": {
+        "format": "exchangerate-json",
+        "provider": "https://www.exchangerate-api.com",
+        "base": "USD",
+        "date": "2026-10-03",
+        "total_currencies": 166,
+        "returned_currencies": 1,
+        "rates": {
+          "EUR": 0.889
+        },
+        "source": "sample_fx.json",
+        "version": "4.0.0"
+      },
+      "isError": false
+    }
+  },
+  {
+    "name": "sources_extract",
+    "arguments": {
+      "format": "fx_xml",
+      "file_path": "sample_fx.xml",
+      "codes": [
+        "USD"
+      ]
+    },
+    "result": {
+      "structuredContent": {
+        "format": "tcmb-xml",
+        "date": "10/02/2026",
+        "bulletin_no": "2026/186",
+        "total_currencies": 22,
+        "returned_currencies": 1,
+        "currencies": [
+          {
+            "code": "USD",
+            "name": "US DOLLAR",
+            "unit": "1",
+            "forex_buying": "48.9699",
+            "forex_selling": "49.0582"
+          }
+        ],
+        "source": "sample_fx.xml",
+        "version": "4.0.0"
+      },
+      "isError": false
+    }
+  },
+  {
+    "name": "sources_query",
+    "arguments": {
+      "action": "query",
+      "provider": "fmp",
+      "kind": "prices",
+      "symbol": "EXAMPLE",
+      "as_of": "2000-01-01T00:00:00Z"
+    },
+    "result": {
+      "structuredContent": {
+        "type": "run",
+        "run": {
+          "id": "run_e5d90daf-589f-43d0-988f-846e8cd144a9",
+          "kind": "function",
+          "revision": 1
+        },
+        "receipt": {
+          "callId": "0fdab267-01d5-4499-8c9c-236f1857ed7c",
+          "actor": {
+            "pluginId": "host",
+            "sessionId": "conv_main"
+          },
+          "target": "sesame/web-sources#sources_query",
+          "status": "accepted",
+          "timestamp": "2026-11-28T13:03:52.010Z"
+        }
+      },
+      "isError": false
+    }
+  }
+]

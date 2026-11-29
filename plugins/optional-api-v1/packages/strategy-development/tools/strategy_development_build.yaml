@@ -1,6 +1,6 @@
 name: strategy_development_build
 title: strategy_development_build
-description: 发布固定 SVL；可选验证事件、组合规则，冻结独立编写的 Backtrader 实现。
+description: 构建可回测的固定策略程序，冻结 Python 模块、数据和模型声明及适配器。也支持既有的 SVL 与原生 Backtrader 文件。
 inputSchema:
   type: object
   properties:
@@ -50,6 +50,21 @@ inputSchema:
       type: string
       minLength: 1
       maxLength: 2000
+    manifest_path:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Freeze a strategy-ctx-v1 JSON manifest, its Python entry, modules and prompts from the task workspace.
+    program_path:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Optional workspace path for the manifest's entry file. Other files resolve relative to the manifest.
+    python_path:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Optional Python 3 executable for syntax compilation of the frozen program. Defaults to python on PATH.
     native_template:
       const: forecast_buffer
     replay_path:
@@ -138,13 +153,14 @@ x-sesame:
     - host
   execution: immediate
   effects:
+    - process
     - resources.create
     - resources.publish
     - workspace.write
   usage:
-    purpose: 发布固定 SVL；可选验证事件、组合规则，冻结独立编写的 Backtrader 实现。
-    inputs: Use local source paths or choose the editable forecast_buffer native daily cash-equity template. SVL, authored native programs and the template have separate scopes.
-    outputs: New projectRef, fixed source, independent native code and any actual fixed-event receipts.
+    purpose: Freeze an executable strategy program or build the existing SVL and native Backtrader assets.
+    inputs: Set manifest_path for a trusted Python program using on_event(ctx,event). The optional program_path supplies the entry file, and python_path selects its compiler. Freeze additional files by manifest-relative name.
+    outputs: New projectRef and fixed program, input and model declarations, program digest, runtime version and adapter digest, plus separately scoped SVL or native evidence when supplied.
     prerequisites: []
     limitations:
       - A starter may cover signal/rule state only. SVL event or method replay does not measure trading profitability.

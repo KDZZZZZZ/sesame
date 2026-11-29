@@ -8,6 +8,33 @@ import { reportPath } from './reports.js';
 
 const schedulingKey = accountKey;
 
+// A newly admitted run may still be recorded as queued while the host returns its receipt.
+export function accountHolders(runtime, runs = records(runtime.host).list('runs')) {
+  const holders = new Map(), active = new Set([...runtime.running.values()].map(entry => entry.runId));
+  for (const run of runs) {
+    if (!active.has(run.id) && (run.status === 'queued' || TERMINAL.has(run.status))) continue;
+    const key = schedulingKey(run.plan);
+    if (!holders.has(key) || active.has(run.id)) holders.set(key, run);
+  }
+  return holders;
+}
+
+export function blockedBy(runtime, run, holders) {
+  if (run.status !== 'queued') return undefined;
+  const holder = (holders ?? accountHolders(runtime)).get(schedulingKey(run.plan));
+  if (!holder || holder.id === run.id) return undefined;
+  if (holder.plan.ownerConversationId !== run.plan.ownerConversationId) {
+    return { runId: null, planId: null, status: null, reason: 'Another conversation holds this account. Inspect the run in its owning conversation.' };
+  }
+  let reason = 'Waiting for the preceding workflow on this account to settle.';
+  if (holder.status === 'interrupted') {
+    reason = holder.executionStartedAt != null && !holder.execution
+      ? 'Execution started without a saved receipt. Reconcile the original operation before starting another run on this account.'
+      : 'An interrupted run holds this account. Read the blocking run to inspect its checkpoint and decide how to resolve it.';
+  }
+  return { runId: holder.id, planId: holder.planId, status: holder.status, reason };
+}
+
 // Admission and subscriptions use the facade's original state, host and Run scope.
 // The runtime owns recovery, cancellation and final disposal of these resources.
 export function trigger(runtime, planId, trigger, host) {
@@ -17,7 +44,8 @@ export function trigger(runtime, planId, trigger, host) {
   check(plan.enabled, 'PLAN_PAUSED', 'Trading plan is paused');
   check(plan.execution, 'EXECUTION_REQUIRED', 'Select an execution capability before starting this workflow');
   check(Buffer.byteLength(JSON.stringify(trigger)) <= 12000, 'INVALID_ARGUMENT', 'Event payload exceeds 12 KB');
-  for (const queued of records(runtime.host).list('runs').filter(run => run.planId === plan.id && run.status === 'queued')) {
+  const admittingId = runtime.running.get(schedulingKey(plan))?.runId;
+  for (const queued of records(runtime.host).list('runs').filter(run => run.planId === plan.id && run.status === 'queued' && run.id !== admittingId && !run.workflow)) {
     runtime.update(queued.id, { status: 'cancelled', completedAt: runtime.now(), supersededBy: id });
     runtime.activity(queued.id, 'run.finished', { status: 'cancelled', message: '尚未开始的运行已被新事件替换。' });
   }
@@ -44,9 +72,12 @@ export async function tick(runtime) {
 }
 export function pump(runtime, interruption) {
   if (runtime.closed) return;
-  for (const run of records(runtime.host).list('runs').filter(value => value.status === 'queued').sort((a, b) => a.createdAt - b.createdAt)) {
+  const runs = records(runtime.host).list('runs'), queued = runs.filter(run => run.status === 'queued');
+  if (!queued.length) return;
+  const holders = accountHolders(runtime, runs);
+  for (const run of queued.sort((a, b) => a.createdAt - b.createdAt)) {
     const key = schedulingKey(run.plan), plan = runtime.plan(run.planId);
-    if (!plan.enabled || runtime.running.has(key) || records(runtime.host).list('runs').some(other => other.id !== run.id && schedulingKey(other.plan) === key && other.status !== 'queued' && !TERMINAL.has(other.status))) continue;
+    if (!plan.enabled || holders.has(key)) continue;
     const last = plan.lastEventAt ?? 0;
     if (run.trigger.kind === 'event' && runtime.now() - last < plan.eventCooldownMs) continue;
     if (run.trigger.kind === 'event') records(runtime.host).put('plans', { ...plan, lastEventAt: runtime.now() });
@@ -54,6 +85,7 @@ export function pump(runtime, interruption) {
     let admitted;
     entry.admission = new Promise(resolve => { admitted = resolve; });
     runtime.running.set(key, entry);
+    holders.set(key, run);
     const host = runtime.workHosts.get(run.id) ?? runtime.host;
     entry.promise = runtime.executionScope.runInAsyncScope(async () => {
       const accepted = await host.capabilities.invoke('sesame/trading-decision#trading_decision_workflow_execute', { runId: run.id }, { signal: controller.signal, operationId: 'workflow:' + run.id,
@@ -62,14 +94,19 @@ export function pump(runtime, interruption) {
       check(accepted.type === 'run', 'TASK_RECEIPT_INVALID', 'Workflow requires a real Run'); runtime.update(run.id, { workflow: accepted.run });
       admitted();
       let settled; do { settled = await host.runs.wait(accepted.run, { until: 'settled', timeoutMs: 30000 }); } while (settled.reason === 'timeout');
-      if (settled.reason === 'interrupted' || settled.run.status === 'interrupted') runtime.update(run.id, { status: 'interrupted', error: runtime.run(run.id).error ?? cleanError(settled.run.error ?? { code: 'RUN_INTERRUPTED', message: settled.run.interrupts?.find(item => !item.resolvedAt)?.reason ?? 'Workflow dependency or input is unavailable' }) });
-      else if (!TERMINAL.has(runtime.run(run.id).status) && settled.run.status === 'cancelled') runtime.update(run.id, { status: 'cancelled', completedAt: runtime.now(), error: cleanError(settled.run.error ?? new Error('Host workflow cancelled')) });
-      else if (!TERMINAL.has(runtime.run(run.id).status) && settled.run.status === 'unknown') runtime.update(run.id, { status: 'interrupted', error: cleanError(settled.run.error ?? new Error('Host workflow outcome is unknown; inspect its retained Run.')) });
+      const current = runtime.run(run.id);
+      if (TERMINAL.has(current.status)) return settled.run;
+      if (settled.reason === 'interrupted' || settled.run.status === 'interrupted') runtime.update(run.id, { status: 'interrupted', error: current.error ?? cleanError(settled.run.error ?? { code: 'RUN_INTERRUPTED', message: settled.run.interrupts?.find(item => !item.resolvedAt)?.reason ?? 'Workflow dependency or input is unavailable' }) });
+      else if (settled.run.status === 'cancelled') runtime.update(run.id, { status: 'cancelled', completedAt: runtime.now(), error: cleanError(settled.run.error ?? new Error('Host workflow cancelled')) });
+      else if (settled.run.status === 'unknown') runtime.update(run.id, { status: 'interrupted', error: cleanError(settled.run.error ?? new Error('Host workflow outcome is unknown; inspect its retained Run.')) });
       return settled.run;
     }).catch(error => {
       admitted();
-      if (interruption(error, controller.signal)) { runtime.update(run.id, { status: 'interrupted', error: runtime.run(run.id).error ?? cleanError(interruption(error, controller.signal)) }); return; }
-      if (!TERMINAL.has(runtime.run(run.id).status)) runtime.update(run.id, { status: controller.signal.aborted ? 'cancelled' : 'interrupted', error: cleanError(error), ...(controller.signal.aborted ? { completedAt: runtime.now() } : {}) });
+      const current = runtime.run(run.id);
+      if (TERMINAL.has(current.status)) return;
+      const control = interruption(error, controller.signal);
+      if (control) { runtime.update(run.id, { status: 'interrupted', error: current.error ?? cleanError(control) }); return; }
+      runtime.update(run.id, { status: controller.signal.aborted ? 'cancelled' : 'interrupted', error: cleanError(error), ...(controller.signal.aborted ? { completedAt: runtime.now() } : {}) });
       runtime.notify('run.interrupted', { runId: run.id, ...cleanError(error) });
     }).finally(() => { runtime.running.delete(key); runtime.workHosts.delete(run.id); runtime.pump(); });
   }

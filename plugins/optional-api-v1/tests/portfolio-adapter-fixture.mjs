@@ -1,11 +1,49 @@
-import {readPackageDirectory} from '../../protocol/directory.mjs';
-/** Isolated native boundary fixture: exercise the real adapters against existing
- * scripted native envelopes, never a terminal, worker, AppData or real account. */
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readPackageDirectory } from '../../protocol/directory.mjs';
 import { createExecutionAdapter as mt5Adapter } from '../packages/mt5/backend/execution-adapter.js';
 import { createExecutionAdapter as qmtAdapter } from '../packages/qmt/execution-adapter.js';
 
-export const manifests = Object.fromEntries(['mt5', 'qmt'].map(backend => [backend, readPackageDirectory(new URL(`../packages/${backend}/`, import.meta.url)).capabilities]));
+// The archived portfolio controller predates execution-adapter/2. Restore its
+// published service and writes only in this fixture. Native reads and checks
+// still use the broker declarations installed from the working tree.
+const legacyRelease = 'e652bed561a83deb7649ba1be8fb165bbfec686c';
+export const manifests = Object.fromEntries(['mt5', 'qmt'].map(backend => {
+  const path = `plugins/optional-api-v1/packages/${backend}`;
+  const archived = JSON.parse(execFileSync('git', ['show', `${legacyRelease}:${path}/capabilities.json`], {
+    cwd: new URL('../../../', import.meta.url), encoding: 'utf8',
+  }));
+  const service = archived.services.find(item => item.contract === 'sesame.execution-adapter/1');
+  const writes = archived.capabilities.filter(item => [service.operations.submit, service.operations.cancel].includes(item.id));
+  if (backend === 'mt5') {
+    // MT5 2.2.6 added these two demo-only fields to the v1 submit schema.
+    const { properties } = writes.find(item => item.id === service.operations.submit).inputSchema;
+    properties.intent.properties.expected_demo_account = structuredClone(properties.observation.properties.account);
+    properties.intent.properties.expected_market_source = { type: 'string', minLength: 1 };
+  }
+  const current = readPackageDirectory(new URL(`../packages/${backend}/`, import.meta.url)).capabilities;
+  return [backend, { ...current, services: [service], capabilities: [...current.capabilities, ...writes] }];
+}));
+export function registerArchivedMt5(runtime, extraTools, createCapabilities) {
+  const manifest = manifests.mt5;
+  const tools = [...Object.values(manifest.services[0].operations), ...extraTools];
+  const capabilities = tools.map(name => {
+    const declaration = manifest.capabilities.find(capability => capability.id === name);
+    if (!declaration) throw new Error(`Missing archived MT5 capability: ${name}`);
+    // These fixtures supply their own fictional account and native transport.
+    const { configurationRequirements: _productionRequirements, ...fixtureDeclaration } = declaration;
+    return fixtureDeclaration;
+  });
+  const definitions = capabilities.map(capability => ({ name: capability.id, label: capability.id, description: capability.description, parameters: capability.inputSchema }));
+  const { main_tool_names } = readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).manifest;
+  runtime.plugins.register({
+    id: 'sesame/mt5', apiVersion: '2', version: '2.2.6', digest: `sha256:${'c'.repeat(64)}`, title: 'Fictional account fixture', description: 'Scripted account observations and native transport.',
+    default_state: 'mounted', agent_scope: 'all', execution: 'native', runtime_status: 'ready', tool_names: tools,
+    main_tool_names: main_tool_names.filter(name => tools.includes(name)), definitions, resources: [], skills: [], diagnostics: [], dependency_lock: [],
+    capabilityManifest: { ...manifest, capabilities, sources: [], hooks: [], views: [], knowledge: [], stateCollections: [], artifactSchemas: [] },
+    module: Promise.resolve({ createCapabilities: host => createCapabilities(host, capabilities) }),
+  });
+}
+
 export function declaredPlugins(read = async () => ({})) {
   return async (id, options = {}) => {
     const status = await read(id, { part: 'status' }), backend = id.split('/').at(-1);

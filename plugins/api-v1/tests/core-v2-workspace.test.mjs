@@ -58,11 +58,23 @@ test('capabilities edit real workspace files and route commands through the mana
   const f = await fixture(t), calls = [], signal = new AbortController().signal;
   const host = { context: f.context, capabilities: { async invoke(id, input, options) { calls.push({ id, input, options }); return { type: 'run', run: { id: 'process_real' }, receipt: {} }; } }, runs: { async wait() { return { reason: 'settled', run: { id: 'process_real', status: 'completed', output: { output: 'real output', exitCode: 0 } } }; }, async cancel() {} } };
   const tools = new Map(createCapabilities(host).map(item => [item.name, item.execute]));
-  await tools.get('write')({ path: 'sample.txt', content: 'one\ntwo' });
+  await tools.get('write')({ path: 'sample.txt', content: '\uFEFFone\r\ntwo' });
   await tools.get('edit')({ path: 'sample.txt', edits: [{ oldText: 'two', newText: 'three' }] });
+  assert.equal(await readFile(join(f.work, 'sample.txt'), 'utf8'), '\uFEFFone\r\nthree');
   assert.equal((await tools.get('read')({ path: 'sample.txt', offset: 2, limit: 1 })).text, 'three');
-  assert.throws(() => tools.get('write')({ path: '../outside', content: 'no' }), /workspace/i);
-  const result = await tools.get('bash')({ command: 'echo checked', timeout: 3 }, signal);
+  await assert.rejects(async () => tools.get('write')({ path: '../outside', content: 'no' }), /workspace/i);
+  const command = 'echo checked', cwd = await realpath(f.work);
+  const shell = process.platform === 'win32'
+    ? ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command]
+    : ['/bin/bash', '-c', command];
+  const result = await tools.get('bash')({ command, timeout: 3 }, signal);
   assert.equal(result.output, 'real output'); assert.equal(result.run.id, 'process_real');
-  assert.equal(calls[0].id, 'host.process.exec'); assert.equal(calls[0].input.cwd, await realpath(f.work)); assert.equal(calls[0].input.timeoutMs, 3000); assert.equal(calls[0].options.signal, signal);
+  assert.deepEqual(calls[0], { id: 'host.process.exec', input: { argv: shell, cwd, timeoutMs: 3000 }, options: { signal } });
+  const argv = ['printf', '%s', 'white space; literal', ''];
+  await tools.get('bash')({ argv }, signal);
+  assert.deepEqual(calls[1], { id: 'host.process.exec', input: { argv, cwd, timeoutMs: 60000 }, options: { signal } });
+  for (const args of [{}, { command: 'echo ambiguous', argv }, { argv: [] }]) {
+    await assert.rejects(async () => tools.get('bash')(args, signal));
+  }
+  assert.equal(calls.length, 2);
 });

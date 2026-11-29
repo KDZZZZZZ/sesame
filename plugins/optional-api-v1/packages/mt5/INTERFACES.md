@@ -1,13 +1,23 @@
 # mt5 公开能力契约
 
+## 在线策略原生预检
+
+`mt5_execution_snapshot` 可按已冻结的 MT5 账户及品种读取报价、持仓和活动订单。在线控制器通过 `mt5_execution_check` 将发生在特定时刻的策略意图交给原生 `order_check`。终端在预检前核对模拟账户、精确服务器、账户绑定的报价时钟、报价时效、原事件的到期时间和可选价格边界。回执中的 `native.retcode` 为券商返回值，`quote` 和 `request` 保留实际检查的报价和请求。提交模拟委托需由绑定的组合执行工作流调用原生提交接口。
+
+在线预检回执包含 `nativeCommandId`。若返回中断，组合执行插件用实例原有 ID 查询所属主会话的 MT5 命令记录，恢复实际检查的请求、报价和券商返回值。
+
 ## mt5_backtest_operation
 
 调用者：agent、host。`{command_id:<原mt5_backtest start的稳定ID>}` 读取已提交的原job/pass回执，要求当前会话身份匹配；无提交记录返回not-found。该操作不启动终端、不读账户凭据、不运行或重放测试。缺记录不证明原dispatch未启动，unknown不得自动换ID重试。透明原生tester_run_optimization的恢复仍使用mt5_command读取原command，不用此managed-backtest读取器替代。
 此文依据当前实现。示例中的ID/路径/Ref必须用对应公开入口的实际返回值；它们展示参数形状，不是默认任务步骤。宿主能力不会直接暴露为普通Agent工具。
 
+## 以 UTC 读取 MT5 图表
+
+对已绑定的 `FTMO-Demo`，`market_read` 可用 UTC 区间读取 2026 年 11 月 2 日至 2027 年 1 月 1 日之间的图表（按服务器日历，结束不含）。返回值保留服务器原始时间与换算后的 UTC 毫秒。券商在此期间使用 UTC+2。其他服务器和未核定区间使用原有的 broker wall 接口。终端的图表历史查询不含结束时刻；读取已收盘的日内 K 线时，适配器另取下一根确认收盘，仅发布请求区间内的 K 线。连续区间内每个时间槽均有已收盘记录、且来源在线时，覆盖才标记为完整。[FTMO 平台时钟公告](https://ftmo.com/en/blog/trading-updates/trading-update-22-oct-2026/) · [MetaQuotes 对图表时间的说明](https://www.mql5.com/en/book/common/timing/timing_local_server)
+
 ## mt5_trading_prepare
 
-调用者：主 Agent、host。用户已要求手动交易时优先使用此集中准备入口；参数完整时可直接调用 portfolio-execution 的 `manual_trade_execute` 快捷入口，由执行插件内部准备。无需先查目录、重复读取账户或逐项开启权限。
+订单、改单、撤单和限价平仓统一经 `sesame/active-trading`（直接限价规则单与持续策略均使用 `trade_plan`，显式限价减仓退出使用 `trade_event`，禁止市价单并受自动交易开关约束），按原操作标识用 `trade_status` 核对进度和不确定回执。 mt5_trading_prepare 可准备已经选定的账户、权限与品种快照。
 
 输入：`{symbol:<准确品种>,command_id:<稳定16–128字符>,user_authorized:true,expected_account?:{accountId,server,revision}}`。已有用户授权继续有效；不猜订单数量、价格或账户，不自动切换登录。
 
@@ -118,7 +128,7 @@
 
 副作用：native-call、plugin.state.write、filesystem-on-save_as
 
-边界与恢复：同一ID、同请求、同配置版本返回原回执；unknown保持原ID用mt5_command核对，不自动重放。调用前的明确submission_attempted:false才证明未发送。 不执行任意Python；order_send/login等交易类方法路由到交易能力。
+使用 mt5_command 查看原调用回执。已有授权的连接初始化和账户登录按原生配置执行；原生下单由统一交易运行时控制。
 
 ## mt5_system
 调用者：agent、host。调用目录已声明的system本机/网络操作方法，并保留原生回执。
@@ -173,17 +183,8 @@
 边界与恢复：同一ID、同请求、同配置版本返回原回执；unknown保持原ID用mt5_command核对，不自动重放。调用前的明确submission_attempted:false才证明未发送。 会发生真实订单/EA等副作用，须对应用户交易指令；配置/编译请求不等于交易授权。
 
 ## mt5_deployment
-调用者：agent、host。检查、显式挂载或停止原生EA。
 
-输入：{action:"list"}；{action:"check",pass_id:<成功Tester pass>}；mount:{action:"mount",pass_id,request_id,login,server,artifact_digest} 用check真实返回值；{action:"stop",deployment_id}。
-
-输出与状态：list:{items,candidates,preparations}；check含ready/preparable、账户及artifact_digest、原因、run_record；mount/stop返回真实部署记录含id/status/run_record。running需原生挂载确认，unknown保留不确定。
-
-依赖入口：主会话，且用户明确要求运行/停止策略；只能挂载已回测冻结EX5。
-
-副作用：external-strategy-operation、plugin.state.write
-
-边界与恢复：check.preparable:true表示已授权mount可完成准备并复核，不需要猜MCP开关。stop移除EA但不平仓；unknown不换request_id重复。
+用 list 查看部署与准备记录，用 check 核对已冻结的 Tester 构建，用 stop 停止已登记的 EA。停止时保留账户中的仓位和挂单。订单、改单、撤单和限价平仓统一经 `sesame/active-trading`（直接限价规则单与持续策略均使用 `trade_plan`，显式限价减仓退出使用 `trade_event`，禁止市价单并受自动交易开关约束），按原操作标识用 `trade_status` 核对进度和不确定回执。
 
 ## mt5_project
 调用者：agent、host。创建、签出、保存或查看独立MQL5工程。
@@ -418,17 +419,8 @@
 边界与恢复：实际移除EA，不平仓、不保证保留运行状态/自动恢复；unknown核对部署回执，不冒称停止完成。
 
 ## mt5_trading_order
-调用者：agent、host。执行宿主可证明来源的单次原生交易意图。
 
-输入：{server:"python",tool:"order_send",arguments:<原生request与execution_guard或cancellation_guard>,command_id:<稳定16–128字符>}；request参数来自已声明TRADING.md和catalog；工作流执行guard.expected_positions包含该品种全部{ticket,type,volume}，空仓为[]。
-
-输出与状态：{id,conversation_id,server,tool,operation_class,status,result,dataset_id,error,created_at,completed_at}；status=returned|failed|unknown（运行中可为running）。returned只说明收到响应，实际操作还要读result.isError/error/retcode或业务status；dataset_id是本插件保存证据。save_as时省略result并返回saved_to。
-
-依赖入口：主会话明确用户交易意图；委派由portfolio/workflow公开入口建立宿主实时调用链，不能靠填写authorization或任务字段取得权限。
-
-副作用：external-trading、plugin.state.write
-
-边界与恢复：会发生真实交易；returned还须读retcode/真实订单成交。unknown用mt5_trading_command和原生订单核对，不能换ID重报。
+该历史入口已退役。订单、改单、撤单和限价平仓统一经 `sesame/active-trading`（直接限价规则单与持续策略均使用 `trade_plan`，显式限价减仓退出使用 `trade_event`，禁止市价单并受自动交易开关约束），按原操作标识用 `trade_status` 核对进度和不确定回执。 已有命令可通过 mt5_trading_command 只读核对。
 
 ## mt5_trading_command
 调用者：agent、host。读取执行组合原生交易命令的保留回执。
@@ -619,7 +611,7 @@
 
 输出与状态：{bindingId,connection,sourceIds,accounts,health,timeBasis}；MT5 broker 时间保留其 wall authority，未提供时区就不转换 UTC。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：plugin.session.write
 
@@ -632,7 +624,7 @@
 
 输出与状态：{closed:true}。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：plugin.session.write
 
@@ -645,7 +637,7 @@
 
 输出与状态：{items:[{ref:{connectionId,accountId},label?,currency,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；仅当前配置账户，不代表全机登录账户。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -658,7 +650,7 @@
 
 输出与状态：{items:[<账户资产快照>],metadata:{meta,connection?,...}}；快照包含精确account、asOf/观察时间与各资产字段的value/unknown状态，不能把未知资金当0。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -671,7 +663,7 @@
 
 输出与状态：{items:[{id,revision,account,instrument,side,quantity,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；quantity保留单位，未知数量不归零。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -684,7 +676,7 @@
 
 输出与状态：{items:[<原生映射订单>],nextCursor?,metadata:{snapshotId,consistency,meta,coverage?}}；working活动订单与历史订单按scope区分。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -697,7 +689,7 @@
 
 输出与状态：{items:[统一成交记录],nextCursor?,metadata:{snapshotId,consistency,meta,coverage}}；从券商保留历史映射，不捏造缺失关系/字段。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -710,7 +702,7 @@
 
 输出与状态：{items:[账户历史事件记录],nextCursor?,metadata:{snapshotId,consistency,meta,coverage}}；从券商保留历史映射，不捏造缺失关系/字段。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network
 
@@ -723,7 +715,7 @@
 
 输出与状态：{id,events:AsyncIterable,close}；首帧 {type:"snapshot",snapshot:{account,coverage,snapshot?,positions?,orders?},position:{streamId,epoch,seq},consistency,recovery:"snapshot"}；后续 account.snapshot、positions.upsert、orders.upsert 或 stream.gap。position等字段平铺。
 
-依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 mt5_trading_context，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
+依赖入口：宿主 sesame/mt5#account 数据源专用；普通Agent读取账户使用已声明 `sesame/active-trading#trade_account` 或 `mt5_trading_context`，原生查询使用该包公开工具。 mt5_settings 给出当前配置/连接；mt5_connect 用已有配置核验终端和券商。原生行情依赖 terminal，不依赖可选 marketdata 服务。
 
 副作用：process、network、plugin.session.write
 

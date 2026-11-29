@@ -202,7 +202,7 @@ test('a resumed workflow keeps later work on the same account queued without a s
   assert.equal(invokes, 0); assert.equal(f.runtime.run('next-round').status, 'queued');
 });
 
-test('interruption during report publication retains execution and cannot announce a finished workflow', async t => {
+test('publication interruption preserves business completion without announcing a finished host workflow', async t => {
   const f = await fixture(t), roles = [], notifications = [], archive = f.runtime.archive.bind(f.runtime);
   f.host.events.emit = event => notifications.push(event);
   f.runtime.task = async (id, role) => {
@@ -213,11 +213,16 @@ test('interruption during report publication retains execution and cannot announ
   let stop = true;
   f.runtime.archive = async (...args) => { if (stop) { stop = false; throw Object.assign(new Error('Publication safely interrupted'), { code: 'RUN_INTERRUPTED' }); } return archive(...args); };
   await assert.rejects(f.runtime.execute(f.host, 'business-run', new AbortController().signal, f.execution), { code: 'RUN_INTERRUPTED' });
-  assert.equal(f.runtime.run('business-run').status, 'interrupted'); assert.ok(f.runtime.run('business-run').execution); assert.equal(f.runtime.run('business-run').report, undefined);
+  const pending = f.runtime.run('business-run');
+  assert.equal(pending.status, 'completed'); assert.ok(pending.completedAt); assert.ok(pending.execution);
+  assert.equal(pending.reportPending, true); assert.equal(pending.reportError.code, 'RUN_INTERRUPTED');
+  assert.equal(pending.error, null); assert.equal(pending.report, undefined);
   assert.equal(notifications.some(event => event.topic.endsWith('run.finished')), false);
   f.execution.attempt = 2;
   const done = await f.runtime.execute(f.host, 'business-run', new AbortController().signal, f.execution);
   assert.equal(done.status, 'completed'); assert.deepEqual(roles, ['manager', 'executor']); assert.ok(done.report);
+  const retried = f.runtime.run('business-run');
+  assert.equal(retried.completedAt, pending.completedAt); assert.equal(retried.reportPending, false); assert.equal(retried.reportError, null);
 });
 
 test('history pages preserve unavailable QMT order history rather than empty complete evidence', async t => {
@@ -307,4 +312,45 @@ test('resumed execution rechecks required live evidence outside the pure probe a
   const retained = f.runtime.run('business-run');
   assert.equal(observations, 1); assert.equal(retained.error.code, 'EXECUTION_EVIDENCE_UNAVAILABLE'); assert.equal(retained.executionStartedAt, undefined);
   assert.deepEqual(retained.plan, plan); assert.deepEqual(retained.decision, decision); assert.deepEqual(retained.snapshot, snapshot);
+});
+
+test('restart restores only completed decision-only archive failures and resumes only their report', async t => {
+  const f = await fixture(t);
+  f.host.runs = {};
+  const base = f.runtime.run('business-run');
+  const plan = { ...base.plan, workflow: { execute: false, reviews: [] }, enabled: false };
+  const finished = { ...base, plan, status: 'completed', completedAt: base.createdAt + 60, error: null,
+    stageIndex: 1, executionDisposition: 'decision_only', decision: { unchanged: true, targets: [] }, tasks: [{ id: 'manager-task', role: 'manager', status: 'completed' }] };
+  const error = { code: 'INVALID_INPUT', message: "Missing required property 'lead'" };
+  const interrupted = { ...finished, workflow: f.execution.run, status: 'interrupted', completedAt: null, error, reportPending: false, reportError: error };
+  records(f.host).put('plans', plan);
+  f.runtime.save({ ...interrupted, reportSnapshot: finished });
+  for (const [id, changes] of [
+    ['unfinished-manager', { tasks: [{ id: 'manager-task', role: 'manager', status: 'interrupted' }] }],
+    ['execution-unconfirmed', { executionStartedAt: base.createdAt }],
+    ['not-an-archive-failure', { error: { code: 'MODEL_UNAVAILABLE', message: 'Missing model' } }],
+    ['no-snapshot', { reportSnapshot: undefined }],
+  ]) f.runtime.save({ ...interrupted, id, reportSnapshot: { ...finished, id }, ...changes });
+
+  await f.runtime.start();
+  const restored = f.runtime.run(base.id);
+  assert.equal(restored.status, 'completed'); assert.equal(restored.completedAt, finished.completedAt);
+  assert.deepEqual(restored.reportError, error); assert.equal(restored.reportPending, true); assert.equal(restored.error, null);
+  assert.deepEqual(restored.decision, finished.decision); assert.deepEqual(restored.reportSnapshot, finished);
+  for (const id of ['unfinished-manager','execution-unconfirmed','not-an-archive-failure','no-snapshot']) assert.equal(f.runtime.run(id).status, 'interrupted');
+  await f.runtime.start(); assert.deepEqual(f.runtime.run(base.id), restored);
+  assert.equal((await f.runtime.dependencies(f.host, base.id)).available, true);
+  f.runtime.task = () => assert.fail('Completed business work must not be replayed');
+  f.runtime.recordMemory = () => assert.fail('Completion must not be recorded twice');
+  const done = await f.runtime.execute(f.host, base.id, new AbortController().signal, f.execution);
+  assert.equal(done.report.ref.kind, 'report'); assert.equal(f.observations.length, 0);
+  assert.equal(f.runtime.run(base.id).reportPending, false); assert.equal(f.runtime.run(base.id).completedAt, finished.completedAt);
+});
+
+test('disposal preserves completed runs still awaiting their host settlement', async t => {
+  const f = await fixture(t), controller = new AbortController();
+  const run = f.runtime.update('business-run', { status: 'completed', completedAt: 1800000000060, reportPending: true, error: null });
+  f.runtime.running.set('test-account', { runId: run.id, controller, promise: Promise.resolve() });
+  await f.runtime.dispose();
+  assert.equal(controller.signal.aborted, true); assert.deepEqual(f.runtime.run(run.id), run);
 });

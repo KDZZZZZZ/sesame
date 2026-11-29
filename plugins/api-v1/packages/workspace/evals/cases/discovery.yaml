@@ -11,34 +11,74 @@ expect:
   - step: 0
     pointer: /serverInfo/name
     equals: sesame/workspace
+  - step: 0
+    pointer: /serverInfo/version
+    equals: 4.0.0
+  - step: 1
+    pointer: /tools/length
+    equals: 6
   - step: 1
     pointer: /tools/0/name
     equals: bash
   - step: 1
-    pointer: /tools/0/inputSchema
+    pointer: /tools/0/inputSchema/oneOf
     equals:
-      type: object
-      required:
-        - command
-      properties:
-        command:
-          type: string
-          minLength: 1
-          maxLength: 100000
-        timeout:
-          type: integer
-          minimum: 1
-          maximum: 600
-        cwd:
-          type: string
-          maxLength: 1000
-      additionalProperties: false
+      - required: [command]
+      - required: [argv]
+  - step: 1
+    pointer: /tools/0/inputSchema/properties/argv/items/type
+    equals: string
+  - step: 1
+    pointer: /tools/1/name
+    equals: edit
+  - step: 1
+    pointer: /tools/1/inputSchema/required
+    equals: [path, edits]
+  - step: 1
+    pointer: /tools/2/name
+    equals: host_files_browse
+  - step: 1
+    pointer: /tools/2/inputSchema/properties/action/enum
+    equals: [list, search, import]
+  - step: 1
+    pointer: /tools/2/inputSchema/oneOf/1/required
+    equals: [query]
+  - step: 1
+    pointer: /tools/3/name
+    equals: host_files_manage
+  - step: 1
+    pointer: /tools/3/inputSchema/properties/action/enum
+    equals: [write, mkdir, move, remove, run]
+  - step: 1
+    pointer: /tools/3/inputSchema/oneOf/4/required
+    equals: [argv, cwd]
+  - step: 1
+    pointer: /tools/4/name
+    equals: read
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/mode/default
+    equals: lines
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/offset/minimum
+    equals: 1
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/byte_offset/minimum
+    equals: 0
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/byte_limit/maximum
+    equals: 262144
+  - step: 1
+    pointer: /tools/4/inputSchema/properties/encoding/enum
+    equals: [utf8, base64]
+  - step: 1
+    pointer: /tools/5/name
+    equals: write
+  - step: 1
+    pointer: /tools/5/inputSchema/required
+    equals: [path, content]
   - step: 2
     pointer: /contents/0/text
-    contains: |-
-      ---
-      name: prepare-environment
-      description: 检查、复用和按需准备本机依赖或原生应用环境；用于用户要求配置插件、运行已有工具链或安装缺失依赖时。
-      ---
-
-      先确
+    contains: "name: prepare-environment"
+  - step: 2
+    pointer: /contents/0/text
+    contains: host_files_manage

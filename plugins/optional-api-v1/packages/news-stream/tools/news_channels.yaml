@@ -1,0 +1,1469 @@
+{
+  "name": "news_channels",
+  "title": "消息渠道目录",
+  "description": "Discover installed connectors, pinned channels, access requirements and observed health.",
+  "inputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "view": {
+            "const": "connectors"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "include_schemas": {
+            "type": "boolean"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "access_profile": {
+            "type": "string",
+            "enum": [
+              "any",
+              "anonymous_no_fee"
+            ]
+          },
+          "market": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latency": {
+            "enum": [
+              "unknown",
+              "observed",
+              "delayed"
+            ]
+          },
+          "modelRights": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "view": {
+            "const": "sources"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "connector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "include_health": {
+            "type": "boolean"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "market": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latency": {
+            "enum": [
+              "unknown",
+              "observed",
+              "delayed"
+            ]
+          },
+          "modelRights": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "view": {
+            "const": "channels"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "connector_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "include_health": {
+            "type": "boolean"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "market": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latency": {
+            "enum": [
+              "unknown",
+              "observed",
+              "delayed"
+            ]
+          },
+          "modelRights": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          },
+          "channel_refs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/$defs/EntityRef"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "connectors",
+              "sources",
+              "channels"
+            ]
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "cursor"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "$defs": {
+      "EntityRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "action": {
+            "const": "discover"
+          },
+          "observedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "const": "connectors"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Connector"
+                    },
+                    "minItems": 0
+                  },
+                  "nextCursor": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "catalogRevision": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "view",
+                  "items",
+                  "nextCursor",
+                  "catalogRevision"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "const": "sources"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/SourceItem"
+                    },
+                    "minItems": 0
+                  },
+                  "nextCursor": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "catalogRevision": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "view",
+                  "items",
+                  "nextCursor",
+                  "catalogRevision"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "const": "channels"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ChannelItem"
+                    },
+                    "minItems": 0
+                  },
+                  "nextCursor": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "catalogRevision": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "view",
+                  "items",
+                  "nextCursor",
+                  "catalogRevision"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Error"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "status",
+          "action",
+          "observedAt",
+          "data",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "blocked"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "discover"
+            ]
+          },
+          "observedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "null"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Error"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "status",
+          "action",
+          "observedAt",
+          "data",
+          "errors"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "$defs": {
+      "Connector": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "implementationState": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "transports": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "historyCapability": {
+            "$ref": "#/$defs/History"
+          },
+          "revisionCapability": {
+            "$ref": "#/$defs/Revisions"
+          },
+          "contentKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "configurationProfiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "fieldIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "minItems": 0
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "fieldIds",
+                "configured",
+                "verifiedAt"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "sourceInputSchema": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channelInputSchema": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessRequirements": {
+            "$ref": "#/$defs/AccessRequirements"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ConnectorEvidence"
+          },
+          "onDemandCapability": {
+            "$ref": "#/$defs/Demand"
+          },
+          "scenario": {
+            "$ref": "#/$defs/Scenario"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "implementationState",
+          "transports",
+          "historyCapability",
+          "revisionCapability",
+          "contentKinds",
+          "configurationProfiles",
+          "sourceInputSchema",
+          "channelInputSchema",
+          "accessRequirements",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "timeBases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "publishedAt",
+                "sourceUpdatedAt"
+              ]
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "supported",
+          "timeBases"
+        ],
+        "additionalProperties": false
+      },
+      "Revisions": {
+        "type": "object",
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "supported"
+        ],
+        "additionalProperties": false
+      },
+      "AccessRequirements": {
+        "type": "object",
+        "properties": {
+          "registration": {
+            "type": "string",
+            "enum": [
+              "none",
+              "required",
+              "conditional",
+              "unknown"
+            ]
+          },
+          "authentication": {
+            "type": "string",
+            "enum": [
+              "none",
+              "api_key",
+              "bearer",
+              "signed_key",
+              "oauth",
+              "session",
+              "sdk_login",
+              "unknown"
+            ]
+          },
+          "vendorFee": {
+            "type": "string",
+            "enum": [
+              "none",
+              "free_tier",
+              "paid",
+              "unknown"
+            ]
+          },
+          "extraClientInstall": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vendorSdkRequired": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtimeDependency": {
+            "type": "string",
+            "enum": [
+              "sesame",
+              "external_service",
+              "local_python",
+              "browser_session",
+              "unknown"
+            ]
+          },
+          "identityHeaderRequired": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessSurface": {
+            "type": "string",
+            "enum": [
+              "official_feed",
+              "official_api",
+              "public_web",
+              "bridge_instance",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "registration",
+          "authentication",
+          "vendorFee",
+          "extraClientInstall",
+          "vendorSdkRequired",
+          "runtimeDependency",
+          "identityHeaderRequired",
+          "accessSurface"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectorEvidence": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "documentation",
+                  "source_review",
+                  "http_probe"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endpointReachability": {
+            "type": "string",
+            "enum": [
+              "reachable",
+              "blocked",
+              "untested"
+            ]
+          },
+          "referenceUrls": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "pattern": "^https://",
+              "maxLength": 2048
+            }
+          }
+        },
+        "required": [
+          "checkedAt",
+          "kind",
+          "endpointReachability",
+          "referenceUrls"
+        ],
+        "additionalProperties": false
+      },
+      "Demand": {
+        "type": "object",
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "inputSchema": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "supported",
+          "inputSchema"
+        ],
+        "additionalProperties": false
+      },
+      "Scenario": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "locale": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "asset": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "latency": {
+            "enum": [
+              "unknown",
+              "observed",
+              "delayed"
+            ]
+          },
+          "observedLatencyMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declaredDelayMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modelRights": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "market",
+          "locale",
+          "asset",
+          "latency",
+          "observedLatencyMs",
+          "observedAt",
+          "declaredDelayMs",
+          "modelRights"
+        ],
+        "additionalProperties": false
+      },
+      "SourceItem": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "spec": {
+            "$ref": "#/$defs/SourceSpec"
+          },
+          "access": {
+            "$ref": "#/$defs/Access"
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Capabilities"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "health": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Health"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "$ref": "#/$defs/Scenario"
+          }
+        },
+        "required": [
+          "ref",
+          "spec",
+          "access",
+          "capabilities",
+          "health"
+        ],
+        "additionalProperties": false
+      },
+      "EntityRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "SourceSpec": {
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "configurationProfileId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "connectorId",
+          "label",
+          "configurationProfileId"
+        ],
+        "additionalProperties": false
+      },
+      "Access": {
+        "type": "object",
+        "properties": {
+          "collect": {
+            "$ref": "#/$defs/AccessItem"
+          },
+          "readStored": {
+            "$ref": "#/$defs/AccessItem"
+          },
+          "freeze": {
+            "$ref": "#/$defs/AccessItem"
+          },
+          "useInModel": {
+            "$ref": "#/$defs/AccessItem"
+          }
+        },
+        "required": [
+          "collect",
+          "readStored",
+          "freeze",
+          "useInModel"
+        ],
+        "additionalProperties": false
+      },
+      "AccessItem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          },
+          "basis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "Capabilities": {
+        "type": "object",
+        "properties": {
+          "transports": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "historyCapability": {
+            "$ref": "#/$defs/History"
+          },
+          "revisionCapability": {
+            "$ref": "#/$defs/Revisions"
+          },
+          "contentKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "onDemandCapability": {
+            "$ref": "#/$defs/Demand"
+          }
+        },
+        "required": [
+          "transports",
+          "historyCapability",
+          "revisionCapability",
+          "contentKinds"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastSuccessfulReadAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heartbeatAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedState": {
+            "$ref": "#/$defs/Observed"
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Error"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "observedAt",
+          "lastSuccessfulReadAt",
+          "heartbeatAt",
+          "observedState",
+          "nextAttemptAt",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      "Observed": {
+        "type": "string",
+        "enum": [
+          "idle",
+          "starting",
+          "running",
+          "backing_off",
+          "recovering",
+          "auth_blocked",
+          "degraded",
+          "stopping",
+          "paused",
+          "retired",
+          "failed",
+          "unknown"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "nextAction": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "read_current",
+                      "configure",
+                      "backfill",
+                      "requery",
+                      "adjust_request",
+                      "contact_provider",
+                      "retry_after"
+                    ]
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "target",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "minItems": 0
+          },
+          "statistics": {
+            "type": "object",
+            "properties": {
+              "observedEligibleCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "materializedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "omittedRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/EventRef"
+                }
+              }
+            },
+            "required": [
+              "observedEligibleCount",
+              "materializedCount",
+              "omittedRefs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable",
+          "fieldErrors",
+          "nextAction",
+          "evidenceRefs"
+        ],
+        "additionalProperties": false
+      },
+      "ArtifactRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false
+      },
+      "EventRef": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "sourceId",
+          "eventId",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelItem": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "spec": {
+            "$ref": "#/$defs/ChannelSpec"
+          },
+          "collectorRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EntityRef"
+            },
+            "minItems": 0
+          },
+          "historyRange": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TimeWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "health": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Health"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access": {
+            "$ref": "#/$defs/Access"
+          },
+          "scenario": {
+            "$ref": "#/$defs/Scenario"
+          }
+        },
+        "required": [
+          "ref",
+          "spec",
+          "collectorRefs",
+          "historyRange",
+          "health",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelSpec": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "selector": {
+            "$ref": "#/$defs/Selector"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "sourceRef",
+          "label",
+          "selector",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "Selector": {
+        "type": "object"
+      },
+      "TimeWindow": {
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "startAt",
+          "endAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "annotations": {
+    "readOnlyHint": true
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Message operation failed.",
+      "recovery": "Inspect the error and the current stored state before retrying."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "news_channels"
+    },
+    "usage": {
+      "purpose": "Discover installed connectors, pinned channels, access requirements and observed health.",
+      "inputs": "Use the connectors view with access_profile=anonymous_no_fee and include_schemas to find built-in public selectors, or resume a catalog cursor.",
+      "outputs": "Catalog entries, verification evidence and the next cursor.",
+      "prerequisites": [],
+      "limitations": [
+        "The installed adapters determine available channels and rights."
+      ]
+    }
+  }
+}

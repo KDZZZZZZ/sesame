@@ -1,17 +1,42 @@
 import { decisionService } from './decision-service.js';
+import { defaultRequestsPerMinute } from './decision-rate.js';
 import { startDecisionBridge } from './decision-bridge.js';
 import { readWorkspace, writeWorkspace, publishFiles } from '../artifact-io.js';
+import { captureProgramChoices, liveProgramChoice } from './program-choices.js';
 
 function view(job) {
   return { id: job.id, requestId: job.request.requestId, status: job.status, scope: job.request.scope, role: job.request.program.role, mode: job.request.mode,
     programDigest: job.programDigest, inputDigest: job.inputDigest, attempts: job.attempts, output: job.output, decision: job.decision ?? null, error: job.error ?? null,
+    deadlineAt: job.deadlineAt ?? null, queueState: job.queueState ?? null,
     limitations: job.limitations ?? [], failurePolicy: job.request.program.failurePolicy };
 }
 
 export function createDecisionCapabilities(host) {
-  return [{ name: 'strategy_decision', execute: async (args, signal) => {
+  return [{ name: 'strategy_decision', execute: async (args, signal, execution) => {
     const decisions = decisionService(host);
+    if (args.action === 'capture_choices') return captureProgramChoices(host, decisions, args, signal);
+    if (args.action === 'live_choice') {
+      const { caller, workflow, agent } = execution?.provenance ?? {};
+      if (host.context.kind !== 'subagent' || agent || !host.context.ownerSessionId || workflow?.runId !== host.context.runId
+        || workflow?.sessionId !== host.context.sessionId || workflow?.ownerSessionId !== host.context.ownerSessionId
+        || caller?.pluginId !== 'sesame/active-trading' || caller.capabilityId !== 'sesame/active-trading#active_plan_run')
+        throw Object.assign(new Error('Online program choices require the owning strategy workflow'), { code: 'FORBIDDEN' });
+      return liveProgramChoice(host, decisions, args.request_ref, signal);
+    }
     if (args.action === 'models') return { models: await decisions.services.models(), context: 'isolated-frozen-inputs', tools: false, conversationMemory: false };
+    if (args.action === 'limits') {
+      const now = decisions.clock();
+      const providers = args.provider === undefined ? decisions.rateLimits.list(now) : [decisions.rateLimits.inspect(args.provider, now)];
+      return { windowMs: 60000, defaultRequestsPerMinute, providers };
+    }
+    if (args.action === 'set_limits') {
+      const provenance = execution?.provenance;
+      if (host.context.kind !== 'main' || provenance?.agent || provenance?.workflow || provenance?.caller?.capabilityId)
+        throw Object.assign(new Error('Set strategy model rate limits directly from the main conversation'), { code: 'FORBIDDEN' });
+      const limit = decisions.rateLimits.configure(args.provider, args.requests_per_minute, decisions.clock());
+      decisions.pump();
+      return limit;
+    }
     if (args.action === 'bridge_start') {
       decisions.bridgePromise ??= startDecisionBridge(decisions).then(bridge => { decisions.bridge = bridge; return bridge; }).catch(error => { decisions.bridgePromise = null; throw error; });
       const bridge = await decisions.bridgePromise;

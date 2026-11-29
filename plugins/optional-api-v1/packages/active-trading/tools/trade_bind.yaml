@@ -1,0 +1,103 @@
+{
+  "name": "trade_bind",
+  "title": "交易账户绑定",
+  "description": "List available broker connections or bind an exact account and environment. Returns capabilities and current conversation auto-trading switch state.",
+  "inputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "list"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "bind"
+          },
+          "connection_id": {
+            "enum": [
+              "mt5",
+              "qmt",
+              "binance"
+            ]
+          },
+          "account_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "environment": {
+            "enum": [
+              "demo",
+              "paper",
+              "testnet",
+              "live"
+            ]
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "action",
+          "account_id",
+          "connection_id",
+          "environment",
+          "operation_id"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Trading operation failed.",
+      "recovery": "Inspect the original durable status and its evidence with trade_status."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read",
+      "plugin.state.write"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "trade_bind"
+    },
+    "usage": {
+      "purpose": "List available broker connections or bind an exact account and environment. Returns capabilities and current conversation auto-trading switch state.",
+      "inputs": "Use declared fields and exact IDs/revisions returned by trade_bind, trade_account, or trade_plan. All active order prices must be explicit decimal strings; market orders are forbidden.",
+      "outputs": "Returns binding_id, binding_revision, capability matrix, and auto_trading switch state.",
+      "prerequisites": [
+        "An enabled broker adapter, the owning main conversation, and confirmed account IPS risk rules for risk-increasing execution."
+      ],
+      "limitations": [
+        "Market orders are forbidden. Turning off the conversation auto-trading switch immediately blocks new entries while keeping protection, cancellations and limit exits available."
+      ]
+    }
+  }
+}

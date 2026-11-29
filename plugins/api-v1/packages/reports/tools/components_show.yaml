@@ -203,6 +203,10 @@ inputSchema:
                   type: integer
                   minimum: 1
                   maximum: 3
+                density:
+                  enum:
+                    - comfortable
+                    - compact
               required: []
               additionalProperties: false
           required:
@@ -388,7 +392,7 @@ inputSchema:
       enum:
         - research
         - strategy
-      description: "Initial destination for a new unbound report: strategy for strategy design, factor combinations, backtests and optimization; research for market, macro and source research. An existing report location or bound task output takes precedence. Does not require an SVL strategy source."
+      description: "Initial destination for a new unbound report: strategy is strictly for tradable strategy reports (executable entry/exit/risk rules, SVL strategies, strategy backtests and parameter optimization); research is for market/macro/event research, account IPS/mandates, exploratory factor studies, and trading plans/reviews. An existing report location or bound task output takes precedence."
     artifact_id:
       type: string
       description: Existing report artifact ID for a new revision

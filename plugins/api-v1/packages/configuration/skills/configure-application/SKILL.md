@@ -9,7 +9,7 @@ description: Configure declared plugin fields and their consuming capabilities t
 
 configuration_integration_apply({plugin_id,command_id,values,expected_version?}) 只提交本次修改字段，同一次保存按 authority 分组，版本取同组目录字段返回的 expected_version；没有版本则省略。未提供字段保留，null 仅清除标为 clearable 的字段。同次重试保持 command_id 与输入不变，冲突后重新读取并合并。需要复查时使用 configuration_integration_check({plugin_id,fields:[实际字段ID]})；它检查配置存在，不验证远端认证。configuration_integration_open({}) 打开“配置与密钥”。配置直接即时写入原存储，不另建 Run 或保存第二份密钥。
 
-现有 configuration_update 使用稳定 command_id。target="environment" 的 changes 按环境变量名保存单行字符串，null 删除，省略字段保留，不传 expected_version；宿主私有保存、立即生效并在重启时恢复。configuration_read({section:"environment"}) 只返回名称、configured、source。financial_research_configure({credentials:{fmp_api_key:<用户提供的值>,fred_api_key:<用户提供的值>}}) 是领域入口，使用同一宿主保存机制；只配置当前需要的来源。
+现有 configuration_update 使用稳定 command_id。target="environment" 的 changes 按环境变量名保存单行字符串，null 删除，省略字段保留，不传 expected_version；宿主私有保存、立即生效并在重启时恢复。configuration_read({section:"environment"}) 只返回名称、configured、source。`sesame/web-sources` 声明 `fmp_api_key` 与 `sec_user_agent`。读取其统一目录后，用 `configuration_integration_apply({plugin_id:"sesame/web-sources",command_id:"save-research-fmp-key",values:{fmp_api_key:<用户提供的值>}})` 保存本次需要的字段。新闻、公告、FRED 和 CFTC 等持续消息渠道的配置归 `sesame/news-stream`。
 
 target="model" 的 changes={provider,model,thinking?,api_key?,base_url?,api?,context_window?,reasoning?} 可保存新的认证与模型，无需预先完成设置。context_window 为 1024–10000000 token；省略时保留已存窗口，尚未配置时默认 256000，仅在用户要求调整时提交。自定义接口使用新的 provider ID 和匹配的 base_url/api；已知供应商省略 api_key 时复用已有认证。model 不传 expected_version，queued 表示等待当前回复结束，当前轮不循环等待；后续读取 recent_changes 判断 applied 或具体失败。configuration_open 仅供用户要求查看设置或供应商要求交互式 OAuth 登录。
 

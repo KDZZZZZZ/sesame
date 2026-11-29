@@ -43,16 +43,17 @@ test('a customized calculation cannot mutate the recorded caller input', () => {
   const output = envelope(input, value => {
     value.source.id = 'altered-inside-calculation'; value.bars[0].close = 999;
     return { parameters: {}, observations: [], limitations: [] };
-  }, new URL('../packages/abu-indicators/scripts/baseline.mjs', import.meta.url));
+  }, new URL('../packages/abu-market/scripts/indicators.mjs', import.meta.url));
   assert.deepEqual(input, saved); assert.deepEqual(output.source, saved.source);
 });
 
 for (const entry of abuCases) {
   const url = new URL(`packages/${entry.directory}/`, root);
-  test(`${entry.id}#${entry.tool}: metadata, native tool, CLI, evidence and modification trace agree`, async () => {
-    const manifest = readPackageDirectory(url).manifest, declaration = readPackageDirectory(url).capabilities, definitions = declaration.capabilities;
+  test(`${entry.pluginId}#${entry.id}: metadata, native tool, CLI, evidence and modification trace agree`, async () => {
+    const { manifest, capabilities: declaration } = readPackageDirectory(url);
+    const definitions = declaration.capabilities;
     const { createCapabilities } = await import(new URL('index.js', url));
-    const definition = definitions.find(capability => capability.binding.name === entry.tool);
+    const definition = definitions.find(capability => capability.binding.name === entry.id);
     const data = read(url, entry.example), registry = new Map();
     let sequence = 0;
     const host = { resources: {
@@ -61,13 +62,16 @@ for (const entry of abuCases) {
       async remove(ref) { registry.delete(ref.id); },
     } };
     const tools = createCapabilities(host);
-    const tool = tools.find(item => item.name === entry.tool);
+    const tool = tools.find(item => item.name === entry.id);
     assert.deepEqual(tools.map(t => t.name), definitions.map(c => c.binding.name));
     assert.equal(manifest.apiVersion, '2'); assert.equal(manifest.tool_names, undefined); assert.equal(manifest.default_state, 'discoverable');
     assert.equal(manifest.license, 'GPL-3.0-only'); assert.equal(manifest.agent_scope, 'all');
     assert.equal(Value.Check(definition.inputSchema, { input: data }), true);
     assert.equal(Value.Check(definition.inputSchema, { input: data, code: 'evil()' }), false);
     for (const resource of manifest.resources) assert.ok(readFileSync(new URL(resource, url)).length, resource);
+    for (const path of [entry.example, entry.module, entry.reference, 'PROVENANCE.md', 'LICENSE']) {
+      assert.ok(manifest.resources.includes(path), `${entry.id}: missing resource ${path}`);
+    }
     for (const resource of ['README.md', 'instructions.md', `skills/${entry.directory}/SKILL.md`]) {
       const text = readFileSync(new URL(resource, url), 'utf8');
       assert.match(text, /基线/); assert.match(text, /改进|修改/);
@@ -78,6 +82,7 @@ for (const entry of abuCases) {
     assert.equal(readFileSync(new URL('scripts/runtime.mjs', url), 'utf8'), readFileSync(new URL('scripts/abu-runtime.mjs', root), 'utf8'));
     const output = await tool.execute({ input: data });
     assert.equal(output.baseline, true); assert.equal(output.status, 'research_baseline');
+    assert.equal(Value.Check(definition.outputSchema, output), true, entry.id);
     assert.match(output.input_sha256, /^sha256:[a-f0-9]{64}$/); assert.match(output.implementation_sha256, /^sha256:[a-f0-9]{64}$/);
     const { input_artifact, result_artifact, ...calculated } = output;
     assert.deepEqual(registry.get(result_artifact.id).rows, [calculated]);

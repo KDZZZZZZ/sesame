@@ -9,10 +9,11 @@ const reviewedResearch = {
   'sesame/plugin-manager#plugin_read': [],
   'sesame/research#research_methods': [],
   'sesame/research#research_read': [],
-  'sesame/rss-collect#parse_feed': ['resources.read', 'process', 'filesystem', 'resources.publish'],
-  'sesame/web-extract#extract_webpage': ['resources.read', 'process', 'filesystem', 'resources.publish'],
-  'sesame/financial-research#financial_research_query': ['network', 'resources.publish', 'plugin.state.write'],
-  'sesame/financial-research#financial_research_read': [],
+  'sesame/news-stream#news_channels': ['backend.read'],
+  'sesame/news-stream#news_query': ['backend.read', 'resources.write'],
+  'sesame/news-stream#news_fetch': ['plugin.state.write', 'backend.read'],
+  'sesame/news-stream#news_parse_feed': ['resources.read','resources.publish'],
+  'sesame/web-sources#sources_query': ['network', 'resources.publish', 'plugin.state.write'],
   'sesame/data-access#data_read': ['data.query', 'resource.read', 'filesystem.write'],
   // Freeze queried rows or verified execution output. state.write is limited
   // to the capture's idempotency record; these functions do not run commands.

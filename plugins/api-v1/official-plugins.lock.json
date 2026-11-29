@@ -155,7 +155,7 @@
       "id": "sesame/configuration",
       "version": "3.1.6",
       "directory": "configuration",
-      "treeDigest": "sha256:5f2060c942196c537d867ad52b2d42519f955007f25bbc4c2f07df6c90f5c9cb",
+      "treeDigest": "sha256:1acfd4aee22bb554190c71a86fcb579cd0d37761e512898f14dc9b9cd9762f46",
       "files": [
         {
           "path": "LICENSE",
@@ -164,8 +164,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "a684959edce4852f38a65b1b2ac1d70e76e981cdfcaa1de5679f48d5ac443ef6",
-          "bytes": 3618
+          "sha256": "ed4b037be04909a8fa03b17f7331ddd69f6b6fd7c7701a78dfc8758ab3c250fe",
+          "bytes": 3761
         },
         {
           "path": "evals/cases/discovery.yaml",
@@ -179,8 +179,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "4ddb1a96b7ed1f3ed30a2961f06f6b78029b8c3f0fa71fe22a5cd34044a4f25e",
-          "bytes": 1903
+          "sha256": "c5f19d51501d627ae0c2b957e06467fbd40fb0f0f905586cefbaa7f157b2c487",
+          "bytes": 1933
         },
         {
           "path": "package.json",
@@ -199,8 +199,8 @@
         },
         {
           "path": "skills/configure-application/SKILL.md",
-          "sha256": "b1e9655006cdbaea9ca33d35ce67bf38418f7374c34fdcb84494c5c312da53ec",
-          "bytes": 4672
+          "sha256": "e1f37ac123087dddcf87243b7f008f36047a0bc571a26089697ea9c6113b8c5a",
+          "bytes": 4835
         },
         {
           "path": "support.js",
@@ -209,7 +209,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "d16c5afb57b2aff19ec20d3e2f43708d485e47d919797fd8d9521fa06aad83f5",
+          "sha256": "1ea416b6208e9a7b5fe96899a9b397e324df69128d195e5272259eaffc74d3e8",
           "bytes": 4640
         },
         {
@@ -404,9 +404,9 @@
     },
     {
       "id": "sesame/memory",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "directory": "memory",
-      "treeDigest": "sha256:a4f253da7aa5e1edd3c036e7346bf063d5280d86911e8f9ef74289299057471c",
+      "treeDigest": "sha256:3d67d93b371f66eb8e530017fddb506a5eed729d86f31c4c4ded9149d42e0f1f",
       "files": [
         {
           "path": "LICENSE",
@@ -429,24 +429,29 @@
           "bytes": 7950
         },
         {
+          "path": "evals/cases/ips-confirmation-surface.yaml",
+          "sha256": "a254759db88e412928fdd232c7000641d5e9942155a7f0f87836cf84e31e3823",
+          "bytes": 671
+        },
+        {
           "path": "index.js",
           "sha256": "e437943462b7da96224c0f01b1445eb402506eb36459c59f5375a5ddfc4c262e",
           "bytes": 49
         },
         {
           "path": "instructions.md",
-          "sha256": "7b8997ecba03dd5fff957bcc4377d11fd08cbac9c8400a1389ebfd1f4d86cb2c",
-          "bytes": 1892
+          "sha256": "33eae3ce70a5745cd2ef70750282fc6bc8584b69806c1f03640fb86360a08437",
+          "bytes": 2736
         },
         {
           "path": "package.json",
-          "sha256": "1d261379cda65174caca8a82bdcabc3e487f5dacf6fc6cb38fb5f50aa2989362",
+          "sha256": "fc65ae3aef1c8454333840170cf2db231a641c12ea04da7cdbbabc6dbb59f728",
           "bytes": 100
         },
         {
           "path": "plugin.yaml",
-          "sha256": "cae4f0225c2fdb1b1922ba792b886befe0472aef48716ee2c7f3cd61a868e92c",
-          "bytes": 13774
+          "sha256": "371bbb610cce982c1ec018c70b3c418d07ec1e91838b74983a8464694bd63208",
+          "bytes": 14242
         },
         {
           "path": "repository.js",
@@ -460,18 +465,18 @@
         },
         {
           "path": "service.js",
-          "sha256": "6bb7fa6fa0fcc3d1bf6fc27d8b71b011bf84e244e240f088e7e59fc5dae939b8",
-          "bytes": 8780
+          "sha256": "0251f1d9c2114f45373ff00a6d4606810036a48ed7a19ca6176c1fc26b14e685",
+          "bytes": 9727
         },
         {
           "path": "skills/manage-memory/SKILL.md",
-          "sha256": "4b1b73042ee47cf86e43fd4c89dbaa3f5e858d35cf127d6e0921fd7b0a42e3a4",
-          "bytes": 10748
+          "sha256": "5c5378de585eff5313071514957a803054ff9b8efb20f3b1c63e84f5f7e30a2c",
+          "bytes": 10795
         },
         {
           "path": "skills/personal-trading-memory/SKILL.md",
-          "sha256": "e81235c5139bbfc3de3f045fb11fbcf672dfcbe815ee579012c5fc9908656539",
-          "bytes": 13664
+          "sha256": "27163b926376962daae266aa8e44be402bcd7304ddbf20e66d6a3e70c0dc5c4f",
+          "bytes": 14372
         },
         {
           "path": "support.js",
@@ -480,13 +485,13 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "27ddd9a506ef33164e561de06460d4b966fb1c2770caf95ed7022825c828655a",
+          "sha256": "cebc5fad01e364614aa1791612e76178cd1ef311f4ad61024432915128350acb",
           "bytes": 3746
         },
         {
           "path": "tools/memory_manage.yaml",
-          "sha256": "d2ba08f3c8cf7c6fc791f18648fa486f6b0e6b6892996ba69d67d33bea6947a7",
-          "bytes": 9617
+          "sha256": "5684996f430b9307041af1c8cf52c2088ad3f8e7b1d4045e50b8aa874ed47abc",
+          "bytes": 9881
         },
         {
           "path": "tools/memory_mark_used.yaml",
@@ -495,8 +500,8 @@
         },
         {
           "path": "tools/memory_propose.yaml",
-          "sha256": "d296b70515684353df56118e4b5ebae3e4c09bcb0f7c3059c39954b20b0fd710",
-          "bytes": 6594
+          "sha256": "2cdabd53a030485507dc6ed51520b6b1f53e7636915a80c4b600d08b7158ca96",
+          "bytes": 6672
         },
         {
           "path": "tools/memory_read.yaml",
@@ -510,21 +515,21 @@
         },
         {
           "path": "tools/memory_trading_context.yaml",
-          "sha256": "4f43fd8204e98ee38f9e1780fc00d148dbae3efdf4fec5af89255273f585c75a",
-          "bytes": 4269
+          "sha256": "29fc1b611b86ae6793ec5ccde9a92a2f8eedbb506344ae0a36de46f360d6e443",
+          "bytes": 5101
         },
         {
           "path": "tools.js",
-          "sha256": "28d6f8a79a678f724c6925f444a2186b2e6bb0b38cbc27e09e42cb81bd46e50c",
-          "bytes": 6232
+          "sha256": "c37efea5b9014c704f0bede2263c4fef4795255b1443f1f980a5ad495ba5351b",
+          "bytes": 6542
         }
       ]
     },
     {
       "id": "sesame/orchestration",
-      "version": "5.0.2",
+      "version": "5.0.3",
       "directory": "orchestration",
-      "treeDigest": "sha256:7c57426204fdd497ca56af406aa1362e3901fbd04a8594b4dd9a8051aff10118",
+      "treeDigest": "sha256:4ab55fd227cae041f3358a92d4aea2721f038787c81407e0165e9898d2aaa878",
       "files": [
         {
           "path": "LICENSE",
@@ -537,14 +542,19 @@
           "bytes": 4603
         },
         {
+          "path": "evals/cases/dual-track-profit-goal.yaml",
+          "sha256": "e750ed98b565d98f8b17d71989564b306dab7a73c4cf4d29aa80334f57230f9a",
+          "bytes": 750
+        },
+        {
           "path": "index.js",
           "sha256": "af72ed9718e7739c56a2b2c919d4aeb34104c624d92e69b6ba8cda8797fe1ba3",
           "bytes": 699
         },
         {
           "path": "instructions.md",
-          "sha256": "8eb25a36446d6eb389407a5deb265870cde5c0118b8f597c3b43efb8fb329b35",
-          "bytes": 5788
+          "sha256": "4021cc668623a8a71ed6fb3d6fc6d1ced894fa1b51bafdfa8f8591b4a0aa95fa",
+          "bytes": 8328
         },
         {
           "path": "messages.yaml",
@@ -553,23 +563,23 @@
         },
         {
           "path": "package.json",
-          "sha256": "95bc56acc04697e6ac9c0f6fca942c7cf5b9366a0f5d0fe1044168c085c08573",
+          "sha256": "834ce3437d247e1c7cae53fa5800b8d5a6d72e624e50723bb7086ec1e25c95fd",
           "bytes": 107
         },
         {
           "path": "plugin.yaml",
-          "sha256": "4190698d5fbeb7cd2a3354d345a43063dda94c0e1caabe60c9dc5d292afa16d1",
-          "bytes": 2804
+          "sha256": "499aace50a1bdf335f2db86502a41c0c7c2ac7b319aa4787bbfe9d99df2443ad",
+          "bytes": 2792
         },
         {
           "path": "references/agent-runs.md",
-          "sha256": "bb5fa8a942c4aa5c0505e2660d57a6a27eebae08a60b85a31aba916962c58320",
-          "bytes": 9593
+          "sha256": "a8844123237c081c7f257d5f42cb4637d7318ae16239fae06900d2f9b8af4b4b",
+          "bytes": 10012
         },
         {
           "path": "references/investment-mandate.md",
-          "sha256": "c15b726a3ce45e142da3064e8ea46427a138eb1fc00f6483f0127868ad53cc51",
-          "bytes": 9966
+          "sha256": "fcde7c66828166f8ea43c938d4f62b9a048854566ccb48dd8767c25bddef26fe",
+          "bytes": 12452
         },
         {
           "path": "references/workflow-navigation.md",
@@ -578,8 +588,8 @@
         },
         {
           "path": "references/workflow-plans.md",
-          "sha256": "bc656cddc8e0d49a4c4b536be0b2de058ab87c81e0d80eb019853de78af467da",
-          "bytes": 12714
+          "sha256": "3afce3544c732743bb49c90c938287ec369240874917ad1b4eb498b1ff4352ad",
+          "bytes": 13709
         },
         {
           "path": "requirements.yaml",
@@ -588,13 +598,13 @@
         },
         {
           "path": "skills/coordinate-research/SKILL.md",
-          "sha256": "07e57ca74540da0678ac1e7b69b5cdb10198e8236c6e8aa23cc10db52e38ddd2",
-          "bytes": 16764
+          "sha256": "90218110edfa76e07806a96cdeb7b7957bb9972593d7c8a2dfda02156e544dcb",
+          "bytes": 17119
         },
         {
           "path": "surface.lock.json",
-          "sha256": "aef899c109dba362f220548d52a42c0fdb35a0018a5e75fa636b07f38a1bad93",
-          "bytes": 18827
+          "sha256": "78a4313dc1fa768721167be0f6cf97eb18dc61f5f9119d931756e85fb51cadb5",
+          "bytes": 18862
         },
         {
           "path": "tools/workflow_plan.yaml",
@@ -615,9 +625,9 @@
     },
     {
       "id": "sesame/plugin-manager",
-      "version": "3.1.9",
+      "version": "3.1.10",
       "directory": "plugin-manager",
-      "treeDigest": "sha256:f6e9118c6f23801af125408108438378e7ce22df36315c8c6897d647b6ef1cfd",
+      "treeDigest": "sha256:b4b72b4718c5e0db11699c195c29773945df87ee055044da597c755325b3a7bd",
       "files": [
         {
           "path": "LICENSE",
@@ -626,8 +636,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "6680bc373ecd7fbcea81d9555ddebc8f6cd5a3ef38ebedd652cd870560ff204e",
-          "bytes": 3560
+          "sha256": "420a1e44dc328d01e5e144c7a8519e9829c9bc54364f356b35bcf5c4e394a6cb",
+          "bytes": 3713
         },
         {
           "path": "catalog.js",
@@ -656,13 +666,13 @@
         },
         {
           "path": "package.json",
-          "sha256": "d2d7330a87eba7815dd985ee9d6cfe18bf2aac3fed15b4ca3da65c0fd6db3c5d",
-          "bytes": 108
+          "sha256": "e28c226ac68614faaaeaea083e1b6304ed40c6c035e113fadfb2f2442f449e68",
+          "bytes": 109
         },
         {
           "path": "plugin.yaml",
-          "sha256": "643da72e98916aa1996541ac01ddb47f44e173c304b979baa36dbb51a40ca297",
-          "bytes": 4877
+          "sha256": "77b02631b49b30c54f284381dd7bd9a4572e77855dd22a14f381ef34fa425d17",
+          "bytes": 4878
         },
         {
           "path": "protocol/directory.mjs",
@@ -686,8 +696,8 @@
         },
         {
           "path": "references/authoring.md",
-          "sha256": "8f5e6293a52e7bef13d0d0c769ae015bf8e3ba0a3aee5acd83e7e80d0d4e6341",
-          "bytes": 19855
+          "sha256": "dcbe99d368854013ed765cceceea1420d6d29b466fd90eb471e386d1d70eae6b",
+          "bytes": 19678
         },
         {
           "path": "references/host-api.md",
@@ -731,7 +741,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "951eaf7010149d557fe48712155b45b55378b78e0153846cb437db6744b1b0be",
+          "sha256": "78e6311ce729e7fa93f986c0a6e77fcc51bcf2186fbbaff6697ee3cacc02db0b",
           "bytes": 7427
         },
         {
@@ -800,7 +810,7 @@
       "id": "sesame/reports",
       "version": "8.0.10",
       "directory": "reports",
-      "treeDigest": "sha256:3069480e123690cb5fa142716455f1b56da2c42aea6b044fd4b58f0b51225e49",
+      "treeDigest": "sha256:3f0358f9a420db7732069f9cc69a812b162b32d4f06df0435fb67ea28ab4a5a9",
       "files": [
         {
           "path": "LICENSE",
@@ -854,13 +864,13 @@
         },
         {
           "path": "assets/content-charts.js",
-          "sha256": "e0453b9ab9caca64a0ab193543da168bf1f00d1e261f49d149039a70ec0e393d",
-          "bytes": 2474
+          "sha256": "c7a185ea6cd9e032ed52b7ce204c0261f5628453e67b326649b29e58badbb8f8",
+          "bytes": 2970
         },
         {
           "path": "assets/content.css",
-          "sha256": "280dcb8683a21b95c08b8b3ba180a3fa10af3bc7dcada7c31bcb4146080760c8",
-          "bytes": 3660
+          "sha256": "ed1cbfcaf405fd51485df247d8eb3593e94223861a0158ca64c0e2850beb5c73",
+          "bytes": 4958
         },
         {
           "path": "assets/editorial-charts.js",
@@ -869,13 +879,13 @@
         },
         {
           "path": "assets/editorial-extra.css",
-          "sha256": "80db753474de1f786a05e093f3cdd5a35048dfd971ad351360a1661e282ac601",
-          "bytes": 10010
+          "sha256": "7fd19c90ac9e01b9a33f80009a46769ba88af3279cea1a7e5d4300a464f13272",
+          "bytes": 10551
         },
         {
           "path": "assets/editorial.css",
-          "sha256": "ebbdf691de1a751f1e883f10c3c00bde2b5e9342a127cf068cc1e62225ed8974",
-          "bytes": 54648
+          "sha256": "d79acb3fa33c063971ba731b850e650597e98ad8233bb5788bec1661cbe4b521",
+          "bytes": 56125
         },
         {
           "path": "assets/interactions.js",
@@ -1004,8 +1014,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "b9de2e86e7600d71064c440b9dc6f5e00c74d288dab2ea0fc7224e1c9861a047",
-          "bytes": 4515
+          "sha256": "f08a2b6d505d060cd1f0f1dd0f78904557b4b32d95cf66384ff11dffbbab6b37",
+          "bytes": 3515
         },
         {
           "path": "package.json",
@@ -1014,13 +1024,13 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "a7a4b54ecc3c355c54262f066d6dc1a3b2e71e591f90b14e60b25c2b7bc2907e",
-          "bytes": 65705
+          "sha256": "568aa585d27edac4300a274f20da1b93681f541ef2aea908c99e7d1790276994",
+          "bytes": 65995
         },
         {
           "path": "references/composing.md",
-          "sha256": "501aacc0c97d114dbf26b210d46acda94a7b12cddcb3ecffc46f3c6ffbd3e595",
-          "bytes": 8638
+          "sha256": "a127597351ee2c6c45a783d4db74160a2ddea1d3f02540ca835e5d04737aa7d4",
+          "bytes": 4072
         },
         {
           "path": "references/data-binding.md",
@@ -1029,8 +1039,8 @@
         },
         {
           "path": "references/delivery.md",
-          "sha256": "9ca3fca517ca99d0572117508fa4ae05adabecaaff35a6fe0871bfd9230244c3",
-          "bytes": 1844
+          "sha256": "8aeac7b81561a082e29eae80ae5cc2d4e6cb21b5fcd744547a7fd22c18d471a1",
+          "bytes": 2430
         },
         {
           "path": "references/interactions.md",
@@ -1044,13 +1054,13 @@
         },
         {
           "path": "references/styles.md",
-          "sha256": "5aa05eda38aa820ae6eba18bbbad05d0d6aa77e2a3b4c55a3f88f0c1e0972d8e",
-          "bytes": 710
+          "sha256": "291a25bd4077a259651d298ddc90b7823b4e76b544fbd8a1c221e76356fc52aa",
+          "bytes": 1370
         },
         {
           "path": "references/text.md",
-          "sha256": "f0ec9966c5719d91ea6277c89e07e0e0b558dd40ce995d9cc60cdd65229627b6",
-          "bytes": 14500
+          "sha256": "aef0543a2f72ff1c1c748fde3afd2cddd5603220ddf5104f39eea8cfe0e7569a",
+          "bytes": 5042
         },
         {
           "path": "renderer/builtins.js",
@@ -1074,8 +1084,8 @@
         },
         {
           "path": "report-content.js",
-          "sha256": "f9e3ee0e5d7510162865c6d04f5cb21b55529a6d4a7ebb00b2b0e21ab48813e5",
-          "bytes": 18869
+          "sha256": "6fc1cd3c8d7734fe3819070bdee78023e262bb17891ed2427ab045c9e0aa7a0f",
+          "bytes": 19616
         },
         {
           "path": "report-interactions.js",
@@ -1099,8 +1109,8 @@
         },
         {
           "path": "report-styles.js",
-          "sha256": "238195eea0bc37e814c8b4b9453c41680261d113ed524a2a34e13c0b6eac4a23",
-          "bytes": 7487
+          "sha256": "d0ebdb9dd2213a7c37d6cf83f477c56050640fb121146b707bbdb99c65cfb3a9",
+          "bytes": 8352
         },
         {
           "path": "report-text.js",
@@ -1144,18 +1154,18 @@
         },
         {
           "path": "skills/report-delivery/SKILL.md",
-          "sha256": "fd73d4a6ab46fb95a87614d7d1d9a5c4738cd59a0f0d344430d4183fa9534b72",
-          "bytes": 2024
+          "sha256": "84568e9c8be5d747fea1b4d35c3427518beeb25048891a396b75835053191c56",
+          "bytes": 2210
         },
         {
           "path": "skills/visual-compose/SKILL.md",
-          "sha256": "8ef6d07ef79e38f052b0cbcb6a03300789d72d3e8bd8ce8aaf8cf44f142a06ef",
-          "bytes": 5158
+          "sha256": "5756c0f5d4e46c41f2f6ee94c2b08acb6070805426f54ab1aa693a06f23e6114",
+          "bytes": 2311
         },
         {
           "path": "surface.lock.json",
-          "sha256": "642ba3a5ec8d18a6ce36220c5e6412232953a75c6eb12cf679f2fe07ca2c9923",
-          "bytes": 9881
+          "sha256": "63de0cf9b275cabdb68d3b0d4eb2c33347089ab74fe8e8920b5040d18abdbee0",
+          "bytes": 10381
         },
         {
           "path": "tools/components_describe.yaml",
@@ -1169,13 +1179,13 @@
         },
         {
           "path": "tools/components_show.yaml",
-          "sha256": "d06ea57b19e9e0a5711bb8032ae09819a0fdb965154dc118e613300aabd33fbf",
-          "bytes": 22701
+          "sha256": "5100423d3f524b0dee32796350c9b9d9538d33531ebb31999fe37f3a6c9ec351",
+          "bytes": 22918
         },
         {
           "path": "tools/components_validate.yaml",
-          "sha256": "d3d751ec3661e9cf6269db9c781728da90a518b9b88f0ff1dfc3ebc0b6f0885f",
-          "bytes": 18532
+          "sha256": "457f1c55b677df46a47b8ad5ac633779fe428b9f77d8fd33ee7ca64367fae89a",
+          "bytes": 18645
         },
         {
           "path": "tools/report_check.yaml",
@@ -1199,8 +1209,8 @@
         },
         {
           "path": "tools/report_style_save.yaml",
-          "sha256": "52c9cd1002bab40b8a94f37912d3d517a7c9eaecadc99965f02b69ae36264931",
-          "bytes": 2884
+          "sha256": "48b5f63cf7af09cca953d0fbc4c1b09fc840732cae9b70bf58e0456d2dd2d443",
+          "bytes": 2981
         },
         {
           "path": "tools/report_styles.yaml",
@@ -1213,12 +1223,17 @@
       "id": "sesame/research",
       "version": "1.0.8",
       "directory": "research",
-      "treeDigest": "sha256:f8bb9725980d3a15123b2fca328dbfc4c87f0fc0ce0f79ee94882d70eadb7f79",
+      "treeDigest": "sha256:2cf6bc3c043b7e9c452c1c3e00ed58ba4316a04de649c28326339d58f7f9431d",
       "files": [
         {
           "path": "LICENSE",
           "sha256": "2681aaf69ad3f8a595707e154e1e065a0077db9f1d25f8f5df73c02c5657477a",
           "bytes": 1063
+        },
+        {
+          "path": "evals/cases/conversational-briefing-fast-path.yaml",
+          "sha256": "644a607a0c75185e606d1aeddf2f7e570ed454687b2f27ce12f3d13256350d27",
+          "bytes": 259
         },
         {
           "path": "evals/cases/discovery.yaml",
@@ -1237,8 +1252,8 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "03a1e85d5b990e11c912dc819ad729860b311e77b72b6e2e5a7ac20927e2bb60",
-          "bytes": 2151
+          "sha256": "ca7faceb56de5b0238420cff7125d5637f797c3c760d8e7008fb9387a0d220b3",
+          "bytes": 2552
         },
         {
           "path": "methods/index.json",
@@ -1252,8 +1267,8 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "5c1d19fea0cfe6b511bb0ba82b4fcc80cc32dc69127a6fa774fec57eaa304c4a",
-          "bytes": 13862
+          "sha256": "f1416343ee988a72831d378d9269190b5a592ed78e9c30466acd3501a2e5c6c1",
+          "bytes": 13850
         },
         {
           "path": "references/adapt-and-compose.md",
@@ -1487,7 +1502,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "639c54d733b439e2f4108a9ce8cdb7cd57559fe5c6817d5353d8c2b771dae63c",
+          "sha256": "7203e202e28a172baad8a8668e50c31452425794c74eb94016f369ba472a7547",
           "bytes": 7940
         },
         {
@@ -1504,9 +1519,9 @@
     },
     {
       "id": "sesame/strategy-authoring",
-      "version": "3.0.3",
+      "version": "3.1.1",
       "directory": "strategy-authoring",
-      "treeDigest": "sha256:6d4a60c50b8057041390d4d47c6a01c2040e158d522f9198e43c6d456919b58f",
+      "treeDigest": "sha256:b5025eca9da61ee6d9c4dc7de44efe548a71f8c523a5bebd2ec4dc44df950980",
       "files": [
         {
           "path": "LICENSE",
@@ -1520,8 +1535,8 @@
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "b4151f94acbd03ae8d0a64dd4e7234838070ab1c881902f99884196d65403d22",
-          "bytes": 2361
+          "sha256": "cf60328ea299561e53baee6b1ccad3af583aef7fed112f8cf763fdb3e4150074",
+          "bytes": 5164
         },
         {
           "path": "examples/close-threshold-commented.svl.json",
@@ -1580,28 +1595,33 @@
         },
         {
           "path": "lib/agent-decision-tools.js",
-          "sha256": "3d5ae676763140c60bbea4bf1f420a3f6a0d84ae37b94faf0a8def2cd2f9f205",
-          "bytes": 4839
+          "sha256": "1c5460952b3e8ad396fb3bed06f4154b06f77df6909086e75776690570533819",
+          "bytes": 6654
         },
         {
           "path": "lib/agent-decisions.js",
-          "sha256": "a8fa0806b85645dde5e4487ee14f9693f4a52e4c6c7622dce6280a0f9c17249e",
-          "bytes": 31648
+          "sha256": "427a39b653844cd584c9d8b4a9e70023bd614538f508a8f66d80bdb54a018c80",
+          "bytes": 43625
         },
         {
           "path": "lib/decision-bridge.js",
-          "sha256": "65e8c52ad607d6e87c15034ddd8f034c9248b5974cd55e342a0f4c7f24b10d99",
-          "bytes": 4018
+          "sha256": "91b7aa0878f73dd9a99354576b6ce2015125c076e2fab1aa05776b3892182bb4",
+          "bytes": 4092
+        },
+        {
+          "path": "lib/decision-rate.js",
+          "sha256": "e6c10aa7d194834d8ab3c0121a72352998ed400b1aa53ba73f37d8af4b75f3a5",
+          "bytes": 5881
         },
         {
           "path": "lib/decision-records.js",
-          "sha256": "ad8addd3b983edd585813754fde2b68fb8d056708773130797370a57b6b58628",
-          "bytes": 1760
+          "sha256": "c5c942157565e044b2bde6028f02e94438b81b1157bfc7ac3345b76dbe486a5f",
+          "bytes": 1837
         },
         {
           "path": "lib/decision-service.js",
-          "sha256": "48aa225fcbb2db512596c40eaa5e658ba68b902feee36db595f5a11e7a121361",
-          "bytes": 3214
+          "sha256": "3e778adb986dd373a7aa73452e6730a4cdb6e7ba20d9876297da1f80a9d79584",
+          "bytes": 11325
         },
         {
           "path": "lib/execution.js",
@@ -1629,6 +1649,11 @@
           "bytes": 9963
         },
         {
+          "path": "lib/program-choices.js",
+          "sha256": "9200873f5c46cad0372446f0684b437423d3bb1e0a640296d8d03fbfbd6a4ebd",
+          "bytes": 27884
+        },
+        {
           "path": "lib/quant-functions.js",
           "sha256": "741eba0fc5ddef17619cd182073f27876b82afe6f8c5c9dc14bd7888f702aee5",
           "bytes": 8448
@@ -1645,18 +1670,18 @@
         },
         {
           "path": "package.json",
-          "sha256": "436a74a731fe318ecd02e795acf046d260806f6346a2035b3494fd3174509b3b",
+          "sha256": "87c6dd2a6136a0924b416dd3a3625a50d2f96830b8b88a0640e0c82cb1218c36",
           "bytes": 131
         },
         {
           "path": "plugin.yaml",
-          "sha256": "76ec14e57cce65e43571f211cb671be3cbf4079a42737728f673d2d2e7956445",
-          "bytes": 8371
+          "sha256": "c1b64b059cf61d694c3efc3eec8294172afb0dda9ab144078a39c40a5f0e4d4d",
+          "bytes": 8744
         },
         {
           "path": "references/agent-inputs.md",
-          "sha256": "6ee7c754e74c15e703beb614d0a211052cb8ac6dc2c992316a736036ba6e64ac",
-          "bytes": 13156
+          "sha256": "923d73e47e655e1b6aa25b6346aa6ea50dc9b7e2983d12fcb00b14baf7c64196",
+          "bytes": 17411
         },
         {
           "path": "references/architecture.md",
@@ -1700,13 +1725,13 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "4db766da830325627394610f926d223aab5115218edce08d4981b84f3af4a9de",
+          "sha256": "2aa0798b75f89bd4a3ae774c409c8737ef27b1857796d698b73c5d9762bd0c47",
           "bytes": 7197
         },
         {
           "path": "tools/strategy_decision.yaml",
-          "sha256": "8dba7c574abc6562e3e61ee730fef7579c5b3d45af6ef65466c0d118bf1d9ab3",
-          "bytes": 3613
+          "sha256": "7c59ac04b9df784462e7fa91363820dba0e032b1d4243350621f6fc04d40400a",
+          "bytes": 5927
         },
         {
           "path": "tools/strategy_functions.yaml",
@@ -1749,7 +1774,7 @@
       "id": "sesame/ultra",
       "version": "1.0.8",
       "directory": "ultra",
-      "treeDigest": "sha256:ff1aa1c98a202e7f6f04ec5617c6b15ee78d8eb737efe353d15fb11b035e0104",
+      "treeDigest": "sha256:554a5ecb400e3d343aee9a3056fe5afec46a8b6a6f89b7adb7122403eb4fb8bb",
       "files": [
         {
           "path": "LICENSE",
@@ -1772,14 +1797,19 @@
           "bytes": 748
         },
         {
+          "path": "evals/cases/universe-screening-anti-idle.yaml",
+          "sha256": "a56abf0aa467a8239fbbfbca24f07963c097e523451bc285083ce9cf34ae56d2",
+          "bytes": 472
+        },
+        {
           "path": "index.js",
           "sha256": "0c96a1ed90cfc15b476767546fea6d1dd942c0eb86d93b7496cb533de650c769",
           "bytes": 633
         },
         {
           "path": "instructions.md",
-          "sha256": "367fe6233d20094a6c0335d9ca3472a189c86815c6ea9a9d1b99baa50bf2d707",
-          "bytes": 5365
+          "sha256": "27f8b8f50b9994ae5846ee43346109eb9ff059908a70818f24113091b97ab2bd",
+          "bytes": 6377
         },
         {
           "path": "package.json",
@@ -1788,8 +1818,8 @@
         },
         {
           "path": "plugin.yaml",
-          "sha256": "27eb078264a7023bafcfc7f6e91972f0e82f556602e6554b747731b4272d3acd",
-          "bytes": 13139
+          "sha256": "364cb6e5d21dc2521edb4cb038d7511d59e0820d313aca2af3a83353ada6305f",
+          "bytes": 13130
         },
         {
           "path": "requirements.yaml",
@@ -1798,8 +1828,8 @@
         },
         {
           "path": "src/planning.js",
-          "sha256": "1e368b55c2a810ba52897b996f36c426cd2d9c9462a0277bf45e31c654bc3f9b",
-          "bytes": 5546
+          "sha256": "44fc2bb34776a4b3b675a399f619467841b97f104ef8be89fca0ccb9cbcccc5b",
+          "bytes": 5670
         },
         {
           "path": "src/runtime.js",
@@ -1813,7 +1843,7 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "e4f6a257385aab451e2bba9aa6fc72fc763e3c3f1b345ec100e02766dd64b2b0",
+          "sha256": "c52d2699b4545ad52ced049c42b1e011d9ecbc82e806953ef10de0f3f8987035",
           "bytes": 4747
         },
         {
@@ -1833,8 +1863,8 @@
         },
         {
           "path": "tests/ultra.test.js",
-          "sha256": "a615c791ef31bbd819a619068a5d1b051b546b15e0850622799d223729ad6188",
-          "bytes": 23830
+          "sha256": "3ee76bf9c2b9e95729f02d3993ce17ad2caa3919d0ead39436ba3a3de2e4b175",
+          "bytes": 24011
         },
         {
           "path": "tools/ultra_close.yaml",
@@ -1880,9 +1910,9 @@
     },
     {
       "id": "sesame/user-guide",
-      "version": "3.0.3",
+      "version": "3.0.4",
       "directory": "user-guide",
-      "treeDigest": "sha256:2a24ebb970a59f12059e8b991e8fea35fb6fbdf08855068fdd1ddf4c501285d0",
+      "treeDigest": "sha256:ad1c3ffa0877687ca8a10b9e967192450ea36fe65bfef9dfef288ee9d8609a4d",
       "files": [
         {
           "path": "LICENSE",
@@ -1901,18 +1931,18 @@
         },
         {
           "path": "package.json",
-          "sha256": "9d7ff4e816019061e979c586e6d2f34bfe47b2f926dddb06602e2b361c5c1452",
+          "sha256": "e6552a1dc3d40250907367edf5eb4373eba228c64ba1373faf2000f1f6edea5f",
           "bytes": 104
         },
         {
           "path": "plugin.yaml",
-          "sha256": "1f65f276ea58e423599ecc03e90a2ed414faef6eda82b39e28932049ba69c38f",
+          "sha256": "1ccfcb4397a66744371ba12b87565c782157b065dc8449538023a228c5093c2c",
           "bytes": 2929
         },
         {
           "path": "references/chat-and-commands.md",
-          "sha256": "aaeaddf40e962035fe58ef177e22556545da59999e2e69490c87ea9531db87d6",
-          "bytes": 9669
+          "sha256": "0c321dd738fa74de9e43bf940a6164366833dc2981f90ca9752e6f6bb87d4a33",
+          "bytes": 10703
         },
         {
           "path": "references/dashboard.md",
@@ -1941,8 +1971,8 @@
         },
         {
           "path": "references/workflows.md",
-          "sha256": "f36c19d218b3aad627f80e018df65ec76773b71de78d45188a5925b58e7accef",
-          "bytes": 10218
+          "sha256": "69457658b8f3a69ef29bebdacdfea23984d6a8c4a18faa6be5a84a28f860123c",
+          "bytes": 10372
         },
         {
           "path": "requirements.yaml",
@@ -1956,16 +1986,16 @@
         },
         {
           "path": "surface.lock.json",
-          "sha256": "d66b845562ad696f55ba43be54e14e98cf0bf3a7ba2c59616a8bcd0a9e00e409",
+          "sha256": "53fc31becaa715d8f2609eb09053beec8b2536417e54a02b44e4ebdf015979f0",
           "bytes": 1504
         }
       ]
     },
     {
       "id": "sesame/workspace",
-      "version": "3.0.3",
+      "version": "4.0.0",
       "directory": "workspace",
-      "treeDigest": "sha256:224d4d17e277c5a4dda85db3af45ee54488c13dd8cbd2eb891981a113d955a41",
+      "treeDigest": "sha256:3a08271e59d14baa63463c50bbf9c07cf788290611d4d88ee2300108e1a65dd8",
       "files": [
         {
           "path": "LICENSE",
@@ -1974,18 +2004,18 @@
         },
         {
           "path": "evals/cases/discovery.yaml",
-          "sha256": "c8b58f29c25cef7f57e5edfe6d4c437739b9c2bc93899e8c3e8ce88f25898bb8",
-          "bytes": 1067
+          "sha256": "8acea9f01091b5146267b5f9fdfd04202f42dc44783de20d30204c9e602a932a",
+          "bytes": 2175
         },
         {
           "path": "file-access.js",
-          "sha256": "661f1c473fd97b46b457262a253bc4f3806ceae6391744bfff6564e90d59c873",
-          "bytes": 13964
+          "sha256": "35b696bb3dd7401600d8518f6f09600e34f969b9d74939c98f5008fc08dd7a02",
+          "bytes": 16987
         },
         {
           "path": "host-files.js",
-          "sha256": "699009b0bdae0e78ca993a092113ba0970a7187a8318be05b0c56bb4e63262ae",
-          "bytes": 1197
+          "sha256": "949d6fc9ea3b3b634f3079e2749d7d3d5153bffdf2964adb1ecfb5bfac81c671",
+          "bytes": 1823
         },
         {
           "path": "index.js",
@@ -1994,38 +2024,38 @@
         },
         {
           "path": "instructions.md",
-          "sha256": "25173b49a66bc0eafd9aedc83a4547ab8734c901186143f97eafbacfa5ab6885",
-          "bytes": 895
+          "sha256": "b0f6329cb52dd212583869232194c8a4dc77e06bc3d41c561f6894f846c92e25",
+          "bytes": 2077
         },
         {
           "path": "package.json",
-          "sha256": "1d41e323e15cc586e923d320608d47d2dfb99363979b0dd86ff6e2598fc0bbdd",
+          "sha256": "fddbbddb2d3880d58db1bbdc6d3874daca729ff09ffc0f0fc75f6c32c6cda442",
           "bytes": 103
         },
         {
           "path": "plugin.yaml",
-          "sha256": "00e0843a003c488e77726b652f0926609eb305deabf9a321ccd0537a20a02c12",
-          "bytes": 2155
+          "sha256": "daed2642fe633f8e98c167e289d8e8d46f2b434c4ddcd7b2023cced43992c402",
+          "bytes": 2283
         },
         {
           "path": "requirements.yaml",
-          "sha256": "0907068ca178f847fc9a8b093deaf2c30d52feff8859256c5649e365a7589296",
-          "bytes": 513
+          "sha256": "c9e44870bb1bc91d4bf12803d6586b7a1c6ada5e3167beec5d38f56fefba83ee",
+          "bytes": 364
         },
         {
           "path": "skills/prepare-environment/SKILL.md",
-          "sha256": "ca8907e587d59e100e0b2a101b2ef18e86dd687c9decab8ad28056be994ab3c3",
-          "bytes": 1779
+          "sha256": "97cca9236f99a205dc5f14b098193141e88bfb7a7124ddbc586febeb03964e64",
+          "bytes": 1832
         },
         {
           "path": "surface.lock.json",
-          "sha256": "3bbfac587c34e596cb3fbd1958c0210cc219d90fb6c0edbffee3be9a2134aca3",
-          "bytes": 6933
+          "sha256": "d1955efe61e39a29429da4993396f125aa5845038efe7ef436ca6e83dcee5acc",
+          "bytes": 3435
         },
         {
           "path": "tools/bash.yaml",
-          "sha256": "cb5c0a55f4c7a853a85ad5afbb222ce7de723925f988d2f7a19561557fc92219",
-          "bytes": 1898
+          "sha256": "020f7264f974889d4bceca2c9f8549e7007c721ec0e5e0d2cc9d97bc3739b288",
+          "bytes": 2066
         },
         {
           "path": "tools/edit.yaml",
@@ -2033,64 +2063,29 @@
           "bytes": 1708
         },
         {
-          "path": "tools/host_files_import.yaml",
-          "sha256": "2b5574f5d3714d28eec764def83279e2bca5b0a5d31a1fe12202388f62750e68",
-          "bytes": 1193
+          "path": "tools/host_files_browse.yaml",
+          "sha256": "af798a3b49b3bc94991772fde55628a7ac141ac221750e6978306c82fc9e99f9",
+          "bytes": 2263
         },
         {
-          "path": "tools/host_files_list.yaml",
-          "sha256": "efd3f32abc6daa12ef597628c12330166bbee9a3c4cb7b3c31d094d6537501ed",
-          "bytes": 1441
-        },
-        {
-          "path": "tools/host_files_mkdir.yaml",
-          "sha256": "3fb923186d5c4f3cab8c22e0edeab9364e062b5e99d20080a3f328d21599d741",
-          "bytes": 1064
-        },
-        {
-          "path": "tools/host_files_move.yaml",
-          "sha256": "6eeebc9885d10eefd1c6dd2d37ec95c6b96cf745f8dfab46dbd1905cdc4b5e75",
-          "bytes": 1440
-        },
-        {
-          "path": "tools/host_files_read.yaml",
-          "sha256": "06336438f2c87ddb1f68fdb5aaf69e9efde837b2ff4f5369e3f5efadc1749e61",
-          "bytes": 1546
-        },
-        {
-          "path": "tools/host_files_remove.yaml",
-          "sha256": "751a4c01095bb91fe6c2cd75d9c42ae327e263f30e4b450b9d02ce5817a06593",
-          "bytes": 1430
-        },
-        {
-          "path": "tools/host_files_run.yaml",
-          "sha256": "74e3ce395ecda75c838efc2703ef78f36c53e95df98461979042f6fff48889c4",
-          "bytes": 1676
-        },
-        {
-          "path": "tools/host_files_search.yaml",
-          "sha256": "570bed06f240fb8f0a7566c580f993e138e2b77864417eda9be23bc5474463fe",
-          "bytes": 1539
-        },
-        {
-          "path": "tools/host_files_write.yaml",
-          "sha256": "babf40a269a5a377bd6cc84caf9ca23b5111d9ddcfb48457dcb3a60cd8a0df35",
-          "bytes": 1749
+          "path": "tools/host_files_manage.yaml",
+          "sha256": "4363d81594ec9deb35e370013aff58a0e827038053521eb1895297c66adbeb0b",
+          "bytes": 3580
         },
         {
           "path": "tools/read.yaml",
-          "sha256": "3c9ee7e3f01fd258a645d5f4d482fe8861ca320569cd5f72848cd8ebd8222070",
-          "bytes": 1540
+          "sha256": "9b0280ca6acbfbca8b5d9055f94618172e0921de59e8bf38c3c8ff8aeba71c53",
+          "bytes": 2356
         },
         {
           "path": "tools/write.yaml",
-          "sha256": "63c280251a2ff8448de6ddb85680707951520690356e31537c315ca34e574c64",
-          "bytes": 1439
+          "sha256": "cd0e8063bdb3326ebaaeb66ca9ef75f115221622e141afe62b5c01166a2494d7",
+          "bytes": 1473
         },
         {
           "path": "tools.js",
-          "sha256": "1fcc9fd66a73d76cc1cca6f62ecba20ed79187375819e5c9cda0c963615282ad",
-          "bytes": 7449
+          "sha256": "8221e35502cbd161b9b1269db960b0a1b1d966e7ff3eec5755a95f363443013f",
+          "bytes": 8586
         }
       ]
     }

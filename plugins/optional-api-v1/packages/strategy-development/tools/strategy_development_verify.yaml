@@ -1,6 +1,6 @@
 name: strategy_development_verify
 title: strategy_development_verify
-description: 对固定的单路已收盘 SVL 行情重放，在同一决策时刻核对可用输入、预热长度、节点、状态和订单意图。
+description: 用固定行情和侧输入运行策略程序，核对逐事件轨迹与订单意图，或复核已有原生结果。支持已有 SVL 时点和预热验证。
 inputSchema:
   type: object
   properties:
@@ -34,6 +34,99 @@ inputSchema:
         - kind
         - schemaVersion
       additionalProperties: false
+    result_ref:
+      description: Completed single native backtest result for this exact program and adapter. Returns pinned event trace and order intentions.
+      type: object
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: strategy.result}
+        schemaVersion: {const: 1.0.0}
+      required: [id, revision, digest, kind, schemaVersion]
+      additionalProperties: false
+    program_fixture:
+      description: Run the frozen strategy against these fixed inputs and audit its event trace and order intents.
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+          required: [id, revision, digest, kind, schemaVersion]
+          additionalProperties: false
+        program_inputs:
+          type: object
+          maxProperties: 64
+          additionalProperties:
+            type: object
+            properties:
+              id: {type: string, minLength: 1}
+              revision: {type: string, minLength: 1}
+              digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+              kind: {const: data}
+              schemaVersion: {const: 1.0.0}
+            required: [id, revision, digest, kind, schemaVersion]
+            additionalProperties: false
+        model_timeline:
+          type: object
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+          required: [id, revision, digest, kind, schemaVersion]
+          additionalProperties: false
+        event_stream:
+          type: object
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+          required: [id, revision, digest, kind, schemaVersion]
+          additionalProperties: false
+        python_path: {type: string, minLength: 1, maxLength: 2000}
+        parameters:
+          type: object
+          additionalProperties:
+            anyOf:
+              - {type: number}
+              - {type: boolean}
+              - {type: string, maxLength: 1000}
+        columns:
+          type: object
+          properties:
+            datetime: {type: string, minLength: 1}
+            open: {type: string, minLength: 1}
+            high: {type: string, minLength: 1}
+            low: {type: string, minLength: 1}
+            close: {type: string, minLength: 1}
+            volume: {type: string, minLength: 1}
+          additionalProperties: false
+        config:
+          type: object
+          properties:
+            capital: {type: string, minLength: 1}
+            commission: {type: string, minLength: 1}
+            slippage: {type: string, minLength: 1}
+            feed:
+              type: object
+              properties:
+                timeframe: {type: string, enum: [minutes, days, weeks, months]}
+                compression: {type: integer, minimum: 1, maximum: 100000}
+              required: [timeframe, compression]
+              additionalProperties: false
+          required: [capital, commission, slippage, feed]
+          additionalProperties: false
+      required: [data, config]
+      additionalProperties: false
     event_ids:
       type: array
       items:
@@ -63,7 +156,10 @@ inputSchema:
   required:
     - operation_id
     - project_ref
-    - event_ids
+  anyOf:
+    - required: [event_ids]
+    - required: [result_ref]
+    - required: [program_fixture]
   additionalProperties: false
 outputSchema:
   type: object
@@ -139,10 +235,11 @@ x-sesame:
     - host
   execution: immediate
   effects:
+    - process
     - resources.write
   usage:
-    purpose: 对固定的单路已收盘 SVL 行情重放，在同一决策时刻核对可用输入、预热长度、节点、状态和订单意图。
-    inputs: Choose checkpoints in a published replay. Closed bars require explicit UTC openTime, endTime, first availableAt, and decision availableAt. Choose warmup_lengths and trace_nodes relevant to the rule.
+    purpose: 运行固定策略程序或核对单次结果的构建身份、事件与订单证据。SVL 重放可选择决策时刻、节点和预热长度。
+    inputs: For a program, provide a program_fixture or an existing result_ref. Optional event_ids select checkpoints in its trace. For SVL, choose published event_ids, warmup_lengths and trace_nodes.
     outputs: New projectRef and pinned assessment of observed changes, first-availability violations and uncovered decisions.
     prerequisites: []
     limitations: []

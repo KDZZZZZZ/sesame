@@ -10,7 +10,7 @@
     "sesame/abu-trade-metrics:resource/examples/audit-input.json": "6ce2895ce6dc4c8a9eb2d6d4edf3506c0dd67570ca2be53751e3fb0853f09553",
     "sesame/abu-trade-metrics:resource/examples/input.json": "f243cacac4c46a71f51e4e6ea63009a26c1894a01f6244fd26229e6f9c2386b4",
     "sesame/abu-trade-metrics:resource/references/audit.md": "77138894fa45849e1d4f248b7566292cf2f7ed91008a15b8408668eff846484b",
-    "sesame/abu-trade-metrics:resource/references/method.md": "e99e0f6bf9a4b258e134d0cda6478d0cc391e7d3ccd2db3ac583eb3663184baa",
+    "sesame/abu-trade-metrics:resource/references/method.md": "124ac22e1171fbdb38ab1a876e294357f0726e31184048965b9cee1c43bcf83d",
     "sesame/abu-trade-metrics:resource/scripts/audit.mjs": "600daa6dfb42c329625189adbac08659bfd57b886cf4f151bba642e3d8ecb631",
     "sesame/abu-trade-metrics:resource/scripts/baseline.mjs": "89950a67eb4c6eeadc414963bf9f6dcab366b0141f82df264bf3a85d336a74a1",
     "sesame/abu-trade-metrics:resource/scripts/runtime.mjs": "9cb5580e871046edadc51fc03e153d841c36dbf1c2047ee161d8033f3434b47f",
@@ -25,5 +25,5 @@
     "sesame/abu-trade-metrics:tool/abu_trade_results_audit.input": "fecf1d1738bba180770bdad1f1dadc98fce486ca18292a80adf6c6b09731adcd",
     "sesame/abu-trade-metrics:tool/abu_trade_results_audit.output": "6717268609ac5c6cb45dc78b34de33f44c39bf5e4b74123b21c4a6b662e91460"
   },
-  "digest": "523ed749dcded984d940f934ed38508c553cff2f381dc7cc3a74a26a9629c767"
+  "digest": "d0d28918ed07539f2208fb172a7f1daea0cc4501bf39d5b5f35dd83b296fc9a4"
 }

@@ -38,7 +38,8 @@ test('opening highlights follow lead, precede sections and preserve escaped supp
   assert.ok(position < html.indexOf('<h2>Evidence'));
   assert.match(html, /&lt;script&gt;Label&lt;\/script&gt;/);
   assert.match(html, /Not significant &amp; uncertain/);
-  assert.match(html, /<dt>Zero<\/dt><dd>0<\/dd>/);
+  assert.match(html, /data-size="sm"/);
+  assert.match(html, /class="report-metric"><dt>Zero<\/dt><dd>0<\/dd>/);
   assert.doesNotMatch(html, /<script>Label/);
 });
 

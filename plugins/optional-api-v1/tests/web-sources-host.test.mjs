@@ -57,7 +57,8 @@ test('a 404 is delivered to the same Agent, which replaces the source while sibl
         for (const [key, path] of [['missing', '/missing'], ['replacement', '/replacement']]) {
           const accepted = returned(body, `fetch_${key}`);
           if (!accepted) {
-            reply(response, body.model, null, { id: `fetch_${key}`, name: 'sources_fetch', arguments: { url: origin + path } });
+            reply(response, body.model, null, { id: `fetch_${key}`, name: 'sources_fetch',
+              arguments: { url: origin + path, ...(key === 'replacement' ? { extract: true } : {}) } });
             return true;
           }
           assert.equal(accepted.type, 'run');
@@ -127,6 +128,10 @@ test('a 404 is delivered to the same Agent, which replaces the source while sibl
       assert.equal(run.status, 'completed'); assert.equal(run.attempt, 1); assert.deepEqual(run.interrupts ?? [], []);
     }
     assert.deepEqual(requests, ['/missing', '/replacement']);
+    assert.equal(sourceResult.extracted.text, 'Replacement evidence: café.');
+    assert.deepEqual(sourceResult.extracted.source_ref, sourceResult.ref);
+    assert.deepEqual(sourceResult.extracted.source_provenance, sourceResult.provenance);
+    assert.equal(sourceResult.extracted.source, origin + '/replacement');
     assert.equal(sourceResult.provenance.provider, origin + '/replacement');
     assert.equal(sourceResult.provenance.data_hash, 'sha256:' + createHash('sha256').update(raw).digest('hex'));
     const frozen = await host.resources.read(sourceResult.ref, { part: 'content', entry: 'source.txt', encoding: 'base64' });
@@ -145,6 +150,7 @@ test('a 404 is delivered to the same Agent, which replaces the source while sibl
     const Ajv = createRequire(join(hostRoot, 'package.json'))('ajv');
     const ajv = new Ajv({ strict: false });
     const sourceSchema = ajv.compile(manifest.capabilities.find(cap => cap.id === 'sources_fetch').outputSchema);
+    assert.equal(sourceSchema(sourceResult), true);
     const unavailable = missingPage.metadata;
     assert.equal(sourceSchema(unavailable), true);
     assert.equal(sourceSchema({ ...unavailable, ref: sourceResult.ref }), false, 'An unavailable result cannot claim a frozen successful source');

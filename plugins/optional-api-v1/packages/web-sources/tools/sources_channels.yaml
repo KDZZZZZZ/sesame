@@ -1,0 +1,40 @@
+name: sources_channels
+title: 按需来源渠道
+description: 列出按需搜索、抓取和结构化查询渠道、凭据绑定及配置状态。只检查本地状态。
+inputSchema:
+  type: object
+  properties: {}
+  additionalProperties: false
+outputSchema:
+  type: object
+  properties:
+    plugin_id: {const: sesame/web-sources}
+    channels:
+      type: array
+      items:
+        type: object
+        properties:
+          id: {type: string}
+          type: {type: string}
+          configured: {type: boolean}
+        required: [id, type, configured]
+    credentials: {type: object}
+    recent_snapshots: {type: array}
+  required: [plugin_id, channels, credentials, recent_snapshots]
+annotations: {readOnlyHint: true}
+errors: {}
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: [state.read]
+  configurationRequirements: []
+  binding: {type: native, name: sources_channels}
+  usage:
+    purpose: 查明某个信息缺口适用的渠道、凭据或可复用的固定快照。
+    inputs: '{}'
+    outputs: channels 给出渠道 ID、类型、支持的查询、费率和凭据要求。credentials 只给出布尔状态，recent_snapshots 列出近期证据。
+    prerequisites: []
+    limitations:
+      - 配置状态只说明本地是否已有凭据。最近查询的范围、时间和结果见各渠道 last_checks。
+      - 持续事件流和订阅由 news-stream 提供，可交易行情使用 data-access 的市场来源。

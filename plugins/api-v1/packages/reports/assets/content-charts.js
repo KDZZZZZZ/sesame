@@ -13,6 +13,12 @@
         const selected = interactions ? interactions.filter(rows, chart.filter, chart.scope) : rows;
         const options = interactions ? interactions.options(chart.options, chart.optionControls, chart.scope) : chart.options;
         const spec = { ...options, kind: chart.kind, title: chart.title };
+        if (spec.height === undefined && chart.defaultHeight) {
+          const categories = spec.x ? new Set(selected.map(row => String(row?.[spec.x] ?? '—'))).size : selected.length;
+          if (chart.kind === 'hbar') spec.height = Math.max(96, Math.min(chart.defaultHeight, categories * 36 + 24));
+          else if (chart.kind === 'bar') spec.height = categories <= 4 ? Math.min(chart.defaultHeight, 220) : chart.defaultHeight;
+          else spec.height = chart.defaultHeight;
+        }
         if (!selected.length) { const empty = document.createElement('p'); empty.textContent = /^zh/i.test(document.documentElement.lang) ? '没有匹配的数据' : 'No matching data'; target.append(empty); return; }
         if (kit.has(chart.kind)) {
           const figure = reportKit.chart(target, { ...spec, data: selected });

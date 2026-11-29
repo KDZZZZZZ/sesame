@@ -35,6 +35,11 @@ const groups = {
 };
 const categories = new Map(Object.entries(groups).flatMap(([group, names]) => names.split(' ').map(name => [name, group])));
 const execution = new Set('chart_open chart_close chart_apply_template chart_add_expert chart_add_script chart_remove_expert'.split(' '));
+export function retiredAgentMethod(server,tool,args={},startupIni='') {
+  if (server==='launcher' && tool==='start_terminal' && args.use_startup_config && /^\s*\[\s*startup\s*\]/im.test(startupIni)) return true;
+  return server==='python' && tool==='order_send' || server==='terminal' &&
+    (categories.get(tool)==='trading' || ['chart_add_expert','chart_add_script','chart_apply_template'].includes(tool));
+}
 export const OFFICIAL_SERVERS = ['terminal', 'metaeditor', 'marketdata', 'python', 'launcher'];
 const CATALOG_SERVERS = [...OFFICIAL_SERVERS, 'tester'];
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -202,7 +207,7 @@ export class MT5Official {
         const tools = await this.tools(name, signal), client = this.clients.get(name);
         return { server: name, status: client ? 'connected' : 'installed', reason: client ? null : '已找到运行环境；实际连接与执行结果以调用为准。', server_info: client?.info ?? null, workspace: client?.workspace?.structuredContent ?? null,
           tools: tools.filter(t => `${t.name} ${t.description}`.toLowerCase().includes(catalogQuery.toLowerCase())).map(tool => {
-            return { ...tool, category: categories.get(tool.name) ?? name, permission: this.permission(name, tool.name), ...this.access(name, tool.name, owner) };
+            return { ...tool, category: categories.get(tool.name) ?? name, permission: this.permission(name, tool.name), ...this.access(name, tool.name, owner), ...(retiredAgentMethod(name,tool.name)?{agent_tool:null,callable:false,blocked_reason:'Use sesame/active-trading for broker writes and strategy execution.'}:{}) };
           }) };
       } catch (error) {
         if (name === 'terminal' && connectionRefused(error)) return empty('unavailable', 'Terminal MCP 未监听，不证明 MT5 未开启或账户未登录；先用 mt5_connect 检查配置对应的终端进程，再分层核验 MCP 和券商连接，不反复读取目录或索取账户密码。');

@@ -2,7 +2,9 @@ import { digest } from '@sesame/plugin-sdk/protocol';
 import { publishWorkflowReport } from './report-publication.js';
 
 const managerSummary = run => run.reports?.findLast(report => report.role === 'manager' && report.status === 'completed' && report.text?.trim())?.text;
-export const reportPath = run => `${run.plan.reportFolder}/${new Date(run.createdAt).toISOString().replace(/[:.]/g, '-')}-${run.id}.html`;
+const runStamp = value => new Date(value).toISOString().slice(0, 16).replace('T', '_').replace(':', '');
+const shortRunId = id => { const clean = String(id ?? 'run').replace(/^run_/, ''); return clean.length <= 8 ? clean : clean.slice(0, 6); };
+export const reportPath = run => `${run.plan.reportFolder}/${runStamp(run.createdAt)}-${shortRunId(run.id)}.html`;
 export async function writeDailyReport(host, run, { onSnapshot = () => {}, onPublication = () => {}, signal } = {}) {
   if (run.report?.ref) return run.report;
   let frozen = run.reportSnapshot;

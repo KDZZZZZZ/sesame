@@ -2,6 +2,8 @@ import { canonical, digest } from '@sesame/plugin-sdk/protocol';
 import { evaluateReplay, validateSource } from '@sesame/plugin-sdk/svl';
 import { loadProject, saveProject } from './project.js';
 import { isRef, publishRecord, readText, requireThat } from './records.js';
+import { checkedProgram } from './program.js';
+import { backendRun } from './experiments.js';
 
 const same = (a, b) => canonical(a) === canonical(b);
 const utc = t => t?.basis === 'utc' && Number.isSafeInteger(t.unixMs) ? t.unixMs : null;
@@ -152,6 +154,18 @@ export function checkTemporalReplay(source, fixture, baseline, options, signal) 
 
 export async function verifyProject(host, input, signal) {
   const project = await loadProject(host, input.project_ref), impl = project.implementation;
+  if (input.program_fixture) {
+    requireThat(!input.result_ref && impl?.program, 'Choose one frozen program fixture or an existing single-run result.');
+    const { python_path, ...fixture } = input.program_fixture;
+    const runtime = await backendRun(host, 'backtrader_environment', { action: 'inspect', ...(python_path ? { python_path } : {}) }, undefined, signal);
+    requireThat(runtime?.ready, runtime?.required ?? 'Select an available Backtrader environment for this fixture.');
+    const key = 'strategy-verify-' + digest(input.operation_id).slice(7);
+    const result = await backendRun(host, 'backtrader_backtest', { ...fixture, title: project.structure.strategyId, program_ref: impl.program.ref,
+      adapter_digest: impl.program.adapterDigest, operation_id: key }, key, signal);
+    requireThat(result.status === 'completed', result.diagnostics?.message ?? 'The strategy failed on the fixed verification data.');
+    return verifyProgramReceipt(host, project, { ...input, result_ref: result.ref }, signal);
+  }
+  if (input.result_ref) return verifyProgramReceipt(host, project, input, signal);
   requireThat(isRef(impl?.sourceRef, 'strategy.source') && isRef(impl.replay?.ref, 'resource'), 'Build the SVL source and run it against a fixture first.');
   const sourceRef = impl.sourceRef, replayRef = impl.replay.ref;
   const [sourceManifest, replayManifest] = await Promise.all([sourceRef, replayRef].map(ref => host.resources.read(ref, { part: 'manifest' })));
@@ -170,4 +184,55 @@ export async function verifyProject(host, input, signal) {
   const ref = await publishRecord(host, 'strategy-development.temporal-check', assessment, input.operation_id, [sourceRef, replayRef]);
   const output = await saveProject(host, { ...project, implementation: { ...impl, temporalCheck: { status: result.status, ref, replayRef } } }, input.project_ref, input.operation_id);
   return { ...output, assessment: { ...assessment, ref } };
+}
+
+async function verifyProgramReceipt(host, project, input, signal) {
+  const program = project.implementation?.program;
+  await checkedProgram(host, program);
+  requireThat(!input.warmup_lengths && !input.trace_nodes, 'SVL warm-up and node comparisons require an SVL replay.');
+  const ref = input.result_ref;
+  requireThat(isRef(ref, 'strategy.result'), 'Select a fixed native strategy.result.');
+  const [manifest, metadata] = await Promise.all([host.resources.read(ref, { part: 'manifest' }), host.resources.read(ref, { part: 'metadata' })]);
+  const result = manifest.content;
+  requireThat(metadata.producer?.id === 'sesame/backtrader' && same(metadata.ref, ref) && result?.status === 'completed'
+    && !result.optimizer && isRef(result.programRef, 'resource') && same(result.programRef, program.ref) && same(result.nativeSource, program.ref)
+    && result.programDigest === program.digest && result.adapterDigest === program.adapterDigest,
+  'Select a completed single-run result for this exact program and adapter.');
+  const table = id => {
+    const entry = result.data?.find(item => item.id === id)?.ref;
+    requireThat(isRef(entry, 'data') && manifest.dependencies?.some(dep => same(dep, entry)), 'Missing fixed ' + id + ' evidence.');
+    return entry;
+  };
+  const traceRef = table('program_trace'), intentsRef = table('intents');
+  const traceManifest = await host.resources.read(traceRef, { part: 'manifest' });
+  const content = traceManifest.content;
+  requireThat(content?.format === 'json-rows' && content.path, 'Invalid fixed trace table.');
+  const rows = JSON.parse(await readText(host, traceRef, content.path, 32 * 1024 * 1024));
+  requireThat(Array.isArray(rows) && rows.length === content.rowCount && rows.every(row => typeof row.eventId === 'string'
+    && Number.isFinite(Date.parse(row.asOf))), 'Incomplete or undated program trace.');
+  signal?.throwIfAborted();
+  const byId = new Map(), counts = new Map(), moduleCounts = new Map();
+  for (const row of rows) {
+    if (!byId.has(row.eventId)) byId.set(row.eventId, []);
+    byId.get(row.eventId).push(row);
+    counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1);
+    if (row.kind === 'module_evaluated') moduleCounts.set(row.module, (moduleCounts.get(row.module) ?? 0) + 1);
+  }
+  const requested = input.event_ids ?? [...byId.keys()].slice(0, 4);
+  requireThat(requested.length <= 8 && new Set(requested).size === requested.length, 'Select up to eight distinct event IDs.');
+  const missing = requested.filter(id => !byId.has(id));
+  const checks = requested.filter(id => byId.has(id)).map(eventId => {
+    const events = byId.get(eventId);
+    return { eventId, observations: events.length, asOf: events[0].asOf, types: [...new Set(events.map(row => row.kind))] };
+  });
+  const assessment = { status: rows.length && !missing.length ? 'observed' : 'needs_evidence', scope: 'fixed_strategy_program_trace',
+    resultRef: ref, programRef: program.ref, programDigest: program.digest, adapterDigest: program.adapterDigest,
+    inputRefs: result.inputs, programInputs: result.programInputs ?? {}, modelTimeline: result.modelTimeline ?? null, eventStream: result.eventStream ?? null,
+    traceRef, intentsRef, eventCount: byId.size, traceRows: rows.length, counts: Object.fromEntries(counts),
+    moduleCoverage: ['strategy', ...program.modules.map(item => item.id)].map(module => ({ module, calls: moduleCounts.get(module) ?? 0 })),
+    checks, missing };
+  const evidence = await publishRecord(host, 'strategy-development.program-check', assessment, input.operation_id, [program.ref, ref, traceRef, intentsRef]);
+  const output = await saveProject(host, { ...project, implementation: { ...project.implementation,
+    programCheck: { status: assessment.status, ref: evidence, resultRef: ref, traceRef, intentsRef } } }, input.project_ref, input.operation_id);
+  return { ...output, assessment: { ...assessment, ref: evidence } };
 }

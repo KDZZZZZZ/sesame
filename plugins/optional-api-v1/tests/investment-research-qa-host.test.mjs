@@ -77,11 +77,11 @@ test('a report-bound custom synthesizer can ask its selected source analyst with
       const input=inputOf(body),names=body.tools?.map(tool=>tool.function.name)??[];
       if(!input?.role){reply(response,body.model,'Local fixture ready.');return true;}
       if(input.role==='facts') {
-        assert.ok(names.includes('sources_fetch'));
+        assert.ok(names.includes('news_parse_feed'));
         assert.equal(names.includes('investment_research_ask'),false);
         reply(response,body.model,input.qa?'Fixed source scope verified by the original analyst.':'Initial fictional source observation.');
       } else {
-        assert.equal(input.role,'editor');assert.ok(names.includes('components_show'));assert.equal(names.includes('sources_fetch'),false);
+        assert.equal(input.role,'editor');assert.ok(names.includes('components_show'));assert.equal(names.includes('news_parse_feed'),false);
         const accepted=returned(body,'report_source_ask');
         if(!accepted){reply(response,body.model,null,{id:'report_source_ask',name:'investment_research_ask',arguments:{analyst:'facts',question:'Verify the exact source scope before writing the report.'}});return true;}
         assert.equal(accepted.type,'run');
@@ -94,15 +94,15 @@ test('a report-bound custom synthesizer can ask its selected source analyst with
       }
       return true;
     } catch(error){failures.push(error.message);reply(response,body.model,`Fixture assertion failed: ${error.message}`);return true;}
-  },['web-sources']);
+  },['news-stream']);
   try {
     const accepted=await host.capabilities.invoke(`${pluginId}#investment_research_analyze`,{
       title:'Report-bound source QA fixture',question:'Verify source reuse with the actual report-bound Agent permissions.',subjects:['FICTIONAL'],
-      model:{provider:'fixture',id:'fixture'},research:{plugins:['sesame/web-sources'],tools:['sesame/web-sources#sources_fetch']},
+      model:{provider:'fixture',id:'fixture'},research:{plugins:['sesame/news-stream'],tools:['sesame/news-stream#news_parse_feed']},
       workflow:{stages:[[{id:'facts',role:'fundamentals'}],[{id:'editor',role:'manager'}]],synthesis:'editor'},
     },{operationId:'report-source-qa-boundary',task:{output:{type:'report',space:'research',path:'qa-boundary.html'}}});
     const done=await settled(host,accepted.run);
-    assert.deepEqual(failures,[]);assert.equal(receivedAnswer,true,JSON.stringify({status:done.status,error:done.error,interrupts:done.interrupts,children:app.runtime.runs.descendants(done.id).map(run=>({kind:run.kind,status:run.status,role:run.task?.role,error:run.error}))}));assert.equal(done.status,'interrupted');
+    assert.deepEqual(failures,[]);assert.equal(receivedAnswer,true,JSON.stringify({status:done.status,error:done.error,interrupts:done.interrupts,children:app.runtime.runs.descendants(done.id).map(run=>({kind:run.kind,status:run.status,role:run.task?.role,error:run.error}))}));assert.equal(done.status,'interrupted', JSON.stringify({error:done.error,interrupts:done.interrupts,children:app.runtime.runs.descendants(done.id).map(x=>({status:x.status,role:x.task?.agentId,error:x.error}))}));
     const descendants=app.runtime.runs.descendants(done.id),qa=descendants.find(run=>run.capabilityId===capabilityId);
     assert.equal(qa.status,'completed');assert.equal(qa.output.to,'facts');
     assert.equal(descendants.filter(run=>run.kind==='agent').length,3);
@@ -553,7 +553,9 @@ test(`resuming interrupted ${requesterRole} QA reuses its accepted question and 
             assert.match(content, /abort|interrupt/i, 'The interrupted wait can leave a plain-text SDK abort observation');
           }
         }
-        if (waited?.run?.status === 'completed') {
+        if (waited?.run?.status === 'interrupted' && !resumed) {
+          reply(response,body.model,null,{id:'qa_requester_paused',name:'host_runs_interrupt',arguments:{reason:'The accepted clarification still requires the missing synthetic evidence.'}});
+        } else if (waited?.run?.status === 'completed') {
           assert.equal(waited.run.id, acceptedQuestionId);
           assert.equal(waited.run.output.markdown, answer);
           requesterReceivedAnswer = true;
@@ -581,9 +583,9 @@ test(`resuming interrupted ${requesterRole} QA reuses its accepted question and 
       title: 'Synthetic resumable QA', question: 'Test retained clarification through an actual workflow interruption.', subjects: ['FICTIONAL'],
       model: { provider: 'fixture', id: 'fixture' }, research: { plugins: [] },
     }, { operationId: 'research-qa-resume-fixture', task: { output: { type: 'none' } } });
-    const paused = (await host.runs.wait(accepted.run, { until: 'settled', timeoutMs: 30000 })).run;
+    const paused = await settled(host,accepted.run);
     assert.deepEqual(failures, []);
-    assert.equal(paused.status, 'interrupted', JSON.stringify({ status: paused.status, error: paused.error, interrupts: paused.interrupts }));
+    assert.equal(paused.status, 'interrupted', JSON.stringify({ status: paused.status, error: paused.error, interrupts: paused.interrupts, children: app.runtime.runs.descendants(paused.id).map(x=>({status:x.status,role:x.task?.agentId,error:x.error})) }));
     const pausedChildren = app.runtime.runs.descendants(paused.id);
     const requester = pausedChildren.find(run => run.kind === 'agent' && run.task.agentId === requesterRole);
     const question = pausedChildren.find(run => run.capabilityId === capabilityId);
@@ -602,6 +604,13 @@ test(`resuming interrupted ${requesterRole} QA reuses its accepted question and 
     assert.equal(questionCheckpoint.ref.id, analyst.id);
     await app.runtime.pump('conv_main');
 
+    // Interrupts are registered to their owning Run. Clear the resolved local
+    // blockers first; the root pause still protects the entire workflow.
+    for(const child of [analyst,question,requester]) {
+      const ids=child.interrupts.filter(item=>item.sourceRunId===child.id && !item.resolvedAt).map(item=>item.id);
+      assert.ok(ids.length>0,'Each dependency exposes its own retained blocker');
+      await host.runs.resume({id:child.id},{interruptIds:ids,response:recovery,operationId:'resume-local-'+child.id});
+    }
     await host.runs.resume(accepted.run, {
       interruptIds: paused.interrupts.filter(item => !item.resolvedAt).map(item => item.id),
       response: recovery, operationId: 'resume-original-research-qa',

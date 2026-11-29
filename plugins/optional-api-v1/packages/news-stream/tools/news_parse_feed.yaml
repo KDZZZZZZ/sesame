@@ -1,0 +1,259 @@
+{
+  "name": "news_parse_feed",
+  "title": "解析 RSS 或 Atom 快照",
+  "description": "Parse supplied RSS or Atom XML without network access.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "xml_content": {
+        "type": "string",
+        "description": "Raw RSS/Atom XML string",
+        "minLength": 1
+      },
+      "file_path": {
+        "const": "sample.atom"
+      },
+      "max_entries": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 100
+      },
+      "source_ref": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "const": "data"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false,
+        "description": "Exact immutable data ref returned by sources_fetch; original source is read inside the plugin, without copying a preview or a workspace JSON line."
+      }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "xml_content"
+        ]
+      },
+      {
+        "required": [
+          "file_path"
+        ]
+      },
+      {
+        "required": [
+          "source_ref"
+        ]
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "format": {
+        "type": "string"
+      },
+      "feed_title": {
+        "type": "string"
+      },
+      "feed_updated": {
+        "type": "string"
+      },
+      "entry_count": {
+        "type": "number"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "published": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "content_snippet": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "source": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "source_ref": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "const": "data"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false,
+        "description": "Exact immutable data ref returned by sources_fetch; original source is read inside the plugin, without copying a preview or a workspace JSON line."
+      },
+      "source_provenance": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Original snapshot final URL, retrieval time, content type and hash; parsing is derived evidence, not a new independent source."
+      },
+      "output_truncated": {
+        "type": "boolean",
+        "description": "True means the complete result is only in result_ref; returned text is a preview."
+      },
+      "result_ref": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "kind": {
+            "const": "data"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "digest",
+          "kind",
+          "schemaVersion"
+        ],
+        "additionalProperties": false,
+        "description": "Exact immutable derived result artifact; use result_entries with host.resources.read. Original source and provenance are retained inside it."
+      },
+      "result_entries": {
+        "type": "object",
+        "properties": {
+          "structured": {
+            "const": "rows.json"
+          },
+          "text": {
+            "const": "text.txt"
+          }
+        },
+        "required": [
+          "structured"
+        ],
+        "additionalProperties": false
+      },
+      "result_bytes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "result_preview": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "returned_entries": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Message operation failed.",
+      "recovery": "Inspect the error and the current stored state before retrying."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "resources.read",
+      "resources.publish"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "news_parse_feed"
+    },
+    "usage": {
+      "purpose": "Parse supplied RSS or Atom XML without network access.",
+      "inputs": "Supply exactly one of xml_content, source_ref or file_path=sample.atom.",
+      "outputs": "Feed metadata, up to 100 entries, and the immutable source reference when provided.",
+      "prerequisites": [],
+      "limitations": [
+        "The installed adapters determine available channels and rights."
+      ]
+    }
+  }
+}

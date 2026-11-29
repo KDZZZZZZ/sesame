@@ -18,7 +18,7 @@ async function publishedHTML(f) {
 
 test('explicit trading report destinations retain their historical ownership', async () => {
   const f = fixture(); f.run.plan.reportFolder = '手工交易日报/Existing-plan';
-  assert.equal(reportPath(f.run), '手工交易日报/Existing-plan/1970-01-01T00-00-00-001Z-run.html');
+  assert.equal(reportPath(f.run), '手工交易日报/Existing-plan/1970-01-01_0000-run.html');
   assert.match(await publishedHTML(f), /<title>Observed account fixture<\/title>/);
 });
 

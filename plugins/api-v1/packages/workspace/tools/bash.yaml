@@ -1,15 +1,23 @@
 name: bash
 title: bash
-description: 在实际工作区运行PowerShell或Bash，宿主创建和取消真实进程Run；返回退出码、输出和Run引用。不能将进程成功本身当作产物验证。
+description: 在工作区用本机 PowerShell（Windows）或 Bash（macOS、Linux）运行脚本，也可通过 argv 直接执行程序。返回输出、退出码和 Run 引用。
 inputSchema:
   type: object
-  required:
-    - command
+  oneOf:
+    - required: [command]
+    - required: [argv]
   properties:
     command:
       type: string
       minLength: 1
       maxLength: 100000
+    argv:
+      type: array
+      minItems: 1
+      maxItems: 256
+      items:
+        type: string
+        maxLength: 32768
     timeout:
       type: integer
       minimum: 1
@@ -34,14 +42,14 @@ x-sesame:
   effects:
     - process.exec
   usage:
-    purpose: 在实际工作区运行PowerShell或Bash，宿主创建和取消真实进程Run；返回退出码、输出和Run引用。不能将进程成功本身当作产物验证。
-    inputs: command 是当前平台脚本（Windows=PowerShell，其他=Bash）；cwd 为工作区子目录，默认根；timeout 秒，默认60。
+    purpose: 以当前系统用户权限在工作区运行本机命令，由宿主管理进程、超时和取消。
+    inputs: command 和 argv 二选一。command 在 Windows 使用 PowerShell，在 macOS 和 Linux 使用 /bin/bash。argv 的首项是可执行程序，其余参数逐项传入。cwd 默认为工作区根，指定目录的真实路径须在工作区内。timeout 以秒计，默认 60，最大 600。
     outputs: 真实 output/exitCode/executionId 及 run={id,status}、receipt；executionId 可供 research_register 使用。大输出标记 truncated；snapshotErrors 明示输入输出快照缺失。
     prerequisites:
-      - 当前工作区；所需可执行程序已存在。
+      - 有活动工作区，且本机已安装所需程序。无需 WSL2 或 bubblewrap。
     limitations:
-      - 不是OS沙箱。需要冻结计算证据时使用仅含相关输入/脚本/输出的 cwd，避免整工作区超过256文件/16MiB快照预算。非零退出按输出修命令；超时/取消先检查已发生结果，不盲目重放。
-      - Windows 使用 PowerShell；含引号或多行的 Python 程序可先用 write 保存 .py，再用当前环境的 Python 加 -X utf8 执行，避免重复嵌套 shell 引号。
+      - 进程不在 OS 沙箱中运行，文件访问权限与当前系统用户相同。长脚本可先用 write 保存，再用 argv 调用解释器。
+      - 冻结计算证据时，给 cwd 只放相关输入、脚本和输出，快照预算为 256 个文件及 16 MiB。超时或取消后先检查已发生的结果。
   binding:
     type: native
     name: bash

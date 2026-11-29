@@ -32,6 +32,9 @@ class ReceiptAnalyzer(bt.Analyzer):
         self.equity = []
         self.orders = []
         self.trades = []
+        self.program = {}
+        if hasattr(self.strategy, "ctx") and hasattr(self.strategy, "trace_rows") and hasattr(self.strategy, "intent_rows"):
+            self.program = {"program_trace": self.strategy.trace_rows, "intents": self.strategy.intent_rows}
 
     def next(self):
         self.equity.append(
@@ -49,8 +52,7 @@ class ReceiptAnalyzer(bt.Analyzer):
         self.next()
 
     def notify_order(self, order):
-        self.orders.append(
-            {
+        receipt = {
                 "orderId": str(order.ref),
                 "status": order.getstatusname(),
                 "size": text(order.size),
@@ -60,7 +62,15 @@ class ReceiptAnalyzer(bt.Analyzer):
                 "notificationBarTime": engine_time(self.data.datetime[0]),
                 "executedTime": engine_time(order.executed.dt),
             }
-        )
+        if self.program and order.info.get("intentId"):
+            receipt["intentId"] = order.info["intentId"]
+            if order.executed.dt and order.exectype == bt.Order.Market:
+                row = self.strategy.primary_bars[len(self.data) - 1]
+                if row.get("openTime"):
+                    receipt["nativeBarTime"] = receipt["executedTime"]
+                    receipt["executedTime"] = row["openTime"]
+                    receipt["executionTimeBasis"] = "next_bar_open"
+        self.orders.append(receipt)
 
     def notify_trade(self, trade):
         if trade.isclosed:
@@ -76,19 +86,31 @@ class ReceiptAnalyzer(bt.Analyzer):
             )
 
     def get_analysis(self):
-        return {"equity": self.equity, "orders": self.orders, "trades": self.trades}
+        return {"equity": self.equity, "orders": self.orders, "trades": self.trades, **self.program}
 
 
 def main(request):
-    spec = importlib.util.spec_from_file_location(
-        "sesame_authored_strategy", request["strategy_path"]
-    )
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    strategy = getattr(module, request["class_name"])
-    if not isinstance(strategy, type) or not issubclass(strategy, bt.Strategy):
-        raise ValueError("Class must derive from backtrader.Strategy")
+    if "program" in request:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        if request.get("operation") == "step":
+            runtime = request.get("requiredRuntime")
+            if runtime:
+                import struct
+                if (sys.platform != runtime["platform"] or sys.version_info.major != 3 or sys.version_info.minor < 11
+                        or struct.calcsize("P") != 8 or importlib.metadata.version("backtrader") != runtime["library"]):
+                    raise ValueError("Online interpreter differs from the required native Backtrader runtime")
+            from program_step import step
+            return step(request)
+        from strategy_adapter import make_strategy
+        strategy = make_strategy(request)
+    else:
+        spec = importlib.util.spec_from_file_location("sesame_authored_strategy", request["strategy_path"])
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        strategy = getattr(module, request["class_name"])
+        if not isinstance(strategy, type) or not issubclass(strategy, bt.Strategy):
+            raise ValueError("Class must derive from backtrader.Strategy")
 
     rows = request["rows"]
     dates = [
@@ -213,7 +235,7 @@ def main(request):
 if __name__ == "__main__":
     output = Path(sys.argv[2])
     try:
-        result = main(json.loads(Path(sys.argv[1]).read_text()))
+        result = main(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
     # Explicit strategy exits are controlled failures, not missing receipts.
     # KeyboardInterrupt and OS termination remain unconfirmed interruptions.
     except (Exception, SystemExit) as error:
@@ -224,7 +246,7 @@ if __name__ == "__main__":
             "orders": [],
             "trades": [],
         }
-    output.write_text(json.dumps(result, allow_nan=False))
+    output.write_text(json.dumps(result, allow_nan=False, ensure_ascii=False), encoding="utf-8")
     # A written failed result is a confirmed business outcome. A nonzero process
     # exit is reserved for an interrupted runner with no confirmed receipt;
     # the host propagates those failures through the owning Run tree.

@@ -18,14 +18,61 @@ expect:
     pointer: /tools/0/inputSchema
     equals:
       type: object
+      anyOf:
+        - required: [program_ref]
+        - required: [strategy_path, class_name]
       required:
         - operation_id
         - title
         - data
-        - strategy_path
-        - class_name
         - config
       properties:
+        program_ref:
+          type: object
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: resource}
+            schemaVersion: {const: 1.0.0}
+          additionalProperties: false
+        adapter_digest:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+        program_inputs:
+          type: object
+          maxProperties: 32
+          additionalProperties:
+            type: object
+            required: [id, revision, digest, kind, schemaVersion]
+            properties:
+              id: {type: string, minLength: 1}
+              revision: {type: string, minLength: 1}
+              digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+              kind: {const: data}
+              schemaVersion: {const: 1.0.0}
+            additionalProperties: false
+        model_timeline:
+          type: object
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+          additionalProperties: false
+        event_stream:
+          type: object
+          required: [id, revision, digest, kind, schemaVersion]
+          properties:
+            id: {type: string, minLength: 1}
+            revision: {type: string, minLength: 1}
+            digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+            kind: {const: data}
+            schemaVersion: {const: 1.0.0}
+          additionalProperties: false
         operation_id:
           type: string
           description: Immutable operation key
@@ -128,9 +175,12 @@ expect:
           minimum: 1
           maximum: 600
       additionalProperties: false
+  - step: 1
+    pointer: /tools/5/name
+    equals: backtrader_program_step
   - step: 2
     pointer: /contents/0/text
     contains: |-
       ---
       name: backtrader-fixed-research
-      description: Run an authored Backtrader Strategy against frozen 
+      description: Run an authored Backtrader Strategy against frozen

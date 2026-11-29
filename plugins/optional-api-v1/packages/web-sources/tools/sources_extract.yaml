@@ -1,0 +1,91 @@
+name: sources_extract
+title: 离线提取网页或汇率文档
+description: 从冻结原文、内联文本或包内样本提取 HTML 正文与链接，或解析 exchangerate-api JSON 和 TCMB XML。大结果返回可复读的 result_ref。
+inputSchema:
+  type: object
+  properties:
+    format: {type: string, enum: [html, fx_json, fx_xml], default: html}
+    source_ref:
+      type: object
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {type: string, minLength: 1}
+      required: [id, revision, digest, kind, schemaVersion]
+      additionalProperties: false
+    content: {type: string, minLength: 1}
+    html_content: {type: string, minLength: 1}
+    json_content: {type: string, minLength: 1}
+    xml_content: {type: string, minLength: 1}
+    file_path: {type: string, minLength: 1, description: 包内样本相对路径。}
+    codes: {type: array, items: {type: string}, description: 可选的 FX 币种筛选。}
+  oneOf:
+    - required: [source_ref]
+    - required: [content]
+    - required: [html_content]
+    - required: [json_content]
+    - required: [xml_content]
+    - required: [file_path]
+  allOf:
+    - if: {required: [html_content]}
+      then: {properties: {format: {const: html}}}
+    - if: {required: [json_content]}
+      then: {required: [format], properties: {format: {const: fx_json}}}
+    - if: {required: [xml_content]}
+      then: {required: [format], properties: {format: {const: fx_xml}}}
+    - if: {required: [codes]}
+      then: {required: [format], properties: {format: {enum: [fx_json, fx_xml]}}}
+  additionalProperties: false
+outputSchema:
+  type: object
+  properties:
+    source: {type: string}
+    version: {type: string}
+    title: {type: string}
+    text: {type: string}
+    text_preview: {type: string, maxLength: 300}
+    text_length: {type: integer, minimum: 0}
+    links: {type: array, maxItems: 50, items: {type: string}}
+    meta_description: {type: string}
+    word_count: {type: integer, minimum: 0}
+    link_count: {type: integer, minimum: 0}
+    format: {enum: [exchangerate-json, tcmb-xml]}
+    total_currencies: {type: integer, minimum: 0}
+    returned_currencies: {type: integer, minimum: 0}
+    rates: {type: object}
+    currencies: {type: array}
+    source_ref: {type: object}
+    source_provenance: {type: object}
+    output_truncated: {type: boolean}
+    result_ref: {type: object}
+    result_entries:
+      type: object
+      properties:
+        structured: {const: rows.json}
+        text: {const: text.txt}
+      required: [structured]
+    result_bytes: {type: integer, minimum: 0}
+  required: [version]
+  if: {required: [output_truncated], properties: {output_truncated: {const: true}}}
+  then: {required: [result_ref, result_entries, result_bytes]}
+  else: {required: [source]}
+  additionalProperties: true
+annotations: {readOnlyHint: false}
+errors: {}
+x-sesame:
+  kind: function
+  consumers: [agent, host]
+  execution: immediate
+  effects: [resources.read, resources.publish]
+  binding: {type: native, name: sources_extract}
+  usage:
+    purpose: 从同一份原文提取可阅读的正文或可比较的汇率字段。
+    inputs: '优先用 {source_ref:ref}；内联示例 {format:"fx_json",content:json,codes:["USD","EUR"]}；包内示例 {format:"fx_xml",file_path:"sample_fx.xml"}。'
+    outputs: 小结果完整返回正文或汇率结构。超过 24 KiB 输出有界预览、output_truncated、result_ref、result_entries 和 result_bytes。rows.json 保留完整解析结果，HTML 另有 text.txt。
+    prerequisites: []
+    limitations:
+      - 内联或冻结原始内容最多 2 MiB；按来源声明编码解码后的 UTF-8 内容最多 8 MiB。冻结输入沿用最终 URL、原始 ref 和来源信息。
+      - HTML 跳过隐藏和导航等元素，只返回前 50 个去重的 HTTP(S) 链接。动态页面可能缺少可提取正文。
+      - 汇率保留提供方的基准、日期、单位及筛选范围。包内样本为历史资料。

@@ -1,8 +1,12 @@
 // Maintained here; sync-boundary-helpers.mjs copies this into independently installed plugins.
 const check = (ok, code, message) => { if (!ok) throw Object.assign(new Error(message), { code }); };
+const legacyProducer = 'sesame/financial-research';
+const legacyEvidence = legacyProducer + '#evidence', webEvidence = 'sesame/web-sources#evidence';
+const legacyId = /^financial-research-[a-f0-9-]+(?:-raw)?$/;
 
 export async function datasetSnapshot(host, references, signal) {
   const datasets = new Map(), visiting = new Set(), identities = new Map(); let bytes = 0, savedSource;
+  let legacyInstalled, archiveSource;
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
   const key = value => JSON.stringify(value, function (name, child) {
     return object(child) ? Object.fromEntries(Object.keys(child).sort().map(key => [key, child[key]])) : child;
@@ -53,12 +57,28 @@ export async function datasetSnapshot(host, references, signal) {
     if (datasets.has(id)) return;
     check(visiting.size < 32 && identities.size <= 128, 'INVALID_EVIDENCE', 'Oversized dataset provenance chain');
     visiting.add(id);
+    let readFrom = source;
+    // Old reports pin the declaration that exposed the snapshot. Keep enforcing
+    // that revision while it is installed, even if the operator disabled it.
+    if (source.providerId === legacyEvidence) {
+      legacyInstalled ??= (await host.data.sources({ providerId: legacyEvidence })).items.some(item => item.ref?.providerId === legacyEvidence);
+      if (!legacyInstalled) {
+        check(legacyId.test(id) && Object.keys(query).length === 1 && query.dataset_id === id
+          && /^sha256:[a-f0-9]{64}$/.test(source.revision) && Object.keys(source).every(k => ['providerId', 'revision', 'binding'].includes(k))
+          && (source.binding === undefined || object(source.binding) && Object.keys(source.binding).length === 0),
+          'INVALID_EVIDENCE', 'Expected a frozen legacy financial evidence reference');
+        archiveSource ??= (await host.data.sources({ providerId: webEvidence })).items.find(item => item.available !== false && item.ref?.providerId === webEvidence)?.ref;
+        check(archiveSource, 'SOURCE_UNAVAILABLE', 'The historical evidence reader is unavailable');
+        readFrom = archiveSource;
+      }
+    }
     const rows = []; let cursor, metadata;
     do {
       signal?.throwIfAborted();
-      const page = await host.data.query({ source, operation: 'query', input: query, limit: 200, ...(cursor ? { cursor } : {}) }, { signal });
+      const page = await host.data.query({ source: readFrom, operation: 'query', input: query, limit: 200, ...(cursor ? { cursor } : {}) }, { signal });
       bytes += Buffer.byteLength(JSON.stringify(page)); check(bytes <= 32 * 1024 * 1024, 'EVIDENCE_TOO_LARGE', 'Evidence exceeds 32 MiB; select narrower saved datasets');
       check(page.metadata?.id === id, 'INVALID_EVIDENCE', 'Evidence source returned another dataset');
+      if (readFrom !== source) check(page.metadata.producer_plugin_id === legacyProducer, 'INVALID_EVIDENCE', 'Historical evidence must retain its original producer');
       if (metadata) check(key(page.metadata) === key(metadata), 'INVALID_EVIDENCE', 'Evidence metadata changed during pagination');
       metadata ??= page.metadata; rows.push(...page.items); cursor = page.nextCursor;
     } while (cursor);
@@ -70,7 +90,8 @@ export async function datasetSnapshot(host, references, signal) {
       check(Array.isArray(inputs) && inputs.length === inputIds.length && new Set(inputs.map(item => item?.datasetId)).size === inputIds.length && inputs.every(item => object(item) && inputIds.includes(item.datasetId) && object(item.query)), 'INVALID_EVIDENCE', 'Source must declare one query for each saved ancestor');
       for (const input of inputs) await read({ datasetId: input.datasetId, source, query: input.query });
     } else for (const input of inputIds) await read(input);
-    const producer = external ? source.providerId.slice(0, source.providerId.lastIndexOf('#')) : metadata.producer_plugin_id;
+    const archived = source.providerId === webEvidence && legacyId.test(id) && metadata.producer_plugin_id === legacyProducer;
+    const producer = external && !archived ? source.providerId.slice(0, source.providerId.lastIndexOf('#')) : metadata.producer_plugin_id;
     datasets.set(id, { ...metadata, ...(producer ? { producer_plugin_id: producer } : {}), source: structuredClone(source), sourceQuery: structuredClone(query), rows });
     visiting.delete(id);
   }

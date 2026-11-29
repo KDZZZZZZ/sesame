@@ -1,0 +1,154 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/abu-market
+title: ABU 行情分析
+description: 从固定行情计算指标、趋势、价格结构、波动和同期收益相似性。 每项计算独立接受固定输入，保存原始证据与研究基线。
+version: 1.0.0
+license: GPL-3.0-only
+engines:
+  sesame: ">=0.2.3"
+author:
+  name: Sesame contributors; ABU reference by bbfamily / 阿布
+entry: index.js
+x-sesame:
+  catalog:
+    category: research
+    functionalCategory: analysis
+    implementationKinds:
+      - function
+    title:
+      en: ABU market analysis
+      zh: ABU 行情分析
+    summary:
+      en: Calculate indicators, trend, price structure, volatility and aligned return similarity from fixed market data.
+      zh: 从固定行情计算指标、趋势、价格结构、波动和同期收益相似性。
+    dependencies:
+      en: Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.
+      zh: 需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。
+  default_state: discoverable
+  agent_scope: all
+  prompts:
+    - instructions.md
+  skills:
+    - skills
+  resources:
+    - LICENSE
+    - PROVENANCE.md
+    - README.md
+    - scripts/runtime.mjs
+    - scripts/indicators.mjs
+    - examples/indicators.json
+    - skills/abu-market/references/indicators-method.md
+    - scripts/trend.mjs
+    - examples/trend.json
+    - skills/abu-market/references/trend-method.md
+    - scripts/price-structure.mjs
+    - examples/price-structure.json
+    - skills/abu-market/references/price-structure-method.md
+    - scripts/volatility.mjs
+    - examples/volatility.json
+    - skills/abu-market/references/volatility-method.md
+    - scripts/similarity.mjs
+    - examples/similarity.json
+    - skills/abu-market/references/similarity-method.md
+  provides: {}
+  contributions:
+    capabilities:
+      - tool/abu_indicators_analyze
+      - tool/abu_trend_analyze
+      - tool/abu_price_structure_analyze
+      - tool/abu_volatility_analyze
+      - tool/abu_similarity_analyze
+    sources: []
+    views: []
+    services: []
+    knowledge:
+      - id: instructions
+        path: instructions.md
+        kind: prompt
+        description: 从固定行情计算指标、趋势、价格结构、波动和同期收益相似性。
+      - id: skill
+        path: skills/abu-market/SKILL.md
+        kind: skill
+        description: ABU 行情分析的方法选择、输入与交接。
+      - id: readme
+        path: README.md
+        kind: reference
+        description: 工具、合成示例与 CLI 入口对照。
+      - id: provenance
+        path: PROVENANCE.md
+        kind: reference
+        description: 各算法的上游来源、固定提交与许可。
+      - id: indicators-input
+        path: examples/indicators.json
+        kind: reference
+        description: 技术指标基线的固定合成输入。
+      - id: indicators-method
+        path: skills/abu-market/references/indicators-method.md
+        kind: reference
+        description: abu_indicators_analyze 的公式、验证、数据口径与局限。
+      - id: trend-input
+        path: examples/trend.json
+        kind: reference
+        description: 趋势分析基线的固定合成输入。
+      - id: trend-method
+        path: skills/abu-market/references/trend-method.md
+        kind: reference
+        description: abu_trend_analyze 的公式、验证、数据口径与局限。
+      - id: price-structure-input
+        path: examples/price-structure.json
+        kind: reference
+        description: 价格结构基线的固定合成输入。
+      - id: price-structure-method
+        path: skills/abu-market/references/price-structure-method.md
+        kind: reference
+        description: abu_price_structure_analyze 的公式、验证、数据口径与局限。
+      - id: volatility-input
+        path: examples/volatility.json
+        kind: reference
+        description: 波动与跳空基线的固定合成输入。
+      - id: volatility-method
+        path: skills/abu-market/references/volatility-method.md
+        kind: reference
+        description: abu_volatility_analyze 的公式、验证、数据口径与局限。
+      - id: similarity-input
+        path: examples/similarity.json
+        kind: reference
+        description: 同期收益相似性基线的固定合成输入。
+      - id: similarity-method
+        path: skills/abu-market/references/similarity-method.md
+        kind: reference
+        description: abu_similarity_analyze 的公式、验证、数据口径与局限。
+    hooks: []
+    stateCollections: []
+    artifactSchemas:
+      - id: data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            format:
+              const: json-rows
+            path:
+              type: string
+              minLength: 1
+            rowCount:
+              type: integer
+              minimum: 0
+            columns:
+              type: array
+            provenance:
+              type: object
+              additionalProperties: true
+          required:
+            - format
+            - path
+            - rowCount
+            - columns
+            - provenance
+          additionalProperties: true
+    configSchema:
+      type: object
+      properties: {}
+      additionalProperties: false

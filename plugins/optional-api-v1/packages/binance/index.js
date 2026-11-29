@@ -1,20 +1,20 @@
 import { capability } from '@sesame/plugin-sdk/capabilities';
 import { createService } from './src/service.js';
+import { createBinanceV2 } from './src/execution-v2.js';
 
 const services = new Map();
+
 export function createCapabilities(host) {
   const key = host.context.storageRoot;
   const service = () => { if (!services.has(key)) services.set(key, createService(host)); return services.get(key); };
   const execution = () => service().executionFor(host);
   return [
+    ...createBinanceV2(host,service),
     capability('binance_catalog', () => service().catalog()),
     capability('binance_account', (_args, signal) => service().account.read(signal)),
-    capability('binance_order', (args, signal) => execution().order(args, signal)),
     capability('binance_order_test', (args, signal) => execution().order(args, signal, true)),
     capability('binance_order_status', (args, signal) => execution().status(args, signal)),
-    capability('binance_cancel', (args, signal) => execution().mutate('cancel', args, signal)),
-    capability('binance_amend', (args, signal) => execution().mutate('amend', args, signal)),
-    ...['identity', 'snapshot', 'prepare', 'submit', 'recover', 'command', 'cancel'].map(operation => capability(`binance_execution_${operation}`, (args, signal) => execution()[operation](args, signal))),
+    ...['identity', 'snapshot', 'prepare', 'recover', 'command'].map(operation => capability(`binance_execution_${operation}`, (args, signal) => execution()[operation](args, signal))),
     capability('market_bind', ({ binding }, signal) => service().market.bind(binding, signal)),
     capability('market_unbind', async ({ binding }) => { await service().streams.unbind(binding); service().market.unbind(binding); return { closed: true }; }),
     capability('market_searchInstruments', ({ binding, query, page }, signal) => service().market.search(binding, query, page, signal)),

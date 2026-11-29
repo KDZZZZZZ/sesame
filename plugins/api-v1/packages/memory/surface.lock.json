@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "elements": {
-    "sesame/memory:instructions#preamble": "7b8997ecba03dd5fff957bcc4377d11fd08cbac9c8400a1389ebfd1f4d86cb2c",
+    "sesame/memory:instructions#preamble": "33eae3ce70a5745cd2ef70750282fc6bc8584b69806c1f03640fb86360a08437",
     "sesame/memory:plugin.description": "afe3c1f4212c886da447f1606d0d4a5e01da921e33e1fd17f6a8f0b7a28cffe0",
-    "sesame/memory:skill/manage-memory.body": "a367c71a30a58fa9cef625c68c2dd7e66cfb715ebe2eabd974cf361dfe08ad83",
+    "sesame/memory:skill/manage-memory.body": "eb90ccc54ea065b42cad53de1ced4e02843a1d1e87b0daa6d1e9997d8ef07c77",
     "sesame/memory:skill/manage-memory.description": "7fcdbf506061e14f55cd9bd83f187df7347625deabfc994945a3a9bb1a762347",
-    "sesame/memory:skill/personal-trading-memory.body": "cd9f1c49844dd8ebf57b4eba189d3b8fc38afe7109418f4b229e2201d1bbcdef",
+    "sesame/memory:skill/personal-trading-memory.body": "47802ba4b5c7a13aaaea946b1a37024dcf04bfd498eacda81e1f6bad12334b63",
     "sesame/memory:skill/personal-trading-memory.description": "976c60b74c05a3f0f228af6bcbd3caa9a8df3bd88d027ccc3647c5ab4ee7da8c",
-    "sesame/memory:tool/memory_manage.description": "d41efb06a813f813cc574cb93e74bd2b207d96e2d52f3aa6d2270e57c755ffdd",
+    "sesame/memory:tool/memory_manage.description": "7092a683bb4a7083e565c362973e3e7e6c978505780c1d68e158d3ce50ce637d",
     "sesame/memory:tool/memory_manage.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/memory:tool/memory_manage.input": "cdc65d3f06abb888e343c4c70720ff477e399552d5f78bef00f3df2f69e5facc",
     "sesame/memory:tool/memory_manage.output": "47fb26a83800940533b7afe12bb6f9476ae7dc016f1581500f773179e73ce7a4",
@@ -15,7 +15,7 @@
     "sesame/memory:tool/memory_mark_used.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/memory:tool/memory_mark_used.input": "b149ecc599e8eb7523d193cee1dfe23aa9a17a1d49f7782a9af56da56be095e8",
     "sesame/memory:tool/memory_mark_used.output": "47fb26a83800940533b7afe12bb6f9476ae7dc016f1581500f773179e73ce7a4",
-    "sesame/memory:tool/memory_propose.description": "d5dd482c6da85601f69efb36983c2fa74b2d45f7aa1a75773d6b9ea3b6ffb2de",
+    "sesame/memory:tool/memory_propose.description": "e497dc807f9a1cebfb50c8c22dc6a7b35b3feaa6ecfe2c77e87caca150e929c5",
     "sesame/memory:tool/memory_propose.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/memory:tool/memory_propose.input": "c96e7c92ad93fddc129693e40976ecabf000732f18e9986e2320a01e5971f0ff",
     "sesame/memory:tool/memory_propose.output": "47fb26a83800940533b7afe12bb6f9476ae7dc016f1581500f773179e73ce7a4",
@@ -27,10 +27,10 @@
     "sesame/memory:tool/memory_search.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/memory:tool/memory_search.input": "1c132706f1e787d37210fc1e0076435c0890a430d70b04e490dd028830be24b2",
     "sesame/memory:tool/memory_search.output": "47fb26a83800940533b7afe12bb6f9476ae7dc016f1581500f773179e73ce7a4",
-    "sesame/memory:tool/memory_trading_context.description": "3e012b48815dbe25bcb7191169712f29c09444ac6973c1529d15e7b60fbf15f3",
+    "sesame/memory:tool/memory_trading_context.description": "25313b0bc4dee18a95d86a8621a6d1b98bdb0f901c52aa9f39a2e4f95ca8f2a6",
     "sesame/memory:tool/memory_trading_context.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
     "sesame/memory:tool/memory_trading_context.input": "3d8dc28cc27fd1be38790992fc4e12fa09233b72c9d7d6019a8643c52c0edb7e",
-    "sesame/memory:tool/memory_trading_context.output": "e88dfbcb9e8f25a77fc9f34e73bb69f321f100aec5b24cb2103f2a3642f441e4"
+    "sesame/memory:tool/memory_trading_context.output": "38ab91ee883d507f0f0bd1857c3678538db4b0ef6e4be84094eba4e6194c01bc"
   },
-  "digest": "c883a2ef93072ab4d7f00d0415a26d9a6b006b12cf72a737d1320647576374a5"
+  "digest": "f3eacebb1a4ef985eb5966bb7faf16b57cbe03c322f4f3b6c644c5f336cdf484"
 }

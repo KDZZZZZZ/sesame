@@ -133,6 +133,64 @@ class WorkerDispatch(unittest.TestCase):
             self.dispatch("order_check", {"request": {"price": 9007199254740993}})
         self.assertEqual(self.calls, [])
 
+    def test_bound_order_check_detects_account_changes_without_sending(self):
+        spec = importlib.util.spec_from_file_location('validation_fixture_guard', WORKER.with_name('execution_guard.py'))
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        scope = {**self.scope, '_guard': guard}
+        helpers = [node for node in TREE.body if isinstance(node, ast.FunctionDef) and node.name in {'check_validation_account', 'check_bound_order'}]
+        exec(compile(ast.Module(body=helpers, type_ignores=[]), str(WORKER), 'exec'), scope)
+        bound = {'expected_account': '42', 'expected_server': 'FTMO-Demo'}
+        for accounts, expected_checks in [([41], 0), ([42, 41], 1), ([42, 42], 1)]:
+            with self.subTest(accounts=accounts):
+                self.calls.clear()
+                sequence = iter(accounts)
+                self.mt5.account_info = lambda: SimpleNamespace(login=next(sequence), server='FTMO-Demo')
+                if accounts == [42, 42]:
+                    _, last_error = scope['check_bound_order']({}, bound)
+                    self.assertEqual(last_error, (4, 'tick-specific-status'))
+                else:
+                    with self.assertRaises(guard.GuardRejected) as failure:
+                        scope['check_bound_order']({}, bound)
+                    self.assertEqual(failure.exception.code, 'ACCOUNT_MISMATCH')
+                self.assertEqual([call[0] for call in self.calls], ['order_check'] * expected_checks)
+
+    def test_online_order_check_uses_queued_tick_exact_demo_and_original_expiry(self):
+        spec = importlib.util.spec_from_file_location('online_validation_guard', WORKER.with_name('execution_guard.py'))
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        now = 1792575200000
+        scope = {**self.scope, '_guard': guard, '_quote_clock': guard._quote_clock, 'time': SimpleNamespace(time_ns=lambda: now * 1000000)}
+        helpers = [node for node in TREE.body if isinstance(node, ast.FunctionDef) and node.name in {'check_validation_account', 'check_bound_order'}]
+        exec(compile(ast.Module(body=helpers, type_ignores=[]), str(WORKER), 'exec'), scope)
+        self.mt5.ACCOUNT_TRADE_MODE_DEMO = 0
+        online = {'side': 'buy', 'event_at': now - 2000, 'expires_at': now + 40000,
+                  'quote_clock_revision': 'ftmo-demo-current-tick-2026-v1', 'price_limit': '1.20'}
+        bound = {'expected_account': '42', 'expected_server': 'FTMO-Demo', 'online': online}
+        request = {'action': 1, 'type': 0, 'symbol': 'EURUSD', 'volume': 0.01, 'price': 1.05}
+        for mode, age, ask, deadline, code in [
+                (2, 0, 1.15, now + 1, 'DEMO_ACCOUNT_REQUIRED'), (0, 5001, 1.15, now + 1, 'STALE_QUOTE'),
+                (0, 0, 1.25, now + 1, 'PRICE_LIMIT'), (0, 0, 1.15, now, 'SIGNAL_EXPIRED'), (0, 0, 1.15, now + 1, None)]:
+            with self.subTest(code=code):
+                self.calls.clear()
+                self.mt5.account_info = lambda: SimpleNamespace(login=42, server='FTMO-Demo', trade_mode=mode)
+                self.responses['symbol_info_tick'] = SimpleNamespace(time_msc=now + 10800000 - age, ask=ask, bid=ask - 0.01)
+                online['expires_at'] = deadline
+                if code:
+                    with self.assertRaises(guard.GuardRejected) as failure:
+                        scope['check_bound_order'](request, bound)
+                    self.assertEqual(failure.exception.code, code)
+                    self.assertFalse(any(row[0] == 'order_check' for row in self.calls))
+                else:
+                    evidence = {}
+                    scope['check_bound_order'](request, bound, evidence)
+                    checked = [row for row in self.calls if row[0] == 'order_check']
+                    self.assertEqual(len(checked), 1)
+                    self.assertEqual(checked[0][1][0]['price'], ask)
+                    self.assertEqual(evidence['price'], ask)
+                    self.assertEqual(evidence['clock']['sourceTimeMs'], now)
+                self.assertFalse(any(row[0] == 'order_send' for row in self.calls))
+
     def test_guarded_pending_sends_unchanged_integer_price_as_double_once(self):
         spec = importlib.util.spec_from_file_location("numeric_fixture_guard", WORKER.with_name("execution_guard.py"))
         guard_module = importlib.util.module_from_spec(spec); spec.loader.exec_module(guard_module)

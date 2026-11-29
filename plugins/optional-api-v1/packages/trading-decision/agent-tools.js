@@ -1,14 +1,17 @@
 import { ROLES } from './plans.js';
 import { instance } from './state.js';
 import { records } from './records.js';
+import { accountHolders, blockedBy } from './scheduler.js';
 
 // Report the frozen workflow's capability separately from the eventual broker result.
 function executionScope(plan) {
   return { executionMode: plan.workflow?.execute === false ? 'decision_only' : 'target_execution', supportsAttachedStops: Boolean(plan.execution?.quantityRules?.supportsAttachedStops) };
 }
 
-function runScope(run) {
-  return { ...executionScope(run.plan), executionDisposition: run.executionDisposition ?? null, targetCount: run.decision?.targets?.length ?? null };
+function runScope(service, run, holders) {
+  const blocker = blockedBy(service, run, holders);
+  return { ...executionScope(run.plan), executionDisposition: run.executionDisposition ?? null, targetCount: run.decision?.targets?.length ?? null,
+    ...(blocker ? { blockedBy: blocker } : {}) };
 }
 
 export function createAgentCapabilities(host) {
@@ -24,18 +27,26 @@ export function createAgentCapabilities(host) {
     trading_decision_run: args => {
       const service = runtime(); service.ownedPlan(host, args.plan_id);
       const run = service.trigger(args.plan_id, { kind: 'manual', id: args.request_id }, host);
-      return { ...runScope(run), ...run };
+      return { ...run, ...runScope(service, run) };
     },
-    trading_decision_event: args => { const service = runtime(); service.main(host); return { runs: service.event(args.key, args.event_id, args.data ?? {}, args.observed_at, host.context.sessionId, host) }; },
+    trading_decision_event: args => {
+      const service = runtime(); service.main(host);
+      const runs = service.event(args.key, args.event_id, args.data ?? {}, args.observed_at, host.context.sessionId, host);
+      const holders = runs.some(run => run.status === 'queued') ? accountHolders(service) : undefined;
+      return { runs: runs.map(run => ({ ...run, ...runScope(service, run, holders) })) };
+    },
     trading_decision_runs: args => {
       const service = runtime(); service.main(host);
       if (args.action === 'read') {
         const run = service.authorize(host, args.run_id);
-        return { ...runScope(run), ...run };
+        return { ...run, ...runScope(service, run) };
       }
       if (args.action === 'cancel') { service.authorize(host, args.run_id); return service.cancel(args.run_id, 'Stopped by main Agent'); }
-      const rows = records(host).list('runs').filter(run => run.plan.ownerConversationId === host.context.sessionId && (!args.plan_id || run.planId === args.plan_id)).sort((a, b) => b.createdAt - a.createdAt), offset = args.offset ?? 0, limit = args.limit ?? 20;
-      return { items: rows.slice(offset, offset + limit).map(run => ({ id: run.id, planId: run.planId, status: run.status, ...runScope(run), createdAt: run.createdAt, completedAt: run.completedAt, error: run.error, report: run.report, reportPending: run.reportPending, workflow: run.workflow })), total: rows.length, nextOffset: offset + limit < rows.length ? offset + limit : null };
+      const runs = records(host).list('runs'), offset = args.offset ?? 0, limit = args.limit ?? 20;
+      const rows = runs.filter(run => run.plan.ownerConversationId === host.context.sessionId && (!args.plan_id || run.planId === args.plan_id)).sort((a, b) => b.createdAt - a.createdAt);
+      const page = rows.slice(offset, offset + limit);
+      const holders = page.some(run => run.status === 'queued') ? accountHolders(service, runs) : undefined;
+      return { items: page.map(run => ({ id: run.id, planId: run.planId, status: run.status, ...runScope(service, run, holders), createdAt: run.createdAt, completedAt: run.completedAt, error: run.error, report: run.report, reportPending: run.reportPending, reportError: run.reportError, workflow: run.workflow })), total: rows.length, nextOffset: offset + limit < rows.length ? offset + limit : null };
     },
     trading_decision_activity: args => { const run = runtime().authorize(host, args.run_id); runtime().main(host); if (!run.workflow) throw Object.assign(new Error('The workflow has no execution yet'), { code: 'NOT_STARTED' }); return host.views.open({ surface: 'run', runId: run.workflow.id }); },
     trading_decision_context: (args, signal) => runtime().context(host, args.run_id, args.section, args.offset, args.limit, signal),

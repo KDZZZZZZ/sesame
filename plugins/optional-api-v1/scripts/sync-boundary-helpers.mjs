@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 export const copies = [
   { source: 'scripts/shared/dataset-snapshot.js', targets: ['packages/trading-decision/dataset-snapshot.js', 'packages/judgment-evolution/dataset-snapshot.js'] },
-  { source: 'scripts/shared/artifact-files.js', targets: ['packages/financial-research/artifact-files.js', 'packages/web-sources/artifact-files.js'] },
-  { source: 'scripts/shared/parser.js', targets: ['packages/web-extract/parser.js', 'packages/rss-collect/parser.js', 'packages/market-data-parser/parser.js'] },
+  { source: 'scripts/shared/artifact-files.js', targets: ['packages/web-sources/artifact-files.js'] },
   { source: 'scripts/shared/workflow-mechanics.js', targets: ['packages/investment-research/src/workflow-mechanics.js', 'packages/trading-decision/workflow-mechanics.js'] },
   { source: 'scripts/shared/research-artifacts.js', targets: ['packages/investment-research/src/research-artifacts.js', 'packages/trading-decision/research-artifacts.js'] },
   { source: 'scripts/shared/investment-research-contract.js', targets: ['packages/investment-research/src/investment-research-contract.js', 'packages/trading-decision/investment-research-contract.js'] },

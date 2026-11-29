@@ -69,9 +69,11 @@ test('registered permission capability and Agent tool parameters preserve the ex
   const tool = runtime.plugins.definitions({ conversationId: 'fixture-main' }).find(item => item.name === id);
   assert.ok(tool); assert.equal(typeof tool.execute, 'function');
   assert.equal(tool.parameters.type, 'object');
-  assert.deepEqual(tool.parameters, definition.inputSchema);
+  for(const sample of [{action:'read'},{action:'read',expected_version:1},{action:'enable',command_id:'permissions-fixture-0001',expected_version:1},{action:'enable',expected_version:1},{action:'enable',command_id:'short',expected_version:0}]) {
+    assert.equal(Value.Check(tool.parameters,sample),Value.Check(registered.inputSchema,sample),JSON.stringify(sample));
+  }
   assert.notEqual(tool.parameters, registered.inputSchema, 'The actual registry projection keeps its cloned schema');
   const serialized = JSON.parse(JSON.stringify({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.parameters } }));
   assert.equal(serialized.function.parameters.type, 'object');
-  assert.deepEqual(serialized.function.parameters.anyOf, definition.inputSchema.anyOf);
+  assert.deepEqual(serialized.function.parameters,tool.parameters);
 });

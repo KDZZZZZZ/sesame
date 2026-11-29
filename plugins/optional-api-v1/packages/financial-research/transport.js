@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { SOURCE_CREDENTIAL_FIELDS } from './configuration.js';
 import { querySource } from './sources.js';
 
-const HOSTS = new Set(['www.sec.gov', 'data.sec.gov', 'financialmodelingprep.com', 'api.stlouisfed.org', 'oauth.reddit.com', 'publicreporting.cftc.gov']);
+const HOSTS = new Set(['www.sec.gov', 'data.sec.gov', 'financialmodelingprep.com']);
 const SENSITIVE = /^(?:api[_-]?key|access[_-]?token|token|authorization|password|secret)$/i;
 const fail = (condition, message, code = 'INVALID_ARGUMENT') => { if (!condition) throw Object.assign(new Error(message), { code }); };
 const hash = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;

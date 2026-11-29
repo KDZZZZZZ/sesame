@@ -47,7 +47,9 @@ test('deployment responses distinguish the checked backtest record from the live
   const f = await fixture(t), live = { id: 'mt5-deployment-deploy', version: 3, sourceRef: { providerId: 'sesame/mt5#runs', revision: f.host.context.pluginRevision } };
   assert.deepEqual((await f.call('mt5_deployment', { action: 'list' })).items[0].run_record, live);
   assert.deepEqual((await f.call('mt5_deployment', { action: 'check', pass_id: 'pass' })).run_record, { id: 'mt5-tester-pass', version: 2, sourceRef: { providerId: 'sesame/mt5#runs', revision: f.host.context.pluginRevision } });
-  for (const action of ['mount', 'stop']) assert.deepEqual((await f.call('mt5_deployment', { action, pass_id: 'pass', deployment_id: 'deploy' })).run_record, live);
+  assert.deepEqual((await f.call('mt5_deployment', { action: 'stop', deployment_id: 'deploy' })).run_record, live);
+  await assert.rejects(f.call('mt5_deployment', { action: 'mount', pass_id: 'pass' }), error =>
+    error.code === 'TRADING_ENTRY_RETIRED' && error.details.submission_attempted === false);
 });
 
 test('published tool descriptions and schemas match the report-reference tools', async t => {

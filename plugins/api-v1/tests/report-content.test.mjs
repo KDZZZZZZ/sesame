@@ -228,7 +228,15 @@ test('custom style tokens accept declared choices but refuse CSS, code, URLs and
   const html = await renderStructuredReport({}, args(undefined, { style: { custom: original } }));
   assert.match(html, /data-report-layout="unified"/);
   assert.match(html, /--report-accent:#334eac;/);
+  assert.match(html, /--chart-series-3:color-mix\(in srgb,#334eac/);
+  assert.match(html, /--report-heading:var\(--report-ui-sans/);
   assert.match(html, /--report-body-size:17px;/);
+  const compactHtml = await renderStructuredReport({}, args(content([chart({ kind: 'hbar', rows: [{ label: 'A', value: 1 }, { label: 'B', value: 2 }] })]), { style: { custom: { reason: 'Compact brief', tokens: { density: 'compact' } } } }));
+  assert.match(compactHtml, /data-report-density="compact"/);
+  assert.match(compactHtml, /--report-section-gap:32px;/);
+  const hbarConfig = JSON.parse(compactHtml.match(/<script id="sesame-module-charts" type="application\/json">([\s\S]*?)<\/script>/)[1])[0];
+  assert.equal(hbarConfig.options.height, undefined);
+  assert.equal(hbarConfig.defaultHeight, 240);
   assert.deepEqual(original, base);
   for (const tokens of [{ accent: '#334eac;}body{display:none}' }, { accent: 'url(https://example.invalid/font)' },
     { heading: 'url(evil)' }, { body_size: 13 }, { body_size: 20.5 }, { columns: 4 },

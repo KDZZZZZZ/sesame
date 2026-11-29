@@ -46,20 +46,16 @@ async function fixture(t) {
   return { host, service, config, state, input, invoke };
 }
 
-test('QMT positions are explicitly declared host services and the pure factory contains each binding', async () => {
+test('QMT preserves historical close receipts while new account writes use the unified trading service', async () => {
   const manifest = readPackageDirectory(new URL('../packages/qmt/', import.meta.url)).capabilities;
   const { validateCapabilityManifest } = await import(new URL('../../../../mt5agent/modules/plugins/capability-contract.js', import.meta.url));
   const checked = await validateCapabilityManifest(manifest);
   assert.equal(checked.valid, true, JSON.stringify(checked.diagnostics));
-  const declared = manifest.services.find(item => item.contract === 'sesame.positions/1');
-  assert.equal(declared.sourceId, 'account');
-  assert.deepEqual(declared.operations, { close: 'positions_close', readReceipt: 'positions_read_receipt' });
-  const names = createCapabilities({}).map(item => item.name);
-  for (const name of Object.values(declared.operations)) {
-    assert.ok(names.includes(name));
-    assert.deepEqual(manifest.capabilities.find(item => item.id === name).consumers, ['host']);
-  }
-  assert.deepEqual(createPositionCapabilities({}, () => { throw new Error('Factory executed service'); }).map(item => item.name), ['positions_close', 'positions_read_receipt']);
+  assert.equal(manifest.services.some(item=>item.contract==='sesame.positions/1'),false);
+  assert.ok(manifest.services.some(item=>item.contract==='sesame.execution-adapter/2'));
+  const receipt=manifest.capabilities.find(item=>item.id==='positions_read_receipt');
+  assert.deepEqual(receipt.consumers,['host']);
+  assert.equal(manifest.capabilities.some(item=>item.id==='positions_close'),false);
 });
 
 test('QMT close preserves native decimal/ID data, sellable quantity, guarded limit intent and idempotency', async t => {

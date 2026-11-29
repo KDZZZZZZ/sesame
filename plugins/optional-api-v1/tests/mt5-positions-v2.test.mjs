@@ -58,17 +58,15 @@ async function fixture(t) {
   return { host, official, state, input, invoke };
 }
 
-test('MT5 account close uses two explicit immediate host service capabilities and a pure factory', async () => {
+test('MT5 preserves historical close receipts while new account writes use the unified trading service', async () => {
   const manifest = readPackageDirectory(new URL('../packages/mt5/', import.meta.url)).capabilities;
   const { validateCapabilityManifest } = await import(new URL('../../../../mt5agent/modules/plugins/capability-contract.js', import.meta.url));
   const checked = await validateCapabilityManifest(manifest); assert.equal(checked.valid, true, JSON.stringify(checked.diagnostics));
-  const service = manifest.services.find(row => row.contract === 'sesame.positions/1');
-  assert.equal(service.sourceId, 'account');
-  const names = createCapabilities({}).map(row => row.name);
-  for (const name of Object.values(service.operations)) {
-    const declared = manifest.capabilities.find(row => row.id === name);
-    assert.ok(names.includes(name)); assert.equal(declared.execution, 'immediate'); assert.deepEqual(declared.consumers, ['host']);
-  }
+  assert.equal(manifest.services.some(item=>item.contract==='sesame.positions/1'),false);
+  assert.ok(manifest.services.some(item=>item.contract==='sesame.execution-adapter/2'));
+  const receipt=manifest.capabilities.find(item=>item.id==='positions_read_receipt');
+  assert.deepEqual(receipt.consumers,['host']);
+  assert.equal(manifest.capabilities.some(item=>item.id==='positions_close'),false);
 });
 
 test('MT5 close retains one native command, ticket precision and final-mile portfolio guard across concurrent duplicates', async t => {

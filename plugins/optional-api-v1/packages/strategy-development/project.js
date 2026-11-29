@@ -36,6 +36,7 @@ export function validationSummary(project) {
     }),
     strategy: { svlSourceRef: implementation?.sourceRef ?? null, fixedEventReplay: implementation?.replay ?? null,
       temporalCheck: implementation?.temporalCheck ?? null,
+      ...(implementation?.program ? { program: implementation.program, programCheck: implementation.programCheck ?? null } : {}),
       fixedPortfolioEvaluation: implementation?.methodCheck ?? null, nativeSelectionRef: experiment?.selectionRef ?? null,
       nativeScope: experiment?.validationScope ?? null, holdout: holdoutStatus(experiment),
       pendingMandateChecks: project.mandate.experiment.unverifiedConstraints, deploymentAuthorized: false },
@@ -49,7 +50,7 @@ function stage(project) {
   if (project.parameterTrial && project.experiment?.status === 'selected') return 'compare_single_change';
   if (project.experiment?.status === 'selected') return 'independent_confirmation';
   if (project.experiment) return 'diagnosis';
-  if (project.implementation?.nativeSourceRef) return 'native_backtest';
+  if (project.implementation?.nativeSourceRef || project.implementation?.program) return 'native_backtest';
   if (project.implementation?.sourceRef) return 'target_implementation';
   return 'strategy_design';
 }
@@ -65,7 +66,10 @@ export async function saveProject(host, project, previousRef, operationId) {
   return { projectRef, version: body.version, stage: body.stage, mandateRef: body.mandateRef,
     ...(body.researchDesign ? { researchDesign: body.researchDesign } : {}),
     ...(body.designStudy ? { designStudy: body.designStudy } : {}),
-    questions: body.mandate.questions, gaps: [...body.mandate.gaps, ...body.structure.gaps], next: nextAction(body), validation: validationSummary(body),
+    questions: body.mandate.questions, gaps: [...body.mandate.gaps, ...body.structure.gaps,
+      ...(body.programModules ?? []).filter(item => !body.implementation?.program?.modules.some(built => built.id === item.id))
+        .map(item => ({ code: 'missing_program_module', component: item.id, missing: item.entry ?? 'Python entry',
+          next: 'Bind this module to an executable function in the program manifest.' }))], next: nextAction(body), validation: validationSummary(body),
     ...(body.parameterTrial ? { parameterTrial: body.parameterTrial } : {}), ...(body.implementation ? { implementation: body.implementation } : {}),
     ...(body.experiment ? { experiment: body.experiment } : {}) };
 }
@@ -159,7 +163,11 @@ export async function planProject(host, input, signal) {
     }
   }
   const designKey = s => digest([s.mode, s.components, s.bindings, s.factors]);
-  const designChanged = !previous || designKey(previous.structure) !== designKey(structure);
+  const programModules = input.design?.program_modules ?? previous?.programModules ?? [];
+  requireThat(Array.isArray(programModules) && programModules.every(item => item && typeof item.id === 'string' && item.id.trim())
+    && new Set(programModules.map(item => item.id)).size === programModules.length, 'Planned strategy modules need distinct IDs.');
+  const designChanged = !previous || designKey(previous.structure) !== designKey(structure)
+    || canonical(programModules) !== canonical(previous.programModules ?? []);
   let parameterTrial = null;
   if (input.parameter_trial) {
     requireThat(previous && !designChanged && !mandateChanged && goal === previous.goal,
@@ -183,6 +191,7 @@ export async function planProject(host, input, signal) {
   const project = { goal, projectKey: previous?.projectKey ?? digest(['strategy-development', input.operation_id]),
     strategyIdChosen: previous?.strategyIdChosen ?? Boolean(input.design?.strategyId),
     version: previous?.version ?? 0, mandateRef, mandate, structure, implementation, parameterTrial,
+    ...(programModules.length ? { programModules } : {}),
     researchDesign: input.research_design ? { ...input.research_design, recordedFrom: input.project_ref ?? null,
       knownSelectionRef: previous?.experiment?.selectionRef ?? null, knownDesignStudyRef: previous?.designStudy?.ref ?? null } : previous?.researchDesign ?? null,
     designStudy: previous && !input.research_design && !designChanged && !mandateChanged && goal === previous.goal ? previous.designStudy ?? null : null,

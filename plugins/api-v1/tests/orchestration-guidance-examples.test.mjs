@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseWorkflow } from '../../protocol/workflow/definition.mjs';
+import { createTodoPlan, reportTodo } from '../../protocol/workflow/todos.mjs';
 
 const hostRoot = process.env.SESAME_HOST_ROOT;
 const references = new URL('../packages/orchestration/references/', import.meta.url);
@@ -49,6 +51,39 @@ integration('documented todo navigation calls validate against the same schemas 
     assert.equal(valid({...plan, steps:[{...plan.steps[0], description}]}), false);
   }
   assert.equal(valid({...plan, steps:[{...plan.steps[0], title:'x'.repeat(41)}]}), false);
+});
+
+integration('the IPS example starts both research tracks and releases the first limit order independently of strategy results', async () => {
+  const input = await example('investment-mandate.md', '完整 IPS 下的默认双轨');
+  const { tools } = readPackageDirectory(new URL('../packages/orchestration/', import.meta.url));
+  validator()(tools.find(tool => tool.name === 'workflow_plan').inputSchema, input);
+  assert.equal(input.action, 'open');
+  assert.equal(input.workflow, 'strategy.development');
+  const workflow = new URL('../../optional-api-v1/packages/strategy-development/workflows/strategy.development.yaml', import.meta.url);
+  const definition = parseWorkflow(await readFile(workflow, 'utf8'), 'sesame/strategy-development');
+  let result = createTodoPlan({ ...input, id: 'ips-example', definition });
+  const ready = () => result.view.todos.filter(todo => todo.state === 'ready').map(todo => todo.step).sort();
+  const complete = step => {
+    result = reportTodo(definition, result.plan, { step, status: 'done' });
+    assert.equal(result.ok, true, JSON.stringify(result.error));
+    assert.equal(result.violation, false);
+  };
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  assert.deepEqual(ready(), ['mandate', 'quant_prep', 'scan']);
+  complete('quant_prep');
+  complete('scan');
+  assert.deepEqual(ready(), ['mandate']);
+  complete('mandate');
+  assert.deepEqual(ready(), ['first_limit', 'quant_inputs']);
+  assert.deepEqual(result.plan.todos.find(todo => todo.step === 'quant_inputs').presets, ['market', 'factors']);
+});
+
+test('the HTML delegation example grants the published offline extractor', async () => {
+  const guide = await readFile(new URL('agent-runs.md', references), 'utf8');
+  const serialized = guide.match(/\x60(\{pluginId:"sesame\/web-sources",capabilityId:"(\w+)"\})\x60/)?.[2];
+  const { tools } = readPackageDirectory(new URL('../../optional-api-v1/packages/web-sources/', import.meta.url));
+  assert.equal(serialized, 'sources_extract');
+  assert.ok(tools.find(tool => tool.name === serialized)?.inputSchema.properties.source_ref);
 });
 
 test('report and method grants in the examples resolve to current public plugin capabilities', async () => {
@@ -98,7 +133,6 @@ integration('documented workflow and factor calls satisfy declared schemas and s
   const capability = async (name, id) => (await declaration(name)).capabilities.find(item => item.id === id).inputSchema;
   const { researchPlan } = await import('../../optional-api-v1/packages/investment-research/src/workflow.js');
   const { validateComputeInput } = await import('../../optional-api-v1/packages/auto-factor-mining/contracts.js');
-  const { tradingPlan } = await import('../../optional-api-v1/packages/trading-decision/workflow.js');
 
   const research = await example('workflow-plans.md', 'Investment Research：workflow');
   validate((await capability('investment-research', 'investment_research_analyze')).properties.workflow, research);
@@ -112,11 +146,18 @@ integration('documented workflow and factor calls satisfy declared schemas and s
   assert.equal(factor.partition, 'development');
   assert.ok(factor.formulas.length > 0);
   assert.equal(Object.hasOwn(factor, 'space'), false, 'Independent calculation does not require a search space');
+});
 
-  const trading = await example('workflow-plans.md', 'Trading Decision：plan.workflow');
-  const save = (await capability('trading-decision', 'trading_decision_plan')).oneOf.find(branch => branch.properties.action.const === 'save');
-  validate(save.properties.plan.properties.workflow, trading);
-  const normalizedTrading = tradingPlan(trading);
-  assert.equal(normalizedTrading.execute, false, 'a research example must not enable execution');
-  assert.deepEqual(normalizedTrading.reviews.map(item => item.id), ['evidence_check', 'risk_check']);
+test('the trading workflow guide names the six published tools and valid plan actions', async () => {
+  const guide = await readFile(new URL('workflow-plans.md', references), 'utf8');
+  const section = guide.split('### Active Trading：trade_plan')[1]?.split(/^## /m)[0];
+  assert.ok(section, 'the orchestration guide must include the active trading workflow');
+  const { tools } = readPackageDirectory(new URL('../../optional-api-v1/packages/active-trading/', import.meta.url));
+  const documentedTools = [...new Set(section.match(/\btrade_\w+/g))].sort();
+  assert.deepEqual(documentedTools, tools.map(tool => tool.name).sort());
+  const actions = section.matchAll(/trade_plan\(([a-z_|]+)/g);
+  const documentedActions = [...actions].flatMap(match => match[1].split('|'));
+  assert.deepEqual(documentedActions, ['create', 'validate', 'activate', 'pause', 'stop']);
+  const plan = tools.find(tool => tool.name === 'trade_plan');
+  for (const action of documentedActions) assert.ok(plan.inputSchema.oneOf.some(branch => branch.properties.action.const === action), action);
 });

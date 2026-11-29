@@ -1,6 +1,8 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { accountIdentity, mt5ConnectionRef, mt5ConnectionSignature, sourceIdentity, instrumentIdentity, mapInstrument, mapBar, mapAccountSummary, mapAccountSnapshot, mapPosition, mapOrder, mapFill, mapLedgerEntry, nativeTimeframe, sourceTime, timeKey, Revisions } from './contract-mapping.js';
 import { brokerISO, PERIODS } from './market.js';
+import { chartClock } from './chart-clock.js';
+import { executionQuote,pythonEnvelope } from './execution-evidence.js';
 
 const error = (code, message) => { throw Object.assign(new Error(message), { code }); };
 const fingerprint = input => createHash('sha256').update(JSON.stringify(input)).digest('hex');
@@ -198,6 +200,31 @@ function pollSubscription({ snapshot, read, events, intervalMs, context }) {
 }
 
 export class MT5MarketProvider extends NativeProvider {
+  async subscribeQuotes(input, context) {
+    check(!input.resumeToken,'RESUME_EXPIRED','MT5 quote polling requires a fresh snapshot after reconnect');
+    check(Array.isArray(input.instruments) && input.instruments.length>0 && input.instruments.length<=50,'INVALID_ARGUMENT','Select 1–50 bound instruments');
+    const symbols=new Set(input.instruments.map(i=>i.instrumentId));
+    check(symbols.size===input.instruments.length,'INVALID_ARGUMENT','Quote instruments must be unique');
+    const read=async()=>{
+      const from=Date.now(),quotes=[];
+      for(const instrument of input.instruments){
+        const b=this.binding(context,null,instrument);
+        const commandId='quotes_'+randomUUID();
+        const cmd=await this.mt5.official.call({server:'python',tool:'symbol_info_tick',arguments:{symbol:instrument.instrumentId},command_id:commandId},context.bindingId,context.signal);
+        const envelope=pythonEnvelope(cmd,'symbol_info_tick',commandId);
+        const q=executionQuote(envelope.result,envelope.quote_clock,{accountId:b.login,server:b.server},{receivedAt:Date.now(),requestMs:Date.now()-from});
+        this.binding(context,null,instrument);
+        const v=value=>({status:'value',value}),unknown={status:'unknown'};
+        quotes.push({id:b.sourceId+':quote:'+instrument.instrumentId,instrument,time:{basis:'utc',unixMs:q.sourceTimeMs},
+          bid:v(q.bid),ask:v(q.ask),last:Number(envelope.result.last)>0?v(String(envelope.result.last)):unknown,
+          bidSize:unknown,askSize:unknown,nativeId:unknown});
+      }
+      return {quotes,meta:{...meta(from),nativeSequence:null,coverage:'bounded_poll'}};
+    };
+    const snapshot=await read();
+    return pollSubscription({snapshot,read,intervalMs:Math.max(1000,this.mt5.options?.market?.intervalMs??1000),context,
+      events:(before,after)=>{const old=new Map(before.quotes.map(q=>[q.id,q]));const changed=after.quotes.filter(q=>fingerprint(old.get(q.id))!==fingerprint(q));return changed.length?[{type:'quotes.upsert',payload:{quotes:changed}}]:[];}});
+  }
   async catalog(context) {
     const binding = this.binding(context);
     try {
@@ -261,14 +288,18 @@ export class MT5MarketProvider extends NativeProvider {
   }
   async bars(input, context, tail = false) {
     const binding = this.binding(context, null, input.instrument), period = this.validateSpec(input.spec);
-    const range = tail ? { from: Math.max(0, Math.floor(Date.now() / 1000) - Math.max(PERIODS[period] * (input.tailLimit + 2), 7 * 86400)), to: Math.floor(Date.now() / 1000) + 86400 } : this.range(input.range, binding);
+    const clock = !tail && input.range?.from?.basis === 'utc' ? chartClock(binding.server, input.range) : null;
+    const range = tail ? { from: Math.max(0, Math.floor(Date.now() / 1000) - Math.max(PERIODS[period] * (input.tailLimit + 2), 7 * 86400)), to: Math.floor(Date.now() / 1000) + 86400 } : this.range(clock?.wallRange ?? input.range, binding);
     const limit = tail ? input.tailLimit + 1 : Math.ceil((range.to - range.from) / PERIODS[period]);
     check(Number.isSafeInteger(limit) && limit > 0 && limit <= 200000, 'RESOURCE_EXHAUSTED', 'Use a smaller native history range');
     const rows = []; let observedAt = Date.now(), freshness = 'live', warnings = [];
     try {
     await this.accountInfo(context);
-    for (let start = range.from; start < range.to; start += tail ? range.to - range.from : PERIODS[period] * 2000) {
-      const end = tail ? range.to : Math.min(range.to, start + PERIODS[period] * 2000);
+    // Terminal history is end-exclusive and omits the closed flag. One successor
+    // proves closure of the last requested bar without returning its future OHLC.
+    const readTo = clock && input.includeForming === false && PERIODS[period] < 86400 ? range.to + PERIODS[period] : range.to;
+    for (let start = range.from; start < readTo; start += tail ? readTo - range.from : PERIODS[period] * 2000) {
+      const end = tail ? readTo : Math.min(readTo, start + PERIODS[period] * 2000);
       // Native latest-N truncation omits the current bar. Read the whole bounded
       // window, then select the requested tail; a truncated response is not live evidence.
       const nativeLimit = tail ? Math.ceil((end - start) / PERIODS[period]) + 2 : 5000;
@@ -287,8 +318,22 @@ export class MT5MarketProvider extends NativeProvider {
     }
     const unique = [...new Map(rows.map(row => [timeKey(sourceTime(row.time, binding.server)), row])).values()].sort((a, b) => timeKey(sourceTime(a.time, binding.server)) - timeKey(sourceTime(b.time, binding.server)));
     const seriesId = `mt5-series-${fingerprint([binding.sourceId, input.instrument, input.spec]).slice(0, 24)}`;
-    const bars = unique.map((row, i) => mapBar(row, { ...binding, seriesId, spec: input.spec, nextOpenTime: unique[i + 1]?.time, revisions: this.revisions })).filter(row => (input.includeForming !== false || row.isClosed) && (tail || within(row.openTime, input.range)));
-    return { seriesId, instrument: input.instrument, spec: input.spec, bars: tail ? bars.slice(-input.tailLimit) : bars, coverage: this.coverage(input.range ?? { from: sourceTime(range.from, binding.server), to: sourceTime(range.to, binding.server) }, bars), _meta: { observedAt, freshness, warnings } };
+    const bars = unique.map((row, i) => mapBar(row, { ...binding, seriesId, spec: input.spec, nextOpenTime: unique[i + 1]?.time, revisions: this.revisions }))
+      .filter(row => (input.includeForming !== false || row.isClosed) && (tail || within(row.openTime, clock && row.openTime.basis === 'wall' ? clock.wallRange : input.range)))
+      .map(row => clock ? clock.utcBar(row) : row);
+    const coverage = this.coverage(input.range ?? { from: sourceTime(range.from, binding.server), to: sourceTime(range.to, binding.server) }, bars);
+    if (clock) {
+      warnings.push(clock.warning);
+      // For a contiguous intraday grid each observed closed bar proves one slot.
+      // Overnight/weekend gaps and partial or offline captures remain explicit.
+      const duration = PERIODS[period] * 1000, first = input.range.from.unixMs;
+      if (freshness === 'live' && duration < 86400000 && bars.length > 0 && bars.length * duration === input.range.to.unixMs - first
+        && bars.every((bar, i) => bar.isClosed && bar.openTime.unixMs === first + i * duration && bar.endTime.unixMs === first + (i + 1) * duration)) {
+        coverage.complete = true;
+        coverage.gaps = [];
+      }
+    }
+    return { seriesId, instrument: input.instrument, spec: input.spec, bars: tail ? bars.slice(-input.tailLimit) : bars, coverage, _meta: { observedAt, freshness, warnings } };
   }
   async queryBars(input, context) {
     this.binding(context, null, input.instrument); const from = Date.now();
@@ -402,5 +447,5 @@ export class MT5AccountProvider extends NativeProvider {
   }
 }
 
-export const marketDescriptor = { id: 'market', contract: 'sesame.market', versions: ['1.0.0'], capabilities: ['instruments.search', 'instruments.describe', 'bars.history', 'bars.subscribe'], connection: { required: false }, transportMode: 'poll', minPollIntervalMs: 1000, priceBases: ['bid'], adjustments: ['none'], sessions: ['all'] };
+export const marketDescriptor = { id: 'market', contract: 'sesame.market', versions: ['1.0.0'], capabilities: ['instruments.search', 'instruments.describe', 'bars.history', 'bars.subscribe','quotes.subscribe'], connection: { required: false }, transportMode: 'poll', minPollIntervalMs: 1000, priceBases: ['bid'], adjustments: ['none'], sessions: ['all'] };
 export const accountDescriptor = { id: 'account', contract: 'sesame.account', versions: ['1.0.0'], capabilities: ['accounts.list', 'account.snapshot', 'positions.query', 'orders.query', 'fills.query', 'history.query', 'account.subscribe'], connection: { required: false }, transportMode: 'poll', minPollIntervalMs: 2000, liveTopics: ['snapshot', 'positions', 'orders'] };

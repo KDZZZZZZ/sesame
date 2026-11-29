@@ -3,18 +3,18 @@ import { randomUUID } from 'node:crypto';
 import { canonical, digest } from '@sesame/plugin-sdk/protocol';
 import { createAdapters, check, decimal, sameAccount } from './adapters.js';
 import { withAccountLock } from './execution-lock.js';
-import { EXECUTION_CONTRACT, ADAPTER_FLOORS } from './adapter-contract.js';
+import { EXECUTION_CONTRACT, ADAPTER_FLOORS, adapterOperation } from './adapter-contract.js';
 
 export const POLICY=Object.freeze({minimumTimeframe:'5m',maxDecisionAgeMs:60000,maxQuoteAgeMs:5000,maxQuoteToSendMs:1000,maxReadMs:10000,maxPreparationMs:180000,maxReceiptWaitMs:10000,m1Verified:false});
 export function outcome(backend, receipt) {
   return receipt?.contract === EXECUTION_CONTRACT && receipt.backend === backend && ['submitted', 'cancel_requested', 'rejected', 'partially_filled', 'execution_reported', 'outcome_unknown'].includes(receipt.status)
     ? receipt.status : 'outcome_unknown';
 }
-export function createService(host,{now=Date.now,authorizeRequest,adapters=createAdapters(host,{now,authorizeRequest}),authorize,ownerConversationId}={}) {
+export function createService(host,{now=Date.now,authorizeRequest,adapters=createAdapters(host,{now,authorizeRequest}),authorize,ownerConversationId,online}={}) {
   const stored=(kind,id)=>records(host).get(kind,id,true);
   const ownerId=()=>ownerConversationId??host.context?.sessionId;
-  const main=()=>authorize ? authorize() : check(host.context?.kind==='main','FORBIDDEN','Manual trading belongs to the main user conversation');
-  const manual=()=>check(!authorize && host.context?.kind==='main','FORBIDDEN','Authorized manual preparation belongs only to the main user conversation');
+  const main=()=>online ? online.authorize() : authorize ? authorize() : check(host.context?.kind==='main','FORBIDDEN','Manual trading belongs to the main user conversation');
+  const manual=()=>online ? online.authorize() : check(!authorize && host.context?.kind==='main','FORBIDDEN','Authorized manual preparation belongs only to the main user conversation');
   const bounded=signal=>AbortSignal.any([AbortSignal.timeout(POLICY.maxReadMs),...(signal?[signal]:[])]);
   const preparing=signal=>AbortSignal.any([AbortSignal.timeout(POLICY.maxPreparationMs),...(signal?[signal]:[])]);
   const owner=record=>check(record?.conversationId===ownerId(),'FORBIDDEN','Record belongs to another conversation');
@@ -60,6 +60,7 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
       timing:{...initial?.timing,observation_request_ms:observation.captureMs,model_round_trip_ms:initial?0:began-observation.capturedAt,signal_age_at_start_ms:now()-observation.quote.sourceTimeMs}};
     record.intent={priceLimit:args.price_limit,limitPrice:args.limit_price??null,positionId:args.position_id??null,stopLoss:args.stop_loss??null,takeProfit:args.take_profit??null};
     if(authorize)record.planExecution=true;
+    if(online){record.onlineInstanceId=online.id;record.strategyEvent=online.event;record.timeframe=null;}
     records(host).transaction(()=>{records(host).put('observations',{...observation,consumedBy:record.id});save(record);});
     try {
       signal?.throwIfAborted();
@@ -117,8 +118,16 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
       try {
         main();check(args.user_authorized===true,'FORBIDDEN','Use an existing explicit user trading instruction');
         commandId(args.operation_id);
-        check(['5m','15m','30m','1h','4h','1d'].includes(args.timeframe??'5m'),'TIMEFRAME_UNSUPPORTED','Use M5 or longer. M1 is not enabled without measured model-to-execution evidence');
+        if(online)check(shortcut && args.backend==='mt5' && args.expected_demo_account && args.online_instance_id===online.id && ['market','limit'].includes(args.action),'INVALID_ARGUMENT','Online execution requires a pinned MT5 demo intent');
+        else check(['5m','15m','30m','1h','4h','1d'].includes(args.timeframe??'5m'),'TIMEFRAME_UNSUPPORTED','Use M5 or longer. M1 is not enabled without measured model-to-execution evidence');
         decimal(args.quantity);decimal(args.price_limit);
+        if(args.expected_demo_account!==undefined || args.expected_market_source!==undefined || args.strategy_as_of!==undefined || args.strategy_expires_at!==undefined) {
+          check(shortcut && args.backend==='mt5' && args.expected_demo_account && typeof args.expected_market_source==='string','INVALID_ARGUMENT','A demo test requires an exact MT5 account, broker market source and symbol');
+          check(Number.isSafeInteger(args.strategy_as_of) && Number.isSafeInteger(args.strategy_expires_at) && args.strategy_as_of<args.strategy_expires_at && args.strategy_expires_at-args.strategy_as_of<=POLICY.maxDecisionAgeMs,
+            'INVALID_ARGUMENT','A demo test requires its original decision time and bounded expiry');
+          const {declaration}=await adapterOperation(host,'mt5','submit');
+          check(declaration.inputSchema?.properties?.intent?.properties?.expected_demo_account,'PREREQUISITE_REQUIRED','Install the MT5 adapter with native demo-only dispatch');
+        }
         check(shortcut || args.backend===undefined && args.symbol===undefined,'INVALID_ARGUMENT','Choose observation_id or backend + symbol, never both');
         if(shortcut) {
           manual();source(args);
@@ -135,6 +144,7 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
       if(previous){owner(previous);check(previous.fingerprint===fingerprint,'IDEMPOTENCY_CONFLICT','Operation ID already belongs to different input');}
       let lockRecord=previous;
       if(!lockRecord) {
+        if(args.expected_demo_account && (now()<args.strategy_as_of || now()>=args.strategy_expires_at)) throw beforeSend(Object.assign(new Error('Original demo strategy decision expired before broker observation'),{code:'SIGNAL_EXPIRED'}));
         if(shortcut) {
           try {lockRecord={backend:args.backend,account:await adapters.identity(args.backend,bounded(signal))};}
           catch(error){throw beforeSend(error);}
@@ -156,7 +166,23 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
         let record=save({id:args.operation_id,fingerprint,kind:'order',backend:args.backend,account:lockRecord.account,symbol:args.symbol,conversationId:ownerId(),backendCommandId:commandId(args.operation_id),action:args.action,side:args.side,quantity:args.quantity,status:'preparing',submission_attempted:false,createdAt:began,requestStartedAt,intent:{priceLimit:args.price_limit,limitPrice:args.limit_price??null,positionId:args.position_id??null,stopLoss:args.stop_loss??null,takeProfit:args.take_profit??null}});
         try {
           signal?.throwIfAborted();uncertain(record.account,record.backend);
-          const observation=await capturePrepared(args,record.account,signal,`${record.backendCommandId}-execute-prepare`);
+          let observation;
+          if(args.expected_demo_account) {
+            check(canonical(record.account)===canonical(args.expected_demo_account),'ACCOUNT_MISMATCH','MT5 account revision differs from the demo binding');
+            const freshSnapshot=await adapters.snapshot('mt5',args.symbol,bounded(signal),online ? args.expected_demo_account : undefined);
+            check(canonical(freshSnapshot.account)===canonical(args.expected_demo_account) && freshSnapshot.accountSummary?.nativeTradeMode===0,'DEMO_ACCOUNT_REQUIRED','A native demo account is required');
+            const permissions=freshSnapshot.permissions, blocked=permissions?.blocked??[], unknown=permissions?.unknown??[];
+            if(permissions?.tradeAllowed!==true || blocked.length || unknown.length) {
+              const fields=[...blocked,...unknown].map(path=>{
+                const [source,field]=path.split('.');
+                return `${path}=${permissions[source]?.[field]??'unknown'}`;
+              });
+              throw Object.assign(new Error(`MT5 demo trading permissions did not pass${fields.length?' ('+fields.join(', ')+')':''}`),
+                {code:'TRADING_NOT_ALLOWED',details:{reason:blocked[0]??unknown[0]??'unverified_trading_permissions',permissions:permissions??null}});
+            }
+            observation=saveObservation(freshSnapshot,'mt5');
+            observation.expiresAt=Math.min(observation.expiresAt,args.strategy_expires_at);
+          } else observation=await capturePrepared(args,record.account,signal,`${record.backendCommandId}-execute-prepare`);
           record=save({...record,account:observation.account,preparation:observation.preparation,timing:{preparation_request_ms:now()-began}});
           return await executeObservation(args,signal,fingerprint,observation,record);
         } catch(error) {
@@ -170,6 +196,8 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
       return withAccountLock(host,lockRecord,async()=>{
       let record=recordFor(args.operation_id);
       if(!args.refresh || record.status==='preparing' || record.status==='rejected')return record;
+      const priorHistory=record.evidence?.historicalOutcome;
+      if(priorHistory && priorHistory.status===record.status && (priorHistory.terminal || priorHistory.status==='execution_observed'))return record;
       const current=await adapters.identity(record.backend,bounded(signal));check(sameAccount(current,record.account),'CONNECTION_CHANGED','Cannot recover against a different account/connection');
       const verifyCurrent=async()=>check(canonical(await adapters.identity(record.backend,bounded(signal)))===canonical(current),'CONNECTION_CHANGED','Configuration changed during recovery');
       if(record.kind==='cancel') {
@@ -182,12 +210,20 @@ export function createService(host,{now=Date.now,authorizeRequest,adapters=creat
       await verifyCurrent();
       const confirmed=outcome(record.backend,evidence.receipt);
       let status=record.status;
+      const history=record.backend==='mt5' && record.action==='limit' ? evidence.historicalOutcome : null;
+      const historyProves=history?.terminal || history?.status==='execution_observed';
       if(['submitting','outcome_unknown'].includes(status)) {
-        if(confirmed!=='outcome_unknown')status=confirmed;
+        if(history?.status==='outcome_unknown')status='outcome_unknown';
+        else if(history?.terminal && ['order_cancelled','order_expired','rejected','partially_filled'].includes(history.status))status=history.status;
+        else if(confirmed!=='outcome_unknown')status=confirmed;
         else if(evidence.deals?.length)status='execution_observed';
         else if(evidence.orders?.length===1)status='order_observed';
       }
-      record=save({...record,status,evidence,checkedAccount:current,checkedAt:now(),note:'A missing order/deal is not proof of rejection. Broker receipts and observed fills are distinct.'});
+      const attempted=historyProves && history.status===status ? true : online && status!=='outcome_unknown' && status!=='submitting'
+        ? evidence.receipt.submissionAttempted ?? (['execution_observed','order_observed'].includes(status) ? true : record.submission_attempted)
+        : record.submission_attempted;
+      const originalFailure=historyProves && history.status===status && record.error ? {originalSubmissionError:record.error,error:null} : {};
+      record=save({...record,...originalFailure,status,submission_attempted:attempted,evidence,checkedAccount:current,checkedAt:now(),note:'A missing order/deal is not proof of rejection. Broker receipts and observed fills are distinct.'});
       if(!['preparing','submitting','outcome_unknown'].includes(status)) {
         for(const blocker of records(host).list('legacy_blocks')) if(blocker.originalOperationId===record.id && blocker.conversationId===record.conversationId && blocker.backend===record.backend && sameAccount(blocker.account,record.account)) records(host).delete('legacy_blocks',blocker.id);
       }

@@ -5,5 +5,29 @@
     "sesame": ">=0.2.0-0"
   },
   "discover": true,
-  "exclude": []
+  "exclude": [
+    "abu-breakout",
+    "abu-exit-rules",
+    "abu-indicators",
+    "abu-ml-features",
+    "abu-model-lab",
+    "abu-moving-average",
+    "abu-parameter-search",
+    "abu-position-sizing",
+    "abu-price-structure",
+    "abu-seasonality",
+    "abu-similarity",
+    "abu-stock-screening",
+    "abu-trade-judges",
+    "abu-trade-metrics",
+    "abu-trend",
+    "abu-trend-pullback",
+    "abu-volatility",
+    "financial-research",
+    "market-data-parser",
+    "portfolio-execution",
+    "rss-collect",
+    "trading-decision",
+    "web-extract"
+  ]
 }

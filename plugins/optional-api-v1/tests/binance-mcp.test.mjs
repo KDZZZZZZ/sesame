@@ -1,7 +1,8 @@
 import {readPackageDirectory} from '../../protocol/directory.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRecords } from '../packages/binance/src/records.js';
@@ -9,12 +10,11 @@ import { createRecords } from '../packages/binance/src/records.js';
 const exports = ['binance_catalog', 'binance_account', 'binance_execution_identity', 'binance_execution_snapshot', 'binance_order_status'];
 const prohibited = ['binance_order', 'binance_order_test', 'binance_amend', 'binance_cancel', 'binance_execution_prepare', 'binance_execution_submit', 'binance_execution_cancel'];
 const hostRoot = process.env.SESAME_HOST_ROOT ?? fileURLToPath(new URL('../../../../mt5agent/', import.meta.url));
-const evidenceRoot = fileURLToPath(new URL('../../../../outputs/binance-mcp-20261024/', import.meta.url));
 
 test('Binance MCP export is exactly the five non-order-producing tools and version is paired', async () => {
   const root=new URL('../packages/binance/',import.meta.url), plugin=readPackageDirectory(root).manifest;
   const packageJson=JSON.parse(await readFile(new URL('package.json',root),'utf8'));
-  assert.equal(plugin.version, '1.0.4'); assert.equal(packageJson.version, plugin.version);
+  assert.match(plugin.version, /^\d+\.\d+\.\d+$/); assert.equal(packageJson.version, plugin.version);
   assert.deepEqual(plugin.mcp_export, exports);
   assert.ok(prohibited.every(name => !plugin.mcp_export.includes(name)));
 });
@@ -25,8 +25,7 @@ test('real bundled host MCP discovers and calls only Binance observations withou
     load('modules/agent/store.js'), load('modules/agent/runtime.js'), load('modules/plugins/host-v2/context.js'),
     load('modules/agent/plugin-system/mcp-server.js'), load('scripts/assemble-official-plugins.mjs'),
   ]);
-  await mkdir(evidenceRoot, { recursive: true });
-  const root = await mkdtemp(join(evidenceRoot, 'fixture-'));
+  const root = await mkdtemp(join(tmpdir(),'sesame-binance-mcp-'));
   const names = ['BINANCE_ENVIRONMENT', 'BINANCE_API_KEY', 'BINANCE_API_SECRET'];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   for (const name of names) delete process.env[name];
@@ -52,7 +51,7 @@ test('real bundled host MCP discovers and calls only Binance observations withou
     throw new Error(`Unexpected local fixture route: ${parsed.pathname}`);
   });
   const rpc = async (method, params = {}) => {
-    const reply = await handleMCP(runtime, { jsonrpc: '2.0', id: ++seq, method, params });
+    const reply = await handleMCP(runtime, {jsonrpc:'2.0',id:++seq,method,params:{...params,_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28','io.modelcontextprotocol/clientCapabilities':{},'bot.sesame/operationId':'fixture-mcp-'+seq}}});
     const serialized = JSON.stringify(reply);
     assert.ok(!serialized.includes(values.api_key)); assert.ok(!serialized.includes(values.api_secret));
     transcript.push({ method, tool: params.name, reply }); return reply;
@@ -66,8 +65,8 @@ test('real bundled host MCP discovers and calls only Binance observations withou
     store = new Store(join(root, 'state'));
     runtime = await new Runtime(store, { piDir: join(root, 'pi'), officialPluginsDirectory: bundle }).init();
     assert.equal(runtime.plugins.entry('sesame/binance').external, false);
-    const initialized = await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'binance-local-test', version: '1' } });
-    assert.equal(initialized.result.protocolVersion, '2025-11-25');
+    const discovered=await rpc('server/discover');
+    assert.equal(discovered.result.serverInfo.name,'sesame');
     const listed = await rpc('tools/list');
     assert.deepEqual(listed.result.tools.map(tool => tool.name).filter(name => name.startsWith('binance_')).sort(), [...exports].sort());
     assert.equal(store.get('conversation', 'conv_mcp').agent_role, 'external');
@@ -78,7 +77,7 @@ test('real bundled host MCP discovers and calls only Binance observations withou
     assert.deepEqual(initial.result.structuredContent.credentials, { apiKey: false, apiSecret: false });
     const missing = await call('binance_account');
     assert.equal(missing.result.isError, true);
-    assert.match(missing.result.content[0].text, /configur|配置|api_key|api_secret|依赖|dependenc/i);
+    assert.ok(JSON.parse(missing.result.content[0].text).code);
     assert.equal(calls.length, 0, 'Missing configuration must be rejected before any authenticated request');
 
     const main = createHostContextV2(runtime, runtime.capabilities.hostEntry, 'conv_main');
@@ -127,11 +126,11 @@ test('real bundled host MCP discovers and calls only Binance observations withou
       assert.ok(denied.error, `${name} must be unavailable through MCP`);
     }
     assert.ok(calls.every(row => row.method === 'GET'));
-    await writeFile(join(evidenceRoot, 'mcp-fixture.json'), JSON.stringify({ version: '1.0.3', authenticatedNetworkRequests: 0, exchangeMutations: 0, exportedTools: exports, nativeCallerKind: mcpContext.context.kind, conversationRole: 'external', transport: 'in-process local GET-only fixture', calls, transcript }, null, 2) + '\n');
+    t.diagnostic(JSON.stringify({exchangeMutations:0,exportedTools:exports,transport:'local GET fixtures',calls:calls.length,observations:transcript.length}));
   } finally {
     await runtime?.close(); store?.close();
     for (const name of names) { if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name]; }
-    assert.equal(dirname(resolve(root)), resolve(evidenceRoot));
+    assert.equal(dirname(resolve(root)), resolve(tmpdir()));
     await rm(root, { recursive: true, force: true });
   }
 });

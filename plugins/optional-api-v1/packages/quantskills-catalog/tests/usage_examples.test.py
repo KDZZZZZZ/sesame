@@ -12,9 +12,9 @@ SPEC.loader.exec_module(SERVER)
 class UsageExamplesTest(unittest.TestCase):
     def test_distinct_existing_result_routes_use_real_non_retired_packages(self):
         expected = {
-            "trade-results": "sesame/abu-trade-metrics",
-            "parameter-evidence": "sesame/abu-parameter-search",
-            "series-similarity": "sesame/abu-similarity",
+            "trade-results": "sesame/abu-risk-eval",
+            "parameter-evidence": "sesame/abu-risk-eval",
+            "series-similarity": "sesame/abu-market",
         }
         for need, plugin_id in expected.items():
             result = SERVER.handle_recommend({"need": need})

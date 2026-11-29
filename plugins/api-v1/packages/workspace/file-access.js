@@ -1,7 +1,6 @@
 import { promises as fs, constants } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
-import { homedir } from 'node:os';
 
 export const digest = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
 export const inside = (root, path) => { const rel = relative(root, path); return rel === '' || rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel); };
@@ -10,30 +9,54 @@ class ApiError extends Error { constructor(status, code, message) { super(messag
 const READ_BYTES = 256 * 1024, IMPORT_BYTES = 8 * 1024 * 1024, SCAN_ENTRIES = 10000;
 const integer = (value, fallback, min, max, label) => { const result = value ?? fallback; requireValue(Number.isSafeInteger(result) && result >= min && result <= max, label + ' is out of range'); return result; };
 const denied = () => new ApiError(403, 'external_file_forbidden', 'Path belongs to application control data, another task, credentials or a system device');
+const pendingMutations = new Map();
+
+function checkAbsolutePath(input) {
+  requireValue(typeof input === 'string' && input.length > 0 && input.length <= 4096 && !input.includes('\0') && isAbsolute(input), 'An explicit absolute file path is required');
+  if (process.platform !== 'win32') return;
+  const path = input.replaceAll('/', '\\');
+  requireValue(/^(?:[a-z]:\\|\\\\[^\\]+\\[^\\]+)/i.test(path), 'A fully qualified absolute Windows path is required');
+  const parts = path.replace(/^[a-z]:/i, '').split('\\');
+  const invalid = /^\\\\[?.]\\/.test(path) || /^\\\\[^\\]+\\(?:pipe|mailslot)(?:\\|$)/i.test(path) ||
+    parts.some(part => part.includes(':') || /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³]) *(?:\.|$)/i.test(part) ||
+      (part !== '.' && part !== '..' && /[. ]$/.test(part)));
+  requireValue(!invalid, 'Windows device paths, alternate streams and ambiguous path components are not allowed');
+}
+
+async function policyRoots(roots, { granted = false } = {}) {
+  const names = await Promise.all(roots.map(async root => {
+    const path = resolve(root);
+    if (granted) {
+      // A host-owned allowlist entry cannot confer access to a different
+      // directory when the entry itself has been replaced with a link.
+      try { if ((await fs.lstat(path)).isSymbolicLink()) return []; }
+      catch (error) { return error.code === 'ENOENT' ? [path] : []; }
+    }
+    return [path, await fs.realpath(path).catch(() => path)];
+  }));
+  return names.flat();
+}
 
 /** Plugin-owned file mechanics; the host supplies immutable path policy, not an old file facade. */
 export class FileAccess {
-  constructor(context) {
+  constructor(context, { workspaceOnly = false } = {}) {
     this.context = context;
+    this.workspaceOnly = workspaceOnly;
     const policy = context.filePolicy;
     requireValue(policy && ['protectedRoots', 'readRoots', 'writeRoots'].every(key => Array.isArray(policy[key]) && policy[key].every(isAbsolute)), 'Host file policy is required');
     this.policy = policy;
   }
 
   async assertPath(input, { create = false, write = false } = {}) {
-    requireValue(typeof input === 'string' && input.length > 0 && input.length <= 4096 && !input.includes('\0'), 'An explicit absolute file path is required');
-    const expanded = input === '~' ? homedir() : input.startsWith('~/') ? join(homedir(), input.slice(2)) : input;
-    requireValue(isAbsolute(expanded), 'External file operations require an absolute path');
-    if (process.platform === 'win32') requireValue(!/^\\\\[?.]\\/.test(expanded) && !expanded.replace(/^[a-z]:/i, '').includes(':'), 'Windows device paths and alternate streams are not allowed');
-    const requested = resolve(expanded);
+    checkAbsolutePath(input);
+    const requested = resolve(input);
     const protectedPath = async path => {
       const normalized = path.replaceAll('\\', '/').toLowerCase();
       if (/^\/(?:proc|sys|dev)(?:\/|$)/.test(normalized)) return true;
-      const canonical = async roots => [...roots.map(root => resolve(root)), ...await Promise.all(roots.map(root => fs.realpath(root).catch(() => resolve(root))))];
-      const protectedRoots = await canonical(this.policy.protectedRoots);
+      const protectedRoots = await policyRoots(this.policy.protectedRoots);
       if (write && protectedRoots.some(root => inside(path, root))) return true;
       if (!protectedRoots.some(root => inside(root, path))) return false;
-      const allowed = await canonical(write ? this.policy.writeRoots : this.policy.readRoots);
+      const allowed = await policyRoots(write ? this.policy.writeRoots : this.policy.readRoots, { granted: true });
       return !allowed.some(root => inside(root, path));
     };
     if (await protectedPath(requested)) throw denied();
@@ -49,6 +72,10 @@ export class FileAccess {
         }
       }
     } catch (error) { throw this.fileError(error); }
+    if (this.workspaceOnly) {
+      const root = this.context.workspaceRoot;
+      requireValue(root && (await fs.lstat(root)).isDirectory() && inside(await fs.realpath(root), path), 'Path or symlink cannot escape the current workspace', 403, 'workspace_path_forbidden');
+    }
     if (await protectedPath(path)) throw denied();
     return path;
   }
@@ -165,18 +192,89 @@ export class FileAccess {
     return { path, query: args.query, items: items.slice(offset, offset + limit), next_offset: offset + limit < items.length ? offset + limit : null, scanned: visited, scan_truncated: truncated, read_only: true };
   }
 
-  async write(args,signal) {
-    signal?.throwIfAborted();requireValue(typeof args.content==='string'&&['utf8','base64'].includes(args.encoding??'utf8'),'content/encoding 无效');
-    if(args.encoding==='base64')requireValue(/^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(args.content),'base64 无效');
-    const bytes=Buffer.from(args.content,args.encoding??'utf8');requireValue(bytes.length<=IMPORT_BYTES,'写入超过 8 MiB',413,'external_file_too_large');
-    const path=await this.assertPath(args.path,{create:true,write:true});const exists=await fs.lstat(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
-    requireValue(!exists||(exists.isFile()&&exists.nlink===1),'目标必须是普通文件');requireValue(!exists||args.overwrite===true,'目标已存在，需明确 overwrite',409,'external_file_exists');
-    if(args.expected_sha256){requireValue(exists,'没有可匹配的现有文件',409,'external_file_changed');await this.expected(path,args.expected_sha256,signal);}
-    const temporary=join(dirname(path),'.sesame-write-'+randomUUID());
-    try{await fs.writeFile(temporary,bytes,{flag:'wx',mode:exists?exists.mode&0o777:0o600});signal?.throwIfAborted();if(args.expected_sha256)await this.expected(path,args.expected_sha256,signal);if(exists)await fs.rename(temporary,path);else{await fs.link(temporary,path);await fs.unlink(temporary);}return{path,size:bytes.length,sha256:digest(bytes),execution:'host'};}finally{await fs.unlink(temporary).catch(e=>{if(e.code!=='ENOENT')throw e});}
+  async confirmWritePath(path) {
+    const checked = await this.assertPath(path, { create: true, write: true });
+    requireValue(relative(path, checked) === '', '文件路径已变化，请重试', 409, 'external_file_changed');
+  }
+
+  async mutate(paths, signal, action) {
+    // Reserve every affected path before waiting so a digest check and commit
+    // cannot interleave with another workspace write, move or removal.
+    const keys = paths.map(path => process.platform === 'win32' ? path.toLowerCase() : path);
+    const operation = Promise.all(keys.map(key => pendingMutations.get(key))).then(async () => {
+      signal?.throwIfAborted();
+      await Promise.all(paths.map(path => this.confirmWritePath(path)));
+      return action();
+    });
+    const settled = operation.catch(() => {});
+    for (const key of keys) pendingMutations.set(key, settled);
+    try { return await operation; }
+    finally { for (const key of keys) if (pendingMutations.get(key) === settled) pendingMutations.delete(key); }
+  }
+
+  async write(args, signal) {
+    signal?.throwIfAborted();
+    const encoding = args.encoding ?? 'utf8';
+    requireValue(typeof args.content === 'string' && ['utf8', 'base64'].includes(encoding), 'content/encoding 无效');
+    if (encoding === 'base64') requireValue(/^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(args.content), 'base64 无效');
+    const bytes = Buffer.from(args.content, encoding);
+    requireValue(bytes.length <= IMPORT_BYTES, '写入超过 8 MiB', 413, 'external_file_too_large');
+    const path = await this.assertPath(args.path, { create: true, write: true });
+    return this.mutate([path], signal, async () => {
+      const exists = await fs.lstat(path).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
+      requireValue(!exists || (exists.isFile() && exists.nlink === 1), '目标必须是普通文件');
+      requireValue(!exists || args.overwrite === true, '目标已存在，需明确 overwrite', 409, 'external_file_exists');
+      if (args.expected_sha256 !== undefined) {
+        requireValue(exists, '没有可匹配的现有文件', 409, 'external_file_changed');
+        await this.expected(path, args.expected_sha256, signal);
+      }
+      const temporary = join(dirname(path), '.sesame-write-' + randomUUID());
+      const handle = await fs.open(temporary, 'wx', exists ? exists.mode & 0o777 : 0o600);
+      try {
+        try { await handle.writeFile(bytes); } finally { await handle.close(); }
+        await this.confirmWritePath(path);
+        if (args.expected_sha256 !== undefined) await this.expected(path, args.expected_sha256, signal);
+        signal?.throwIfAborted();
+        if (exists) await fs.rename(temporary, path);
+        else await fs.link(temporary, path);
+        return { path, size: bytes.length, sha256: digest(bytes), execution: 'host' };
+      } finally { await fs.unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
+    });
   }
   async expected(path,hash,signal){requireValue(typeof hash==='string'&&/^(?:sha256:)?[a-f0-9]{64}$/i.test(hash),'expected_sha256 无效');const bytes=await this.bytes(path,{whole:true,signal});requireValue(digest(bytes.bytes).toLowerCase()==='sha256:'+hash.replace(/^sha256:/i,'').toLowerCase(),'文件摘要已变化',409,'external_file_changed');}
   async mkdir(args,signal){signal?.throwIfAborted();const path=await this.assertPath(args.path,{create:true,write:true});await fs.mkdir(path,{recursive:true});return{path,execution:'host'};}
-  async move(args,signal){signal?.throwIfAborted();const path=await this.assertPath(args.path,{write:true}),destination=await this.assertPath(args.destination,{create:true,write:true}),stat=await fs.lstat(path);requireValue(stat.isFile()&&stat.nlink===1,'move 只支持普通文件');await fs.link(path,destination).catch(e=>{if(e.code==='EEXIST')throw new ApiError(409,'external_file_exists','目标已存在，未覆盖');throw e});try{signal?.throwIfAborted();await fs.unlink(path)}catch(e){await fs.unlink(destination);throw e}return{path,destination,execution:'host'};}
-  async remove(args,signal){signal?.throwIfAborted();const path=await this.assertPath(args.path,{write:true}),stat=await fs.lstat(path);requireValue((stat.isFile()&&stat.nlink===1)||stat.isDirectory(),'remove 只支持普通文件/空目录');if(args.expected_sha256){requireValue(stat.isFile(),'目录不支持文件摘要');await this.expected(path,args.expected_sha256,signal);}signal?.throwIfAborted();if(stat.isDirectory())await fs.rmdir(path);else await fs.unlink(path);return{path,removed:true,execution:'host'};}
+  async move(args, signal) {
+    signal?.throwIfAborted();
+    const path = await this.assertPath(args.path, { write: true });
+    const destination = await this.assertPath(args.destination, { create: true, write: true });
+    return this.mutate([path, destination], signal, async () => {
+      const stat = await fs.lstat(path);
+      requireValue(stat.isFile() && stat.nlink === 1, 'move 只支持普通文件');
+      try { await fs.link(path, destination); }
+      catch (error) {
+        if (error.code === 'EEXIST') throw new ApiError(409, 'external_file_exists', '目标已存在，未覆盖');
+        throw error;
+      }
+      try { signal?.throwIfAborted(); await fs.unlink(path); }
+      catch (error) { await fs.unlink(destination); throw error; }
+      return { path, destination, execution: 'host' };
+    });
+  }
+
+  async remove(args, signal) {
+    signal?.throwIfAborted();
+    const path = await this.assertPath(args.path, { write: true });
+    return this.mutate([path], signal, async () => {
+      const stat = await fs.lstat(path);
+      requireValue((stat.isFile() && stat.nlink === 1) || stat.isDirectory(), 'remove 只支持普通文件/空目录');
+      if (args.expected_sha256 !== undefined) {
+        requireValue(stat.isFile(), '目录不支持文件摘要');
+        await this.expected(path, args.expected_sha256, signal);
+      }
+      signal?.throwIfAborted();
+      if (stat.isDirectory()) await fs.rmdir(path);
+      else await fs.unlink(path);
+      return { path, removed: true, execution: 'host' };
+    });
+  }
 }

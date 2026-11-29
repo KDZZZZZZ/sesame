@@ -6,6 +6,7 @@ import { runExperiments } from './experiments.js';
 import { reservePartition } from './partition-history.js';
 import { collectRefs, requireThat } from './records.js';
 import { fixedTrialExperiment } from './revision-trial.js';
+import { behaviorDigest } from './program.js';
 
 function protocolFor(mandate, input) {
   const terms = mandate.experiment;
@@ -34,7 +35,7 @@ export async function testProject(host, input, signal, execution) {
   let requested = input.experiment;
   if (requested.planned_trial) {
     const trial = project.parameterTrial;
-    requireThat(trial && project.implementation?.nativeHash === trial.baselineNativeHash, 'Open the registered parameter trial with its original implementation.');
+    requireThat(trial && behaviorDigest(project.implementation) === trial.baselineNativeHash, 'Open the registered parameter trial with its original implementation.');
     requested = fixedTrialExperiment(await loadProject(host, trial.baselineRef), trial, requested.python_path);
   } else if (project.parameterTrial && !requested.selection_ref) {
     requireThat(false, 'Run the registered change using planned_trial true, or start another experiment from its baseline.');
@@ -45,18 +46,20 @@ export async function testProject(host, input, signal, execution) {
   let protocol = project.protocol, args = requested, holdoutDigest;
   if (requested.backend === 'backtrader') {
     requireThat(!project.mandate.conflicts.length, 'Resolve conflicting mandate terms before selecting parameters.');
-    requireThat(project.implementation?.nativeSourceRef, 'Use strategy_development_build with the authored native_source_path first.');
+    const program = project.implementation?.program;
+    requireThat(program || project.implementation?.nativeSourceRef, 'Use strategy_development_build to freeze the program manifest or an authored native source first.');
     if (confirmation) {
       requireThat(project.experiment?.selectionRef && canonical(requested.selection_ref) === canonical(project.experiment.selectionRef),
         'Confirm the exact development selection for this project revision.');
     } else {
-      if (project.implementation.nativeTemplate === 'forecast_buffer') {
+      if (!program && project.implementation.nativeTemplate === 'forecast_buffer') {
         requireThat((requested.class_name ?? 'ForecastBufferStrategy') === 'ForecastBufferStrategy'
           && requested.config?.feed?.timeframe === 'days' && requested.config.feed.compression === 1,
           'The forecast_buffer template uses a single daily stock-like feed and ForecastBufferStrategy.');
         requested = { ...requested, class_name: 'ForecastBufferStrategy' };
       }
-      requireThat(requested.class_name, 'Supply the class_name defined in the frozen Backtrader file.');
+      requireThat(program ? !requested.class_name : requested.class_name,
+        program ? 'The fixed program already declares its callback entry.' : 'Supply the class_name defined in the frozen Backtrader file.');
       requireThat(!project.structure.factorResolutions.some(item => item.status !== 'reuse'),
         'Resolve the declared factor uses before evaluating this candidate. See the project component gaps.');
       const factorRefs = new Set(collectRefs(project.structure.factors).map(ref => canonical(ref)));
@@ -65,8 +68,9 @@ export async function testProject(host, input, signal, execution) {
       protocol = protocolFor(project.mandate, requested);
       const developmentDigest = await dataIdentity(host, requested.development);
       requireThat(!used.some(item => item.digest === developmentDigest), 'This project already inspected that partition as a holdout.');
-      args = { ...protocol, title: requested.title ?? project.structure.strategyId, source_digest: project.implementation.nativeHash,
-        strategy_path: await nativePath(host, project.implementation.nativeSourceRef, signal) };
+      args = { ...protocol, title: requested.title ?? project.structure.strategyId, ...(program
+        ? { program_ref: program.ref, adapter_digest: program.adapterDigest, source_digest: program.digest }
+        : { source_digest: project.implementation.nativeHash, strategy_path: await nativePath(host, project.implementation.nativeSourceRef, signal) }) };
     }
     if (requested.holdout) {
       holdoutDigest = await dataIdentity(host, requested.holdout);
@@ -79,7 +83,8 @@ export async function testProject(host, input, signal, execution) {
   const consumedHoldouts = run.holdout?.partition && holdoutDigest && !used.some(item => item.digest === holdoutDigest)
     ? [...used, { ref: requested.holdout, digest: holdoutDigest, first: run.holdout.partition.first, last: run.holdout.partition.last,
       operationId: key, selectionRef: run.selectionRef }] : used;
-  const result = { ...run, validationScope: requested.backend === 'backtrader' ? (project.implementation.nativeTemplate ? 'backtrader_research_template' : 'authored_backtrader_python') : 'target_pending',
+  const result = { ...run, validationScope: requested.backend !== 'backtrader' ? 'target_pending' : project.implementation.program
+    ? 'strategy_program_backtrader' : project.implementation.nativeTemplate ? 'backtrader_research_template' : 'authored_backtrader_python',
     unverifiedMandateConstraints: project.mandate.experiment.unverifiedConstraints };
   const snapshot = { ...project, experiment: result, protocol, consumedHoldouts };
   const snapshotKey = ['incomplete', 'blocked'].includes(result.status) ? key + ':progress:' + digest(result) : key;

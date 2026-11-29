@@ -94,3 +94,9 @@ const result = await compare({ baseline: a.projectRef, candidate: b.projectRef }
 这里的 plan、backtest、compare 分别代表上表对应的公共入口。开发数据、固定源码、原基线已选参数、资金和费率沿用同一组。interventionOutcome 给出所预测指标的方向和委托目标的实际变化。用 read 的 diagnostics.tradePath 查看成交额、佣金、初始资本口径的换手、逐笔 MAE/MFE 的可观测下界及覆盖。trade_page 可翻页读取细节。
 
 方法按当前问题读取。调用 strategy_development_method({}) 发现全部方法，传 method 取得正文。例如 hypothesis-design 用竞争解释设计测试，strategy-revision 从实测证据选一个改法。[研究假设](references/hypothesis-design.md) · [组件设计](references/design-and-build.md) · [因子用法](references/factor-integration.md) · [增量对照](references/incremental-evaluation.md) · [稳健性](references/robustness-analysis.md) · [从诊断到修订](references/strategy-revision.md)
+
+## 策略的消息输入
+
+离线验证可使用 `sesame/news-stream#news_query` 的 `backtest` 操作。把返回的 `dataRef` 绑定为 Backtrader 的语义输入，保留 `windowRef` 供复盘核对。策略只会在本地已收到某次修订的时点读到它。
+
+上线时，在 `sesame/active-trading#trade_plan` 的 `news_inputs` 中按固定程序的模型节点名配置频道版本、回看窗口、表示方式和字节预算。模型输入须完整容纳本次窗口内允许使用的不同修订。超预算时，`strategy-authoring` 返回 `MODEL_INPUT_BUDGET` 和未能容纳的修订引用。可以缩短窗口或细化筛选后重新评估。调度、确认消费和失败恢复均由运行中的交易计划负责。

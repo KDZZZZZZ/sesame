@@ -298,5 +298,13 @@ test('manifest, executable schemas and documented scope agree',async()=>{
   const shape=declared.capabilities.find(cap=>cap.id==='manual_trade_execute').inputSchema;
   assert.equal(Value.Check(shape,{operation_id:'one',observation_id:'fixture',user_authorized:true,action:'market',side:'buy',quantity:'0.1',price_limit:'100'}),true);
   assert.equal(Value.Check(shape,{operation_id:'one',observation_id:'fixture',user_authorized:true,action:'market',side:'buy',quantity:'0.1',price_limit:'100',timeframe:'1m'}),false);
-  for(const backend of ['mt5','qmt']){const m=readPackageDirectory(new URL(`../packages/${backend}/`, import.meta.url)).manifest;assert.ok(m.resources.includes('TRADING.md'));const doc=await readFile(new URL(`../packages/${backend}/TRADING.md`,import.meta.url),'utf8');assert.match(doc,/execution_guard/);assert.match(doc,/unknown/);}
+  for (const backend of ['mt5', 'qmt']) {
+    const directory = new URL(`../packages/${backend}/`, import.meta.url);
+    assert.ok(readPackageDirectory(directory).manifest.resources.includes('TRADING.md'));
+    const guide = await readFile(new URL('TRADING.md', directory), 'utf8');
+    for (const route of ['sesame/active-trading', 'sesame.execution-adapter/2', 'trade_plan', 'trade_event', 'trade_status']) {
+      assert.ok(guide.includes(route), `${backend} guide must identify ${route}`);
+    }
+    assert.match(guide, /reconcile.*uncertain|uncertain.*reconcile/i);
+  }
 });

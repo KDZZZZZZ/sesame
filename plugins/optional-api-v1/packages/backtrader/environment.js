@@ -56,10 +56,9 @@ async function inspect(host, python, signal) {
     await rm(path, { force: true });
   }
 }
-export async function selected(host, signal) {
-  let value;
+export async function readSelection(host) {
   try {
-    value = json(
+    return json(
       await readFile(join(host.context.storageRoot, "selection.json")),
     );
   } catch (e) {
@@ -70,6 +69,9 @@ export async function selected(host, signal) {
     );
     throw e;
   }
+}
+export async function selected(host, signal) {
+  const value = await readSelection(host);
   return { ...value, ...(await inspect(host, value.python, signal)) };
 }
 export async function environment(host, args, signal) {

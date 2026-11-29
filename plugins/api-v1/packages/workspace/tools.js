@@ -1,5 +1,5 @@
 import { dirname, isAbsolute, resolve } from 'node:path';
-import { stat, realpath } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { FileAccess, digest, inside, requireValue as check } from './file-access.js';
 
 const queues = new Map(), MAX_BYTES = 50000, MAX_LINES = 2000;
@@ -28,17 +28,19 @@ function mime(bytes) {
 }
 export function workspacePath(host, name) {
   const root = host.context.workspaceRoot;
-  check(root && typeof name === 'string', 'An active workspace and file path are required');
+  check(root && typeof name === 'string' && name.length > 0, 'An active workspace and file path are required');
+  check(!isAbsolute(name) && !(process.platform === 'win32' && /^[a-z]:/i.test(name)), 'A relative path inside the current workspace is required');
   const path = resolve(root, name);
   check(inside(root, path), 'Path must stay inside the current workspace');
   return path;
 }
-async function checkedWorkspacePath(host, files, path) {
-  const checked = await files.assertPath(path, { create: true, write: true });
-  check(inside(await realpath(host.context.workspaceRoot), checked), 'Workspace symlink cannot escape the current workspace');
-  return checked;
+export function readLocation(host, name) {
+  const absolute = typeof name === 'string' && isAbsolute(name);
+  return {
+    files: new FileAccess(host.context, { workspaceOnly: !absolute }),
+    path: absolute ? name : workspacePath(host, name),
+  };
 }
-
 function boundedOutput(value = {}) {
   if (typeof value.output !== 'string') return value;
   const bytes = Buffer.from(value.output);
@@ -75,11 +77,13 @@ export async function executeProcess(host, files, input, signal) {
 }
 
 export function createCapabilities(host) {
-  const files = new FileAccess(host.context);
+  const files = new FileAccess(host.context, { workspaceOnly: true });
   return [
     { name: 'read', execute: async (args, signal) => {
-      const path = isAbsolute(args.path) ? args.path : workspacePath(host, args.path);
-      const result = await files.bytes(path, { whole: true, signal }), bytes = result.bytes, mediaType = mime(bytes);
+      const { files: source, path } = readLocation(host, args.path);
+      if (args.mode === 'bytes') return source.read({ path, offset: args.byte_offset, limit: args.byte_limit, encoding: args.encoding }, signal);
+      check(args.mode === undefined || args.mode === 'lines', 'read mode must be lines or bytes');
+      const result = await source.bytes(path, { whole: true, signal }), bytes = result.bytes, mediaType = mime(bytes);
       if (mediaType) return { path: result.path, mediaType, encoding: 'base64', data: bytes.toString('base64'), bytes: bytes.length, digest: digest(bytes) };
       const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes), lines = text.split('\n'), start = (args.offset ?? 1) - 1;
       check(start <= lines.length, 'offset is beyond the end of the file');
@@ -93,26 +97,38 @@ export function createCapabilities(host) {
     } },
     { name: 'write', execute: (args, signal) => {
       const path = workspacePath(host, args.path);
-      return serial(path, async () => {
-        const checked = await checkedWorkspacePath(host, files, path);
+      return serial(host.context.workspaceRoot, async () => {
+        const checked = await files.assertPath(path, { create: true, write: true });
         await files.mkdir({ path: dirname(checked) }, signal);
         return files.write({ ...args, path: checked, overwrite: args.overwrite ?? true }, signal);
       });
     } },
     { name: 'edit', execute: (args, signal) => {
       const path = workspacePath(host, args.path);
-      return serial(path, async () => {
-        const checked = await checkedWorkspacePath(host, files, path);
+      return serial(host.context.workspaceRoot, async () => {
+        const checked = await files.assertPath(path, { write: true });
         const original = await files.bytes(checked, { whole: true, signal });
-        const content = replacements(new TextDecoder('utf-8', { fatal: true }).decode(original.bytes), args.edits);
+        const content = replacements(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(original.bytes), args.edits);
         const result = await files.write({ path: checked, content, overwrite: true, expected_sha256: digest(original.bytes) }, signal);
         return { ...result, replacements: args.edits.length };
       });
     } },
     { name: 'bash', execute: async (args, signal) => {
-      const argv = process.platform === 'win32' ? ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', args.command] : ['/bin/bash', '-c', args.command];
-      const cwd = await checkedWorkspacePath(host, files, workspacePath(host, args.cwd ?? '.'));
-      return executeProcess(host, files, { argv, cwd, timeoutMs: (args.timeout ?? 60) * 1000 }, signal);
+      check((args.command === undefined) !== (args.argv === undefined), 'Supply exactly one of command or argv');
+      let argv = args.argv;
+      if (args.command !== undefined) {
+        check(typeof args.command === 'string' && args.command.length > 0 && !args.command.includes('\0'), 'command must be a nonempty script');
+        argv = process.platform === 'win32'
+          ? ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', args.command]
+          : ['/bin/bash', '-c', args.command];
+      }
+      check(Array.isArray(argv) && argv.length > 0 && argv.every(arg => typeof arg === 'string') && argv[0], 'argv must contain an executable and string arguments');
+      const name = args.cwd ?? '.';
+      const cwd = isAbsolute(name) ? name : workspacePath(host, name);
+      check(inside(host.context.workspaceRoot, cwd), 'cwd must stay inside the current workspace');
+      return serial(host.context.workspaceRoot, () => executeProcess(host, files, {
+        argv, cwd, timeoutMs: (args.timeout ?? 60) * 1000,
+      }, signal));
     } },
   ];
 }

@@ -3,15 +3,62 @@ title: backtrader_optimize
 description: Run real native Cerebro.optstrategy on fixed development data and an authored strategy; retain all confirmed passes and incomplete/failed attempts. No holdout selection or live broker.
 inputSchema:
   type: object
+  anyOf:
+    - required: [program_ref]
+    - required: [strategy_path, class_name]
   required:
     - operation_id
     - title
     - data
-    - strategy_path
-    - class_name
     - config
     - parameter_space
   properties:
+    program_ref:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: resource}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    adapter_digest:
+      type: string
+      pattern: '^sha256:[a-f0-9]{64}$'
+    program_inputs:
+      type: object
+      maxProperties: 32
+      additionalProperties:
+        type: object
+        required: [id, revision, digest, kind, schemaVersion]
+        properties:
+          id: {type: string, minLength: 1}
+          revision: {type: string, minLength: 1}
+          digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+          kind: {const: data}
+          schemaVersion: {const: 1.0.0}
+        additionalProperties: false
+    model_timeline:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
+    event_stream:
+      type: object
+      required: [id, revision, digest, kind, schemaVersion]
+      properties:
+        id: {type: string, minLength: 1}
+        revision: {type: string, minLength: 1}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        kind: {const: data}
+        schemaVersion: {const: 1.0.0}
+      additionalProperties: false
     operation_id:
       type: string
       description: Immutable operation key
@@ -161,6 +208,7 @@ x-sesame:
     inputs: Same frozen fields as backtrader_backtest plus parameter_space:{period:[5,10]}. Vectors override same-named fixed parameters. Supply development data only; holdout is a separate backtrader_backtest with frozen parameters.
     outputs: Fixed strategy.result, rawResult, passes table and per-pass parameters/statistics/status. Exceptions preserve completed passes and mark remaining passes not-completed. Selection belongs to the workflow and must use a frozen objective.
     prerequisites:
+      - 可传 program_ref、adapter_digest、program_inputs 与 model_timeline 执行冻结的程序；各参数路径独立初始化状态并保存 program_trace 与 intents。
       - Environment inspect ready:true; authored strategy declares the actual native parameters.
     limitations:
       - Actual Cerebro.optstrategy, no duplicate optimizer. Current-user Python is not an OS sandbox.

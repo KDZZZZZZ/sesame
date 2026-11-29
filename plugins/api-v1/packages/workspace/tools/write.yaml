@@ -43,7 +43,7 @@ x-sesame:
     outputs: '{path,size,sha256,execution:"host"}，是实际写入的文件与完整哈希。'
     prerequisites: []
     limitations:
-      - 覆盖冲突重读文件后合并；不会自动验证文件内容。外部路径用 host_files_write。
+      - 覆盖冲突时重读原文件后合并。主 Agent 在工作区外写入须用 host_files_manage 的 write 动作及显式绝对路径。
   binding:
     type: native
     name: write

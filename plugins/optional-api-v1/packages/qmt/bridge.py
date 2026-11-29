@@ -49,7 +49,7 @@ def scalar(value):
 FIELDS = {
     "asset": "account_id account_type cash frozen_cash market_value total_asset current_balance fetch_balance",
     "positions": "account_id account_type stock_code volume can_use_volume open_price avg_price market_value last_price float_profit position_profit",
-    "orders": "account_id account_type stock_code order_id order_sysid order_time order_type order_volume price_type price traded_volume traded_price order_status status_msg strategy_name order_remark direction offset_flag",
+    "orders": "account_id account_type stock_code order_id order_sysid order_time update_time order_type order_volume price_type price traded_volume traded_price order_status status_msg strategy_name order_remark direction offset_flag",
     "fills": "account_id account_type stock_code order_type traded_id traded_time traded_price traded_volume traded_amount order_id order_sysid strategy_name order_remark direction offset_flag",
 }
 
@@ -194,6 +194,9 @@ def query(request, data, trader_type, account_type):
                 pending_states = (48, 49, 50, 55)  # Unreported, reporting, reported, partially filled.
                 verified = len(same_remark) == 1 and getattr(row, "stock_code", None) == intent["symbol"] and getattr(row, "order_type", None) == (xtconstant.STOCK_BUY if intent["side"] == "buy" else xtconstant.STOCK_SELL) and str(getattr(row, "order_volume", "")) == intent["shares"] and getattr(row, "order_status", None) in pending_states and 0 <= getattr(row, "traded_volume", -1) < getattr(row, "order_volume", 0)
                 cancel_need(verified, "A unique matching active native order is required for cancellation")
+            if "expected_remaining" in request:
+                cancel_need(str(int(row.order_volume) - int(row.traded_volume)) == request["expected_remaining"], "Remaining quantity changed before cancel")
+                cancel_need(isinstance(request.get("expires_at"), int) and int(time.time()*1000) < request["expires_at"], "Cancellation authorization expired", "SIGNAL_EXPIRED")
             result = trader.cancel_order_stock(account, int(order_id))
             need(result == 0, "Broker rejected cancel submission", "BROKER_REJECTED")
             return {"order_id": order_id, "status": "cancel_requested", "cancellation_confirmed": False}
@@ -206,6 +209,14 @@ def query(request, data, trader_type, account_type):
         need(values is not None, "XtQuant returned None; this can mean failure or an empty list, so no empty snapshot can be confirmed", "AMBIGUOUS_SOURCE_RESULT")
         need(isinstance(values, (list, tuple)) and len(values) <= 20000, "Native list failed or exceeded 20000 records")
         result = [fields(v, action, config["account_id"]) for v in values]
+        if action == "orders" and result:
+            try:
+                from xtquant import xtconstant
+                fixed_price = getattr(xtconstant, "FIX_PRICE", None)
+            except ImportError:
+                fixed_price = None
+            for item in result:
+                item["is_fixed_price"] = fixed_price is not None and str(item.get("price_type")) == str(fixed_price)
         # Positions use share units only after the actual instrument type was checked.
         if action in ("positions", "orders", "fills") and result:
             try:

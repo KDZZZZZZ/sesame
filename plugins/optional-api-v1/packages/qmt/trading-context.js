@@ -77,8 +77,6 @@ export function createTradingCapabilities(host,service) {
 const context=createTradingContext(host,service);
 return [
     capability('qmt_trading_context', context),
-    capability('qmt_trading_order', (args, signal) => service.command('order', args, signal, host.context, host)),
-    capability('qmt_trading_cancel', (args, signal) => service.command('cancel', args, signal, host.context, host)),
     capability('qmt_trading_command', args => service.commandRecord(args.operation_id, host.context, host)),
   ];
 }

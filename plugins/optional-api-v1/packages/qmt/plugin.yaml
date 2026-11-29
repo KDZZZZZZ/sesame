@@ -3,7 +3,7 @@ protocolVersion: 2026-07-28
 id: sesame/qmt
 title: QMT 行情与股票账户
 description: 可选 Windows MiniQMT：A股日线、报价、股票账户、当日委托成交，以及显式授权的限价下单和撤单。既有配置优先；缺失依赖按需准备。
-version: 2.1.2
+version: 2.2.2
 license: MIT
 engines:
   sesame: ">=0.3.0-dev.1 <0.4.0"
@@ -18,7 +18,7 @@ x-sesame:
       zh: "QMT / MiniQMT"
     summary:
       en: "Use an authorized Windows terminal for history, accounts, stock orders and manual position closing."
-      zh: "通过获授权的 Windows 终端读取历史、账户，执行股票指令与手动平仓。"
+      zh: "通过获授权的 Windows 终端读取历史、账户，为统一交易入口执行股票指令。"
     dependencies:
       en: "A broker-authorized Windows terminal and xtquant environment. Windows native acceptance remains outstanding."
       zh: "需要券商授权的 Windows 终端与 xtquant 环境；Windows 原生验收尚未完成。"
@@ -27,8 +27,6 @@ x-sesame:
     - qmt_environment
     - qmt_configure
     - qmt_download_history
-    - qmt_order
-    - qmt_cancel
     - qmt_command
   prompts:
     - instructions.md
@@ -49,12 +47,8 @@ x-sesame:
       - tool/qmt_configure
       - tool/qmt_read
       - tool/qmt_download_history
-      - tool/qmt_order
-      - tool/qmt_cancel
       - tool/qmt_command
       - tool/qmt_trading_context
-      - tool/qmt_trading_order
-      - tool/qmt_trading_cancel
       - tool/qmt_trading_command
       - id: market_bind
         kind: function
@@ -678,7 +672,7 @@ x-sesame:
           inputs: "{binding:{}} 使用已保存 QMT 配置；也可带 inspect/公开查询返回的精确 connection:{id,revision}，不会枚举或切换另一账户。"
           outputs: '{bindingId,connection:{id,revision},sourceId,health:"configured",limitations}；实际数据可用性以原生读取为准，不启动终端。'
           prerequisites:
-            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 qmt_trading_context，原生查询使用该包公开工具。
             - qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
           limitations:
             - connection.id/revision 来自当前绑定或公开查询的 metadata.connection，不等于插件 source.revision。STALE_REVISION/CONNECTION_CHANGED 时重新取得当前身份；不能猜账号、版本或静默切换来源。
@@ -713,7 +707,7 @@ x-sesame:
           inputs: "{binding:<bind返回的含bindingId对象>}。"
           outputs: "{closed:true}。"
           prerequisites:
-            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 qmt_trading_context，原生查询使用该包公开工具。
             - qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
           limitations:
             - 不撤单、不平仓、不停止交易终端。
@@ -766,7 +760,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{},page:{limit:20,cursor?}}。"
           outputs: "{items:[{ref:{connectionId,accountId},label?,currency,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；仅当前配置账户，不代表全机登录账户。"
           prerequisites:
-            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 qmt_trading_context，原生查询使用该包公开工具。
             - qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
           limitations:
             - 无账户或读取失败不等于空账户；实际账号身份沿用返回ref。
@@ -833,7 +827,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<listAccounts返回ref>}}。"
           outputs: "{items:[<账户资产快照>],metadata:{meta,connection?,...}}；快照包含精确account、asOf/观察时间与各资产字段的value/unknown状态，不能把未知资金当0。"
           prerequisites:
-            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 qmt_trading_context，原生查询使用该包公开工具。
             - qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
           limitations:
             - 只证明当前快照；不是全部历史账本，也不改变交易权限。
@@ -905,7 +899,7 @@ x-sesame:
           inputs: "{binding:<bind结果>,query:{account:<listAccounts.ref>,instruments?:[<search.ref>]},page:{limit:200,cursor?}}。"
           outputs: "{items:[{id,revision,account,instrument,side,quantity,...}],nextCursor?,metadata:{snapshotId,consistency,meta,connection?}}；quantity保留单位，未知数量不归零。"
           prerequisites:
-            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用已声明 portfolio_execution_context 或 qmt_trading_context，原生查询使用该包公开工具。
+            - 宿主 sesame/qmt#account 数据源专用；普通Agent读取账户使用 sesame/active-trading 的 trade_account 或 qmt_trading_context，原生查询使用该包公开工具。
             - qmt_environment inspect/verify 与 qmt_configure 提供现有 Windows x64 MiniQMT、Python、实际 market_port；股票账户读取还需已授权 account_id/userdata_mini。
           limitations:
             - 只支持大陆STOCK账户股票持仓；可卖量与总量不同，T+1/原生单位不推测。
@@ -952,251 +946,6 @@ x-sesame:
         binding:
           type: native
           name: qmt_dispose
-      - id: positions_close
-        kind: function
-        consumers:
-          - host
-        description: Close confirmed native STOCK shares using a fresh best-bid limit and the native account/position/quote guard. Retain uncertain receipts before dispatch; never resend them.
-        inputSchema:
-          type: object
-          properties:
-            binding:
-              type: object
-              properties:
-                connection:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    revision:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - id
-                    - revision
-                  additionalProperties: false
-                account:
-                  type: object
-                  properties:
-                    connectionId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    accountId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - connectionId
-                    - accountId
-                  additionalProperties: false
-              required:
-                - connection
-                - account
-              additionalProperties: false
-            positionId:
-              type: string
-              minLength: 1
-              maxLength: 300
-            quantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            operationId:
-              type: string
-              pattern: ^[A-Za-z0-9_-]{1,100}$
-            expected:
-              type: object
-              properties:
-                revision:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                instrument:
-                  type: object
-                  properties:
-                    sourceId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                    instrumentId:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - sourceId
-                    - instrumentId
-                  additionalProperties: false
-                side:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                quantity:
-                  type: object
-                  properties:
-                    value:
-                      type: string
-                      pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                      maxLength: 100
-                    unit:
-                      type: string
-                      minLength: 1
-                      maxLength: 300
-                  required:
-                    - value
-                    - unit
-                  additionalProperties: false
-              required:
-                - revision
-                - instrument
-                - side
-                - quantity
-              additionalProperties: false
-          required:
-            - binding
-            - positionId
-            - operationId
-            - expected
-          additionalProperties: false
-        outputSchema:
-          type: object
-          properties:
-            operationId:
-              type: string
-              pattern: ^[A-Za-z0-9_-]{1,100}$
-            positionId:
-              type: string
-              minLength: 1
-              maxLength: 300
-            status:
-              enum:
-                - submitted
-                - partially_filled
-                - filled
-                - closed
-                - rejected
-                - outcome_unknown
-            requestedQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            filledQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            remainingPositionQuantity:
-              type: object
-              properties:
-                value:
-                  type: string
-                  pattern: ^(0|[1-9]\d*)(\.\d+)?$
-                  maxLength: 100
-                unit:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-              required:
-                - value
-                - unit
-              additionalProperties: false
-            orderIds:
-              type: array
-              items:
-                type: string
-                minLength: 1
-                maxLength: 300
-              maxItems: 100
-            observedAt:
-              type: integer
-              minimum: 0
-            error:
-              type: object
-              properties:
-                code:
-                  type: string
-                  minLength: 1
-                  maxLength: 300
-                message:
-                  type: string
-                  minLength: 1
-                  maxLength: 4000
-              required:
-                - code
-                - message
-              additionalProperties: false
-          required:
-            - operationId
-            - positionId
-            - status
-            - requestedQuantity
-            - observedAt
-          additionalProperties: false
-        execution: immediate
-        effects:
-          - external-trading
-          - plugin.state.write
-        usage:
-          purpose: 执行账户页确认的手动平仓。
-          inputs: "{binding:{connection:{id,revision},account:{connectionId,accountId}},positionId,operationId,expected:{revision,instrument:{sourceId,instrumentId},side,quantity:{value,unit}},quantity?}；expected来自用户确认的账户页持仓，quantity省略表示确认数量。"
-          outputs: "{operationId,positionId,status,requestedQuantity,observedAt,filledQuantity?,remainingPositionQuantity?,orderIds?,dealIds?,error?}；status=closed|filled|partially_filled|submitted|rejected|outcome_unknown；closed确认持仓已全平，filled仅确认本次数量已完成。"
-          prerequisites:
-            - 仅宿主已确认的主会话账户UI可调用；普通Agent使用公开portfolio能力，不能自行伪造UI provenance。
-          limitations:
-            - 提交真实减仓意图；同ID同输入仅取原回执，账户/数量变化会拒绝。
-            - submitted/unknown不表示平仓完成；有未确认操作时先核对原回执，不能换ID重复。
-            - 只卖可卖股票，受T+1及新鲜bid限制；没有原生order_id不按持仓变化猜成交。
-        binding:
-          type: native
-          name: positions_close
-        configurationRequirements:
-          - field: python_path
-            reason: Native QMT calls use the saved existing Windows Python executable. Retained receipts remain readable without a fresh native call; the existing operation guards apply when a native call is needed.
-            optional: true
-          - field: account_id
-            reason: Account reads and commands target the explicitly configured STOCK account. Retained receipts remain readable without a fresh native call; the existing operation guards apply when a native call is needed.
-            optional: true
-          - field: userdata_directory
-            reason: Account access uses the existing broker MiniQMT userdata_mini directory. Retained receipts remain readable without a fresh native call; the existing operation guards apply when a native call is needed.
-            optional: true
-          - field: market_port
-            reason: Native market reads use the explicitly configured MiniQMT localhost port. Retained receipts remain readable without a fresh native call; the existing operation guards apply when a native call is needed.
-            optional: true
       - id: positions_read_receipt
         kind: function
         consumers:
@@ -1473,13 +1222,122 @@ x-sesame:
         binding:
           type: native
           name: configuration.update
+      - id: account_queryOrders
+        kind: "function"
+        consumers: ["host"]
+        description: "Read frozen, current-day MiniQMT queryOrders pages for the current account."
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{},"required":[],"additionalProperties":true},"query":{"type":"object","properties":{"account":{"type":"object","properties":{"accountId":{"type":"string","minLength":1,"maxLength":128},"connectionId":{"type":"string","minLength":1,"maxLength":128}},"required":["accountId","connectionId"],"additionalProperties":false},"scope":{"enum":["working","history","all"],"type":"string"},"range":{"type":"object","properties":{"from":{"type":"object","properties":{"basis":{"const":"utc","type":"string"},"unixMs":{"type":"integer","minimum":0}},"required":["basis","unixMs"],"additionalProperties":false},"to":{"type":"object","properties":{"basis":{"const":"utc","type":"string"},"unixMs":{"type":"integer","minimum":0}},"required":["basis","unixMs"],"additionalProperties":false}},"required":["from","to"],"additionalProperties":false},"instruments":{"type":"array","items":{"type":"object","properties":{"sourceId":{"type":"string","minLength":1,"maxLength":128},"instrumentId":{"type":"string","minLength":1,"maxLength":128}},"required":["sourceId","instrumentId"],"additionalProperties":false},"maxItems":5}},"required":["account","scope"],"additionalProperties":false},"page":{"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":1000},"cursor":{"type":"string","minLength":1,"maxLength":128}},"required":["limit"],"additionalProperties":false}},"required":["binding","query","page"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"items":{"type":"array"},"nextCursor":{"type":"string","minLength":1,"maxLength":128},"metadata":{"type":"object","properties":{},"required":[],"additionalProperties":true}},"required":["items","metadata"],"additionalProperties":false}
+        execution: "immediate"
+        effects: ["process","network","plugin.session.write"]
+        usage: {"purpose":"Read current-day native queryOrders with explicit coverage.","inputs":"An exact account binding and a frozen page request.","outputs":"Account-qualified share records, timestamps and reported coverage gaps.","prerequisites":["A configured native MiniQMT STOCK session."],"limitations":["Only the current trading day is available; clock-only timestamps have no verified date."]}
+        binding: {"type":"native","name":"account_queryOrders"}
+      - id: account_queryFills
+        kind: "function"
+        consumers: ["host"]
+        description: "Read frozen, current-day MiniQMT queryFills pages for the current account."
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{},"required":[],"additionalProperties":true},"query":{"type":"object","properties":{"account":{"type":"object","properties":{"accountId":{"type":"string","minLength":1,"maxLength":128},"connectionId":{"type":"string","minLength":1,"maxLength":128}},"required":["accountId","connectionId"],"additionalProperties":false},"range":{"type":"object","properties":{"from":{"type":"object","properties":{"basis":{"const":"utc","type":"string"},"unixMs":{"type":"integer","minimum":0}},"required":["basis","unixMs"],"additionalProperties":false},"to":{"type":"object","properties":{"basis":{"const":"utc","type":"string"},"unixMs":{"type":"integer","minimum":0}},"required":["basis","unixMs"],"additionalProperties":false}},"required":["from","to"],"additionalProperties":false},"instruments":{"type":"array","items":{"type":"object","properties":{"sourceId":{"type":"string","minLength":1,"maxLength":128},"instrumentId":{"type":"string","minLength":1,"maxLength":128}},"required":["sourceId","instrumentId"],"additionalProperties":false},"minItems":1,"maxItems":5},"orderIds":{"type":"array","items":{"type":"string","minLength":1,"maxLength":128},"maxItems":100}},"required":["account","range","instruments"],"additionalProperties":false},"page":{"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":1000},"cursor":{"type":"string","minLength":1,"maxLength":128}},"required":["limit"],"additionalProperties":false}},"required":["binding","query","page"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"items":{"type":"array"},"nextCursor":{"type":"string","minLength":1,"maxLength":128},"metadata":{"type":"object","properties":{},"required":[],"additionalProperties":true}},"required":["items","metadata"],"additionalProperties":false}
+        execution: "immediate"
+        effects: ["process","network","plugin.session.write"]
+        usage: {"purpose":"Read current-day native queryFills with explicit coverage.","inputs":"An exact account binding and a frozen page request.","outputs":"Account-qualified share records, timestamps and reported coverage gaps.","prerequisites":["A configured native MiniQMT STOCK session."],"limitations":["Only the current trading day is available; clock-only timestamps have no verified date."]}
+        binding: {"type":"native","name":"account_queryFills"}
+      - id: qmt_execution_v2_identity
+        usage: {"purpose":"Read or execute the bound broker identity operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker identity for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["state.read"]
+        binding: {"type":"native","name":"qmt_execution_v2_identity"}
+        inputSchema: {"type":"object","properties":{},"required":[],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"contract":{"const":"sesame.execution-adapter/2"},"backend":{"type":"string","minLength":1,"maxLength":256},"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"revision":{"type":"string","minLength":1,"maxLength":256},"environment":{"type":"string","minLength":1,"maxLength":256},"accountModel":{"type":"string","minLength":1,"maxLength":256},"capabilities":{"type":"object","additionalProperties":true},"limits":{"type":"object","additionalProperties":true}},"required":["contract","backend","account","revision","environment","accountModel","capabilities","limits"],"additionalProperties":false}
+      - id: qmt_execution_v2_snapshot
+        usage: {"purpose":"Read or execute the bound broker snapshot operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker snapshot for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["state.read"]
+        binding: {"type":"native","name":"qmt_execution_v2_snapshot"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"symbol":{"type":"string","minLength":1,"maxLength":256}},"required":["binding"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"complete":{"type":"boolean"},"observed_at":{"type":"integer"},"balances":{"type":"array","items":{"type":"object","additionalProperties":true}},"positions":{"type":"array","items":{"type":"object","additionalProperties":true}},"orders":{"type":"array","items":{"type":"object","additionalProperties":true}},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}},"quote":{"type":["object","null"]},"limits":{"type":"object","additionalProperties":true},"gaps":{"type":"array","items":{"type":"string","minLength":1,"maxLength":256}}},"required":["account","complete","observed_at","balances","positions","orders","fills","quote","limits","gaps"],"additionalProperties":true}
+      - id: qmt_execution_v2_check
+        usage: {"purpose":"Read or execute the bound broker check operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker check for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["state.read"]
+        binding: {"type":"native","name":"qmt_execution_v2_check"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"intent":{"type":"object","properties":{"symbol":{"type":"string","minLength":1,"maxLength":256},"side":{"enum":["buy","sell"]},"order_type":{"enum":["limit","stop_limit","close"]},"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"price_limit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"position_id":{"type":"string","minLength":1,"maxLength":256},"tif":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"reduceOnly":{"type":"boolean"}},"required":["symbol","side","order_type","quantity"],"additionalProperties":false},"plan_id":{"type":"string","minLength":1,"maxLength":256},"authorization_id":{"type":"string","minLength":1,"maxLength":256},"scope_digest":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"observation":{"type":"object","additionalProperties":true},"orderRef":{"type":"string","minLength":1,"maxLength":256},"expectedVersion":{"type":"string","minLength":1,"maxLength":256},"patch":{"type":"object","properties":{"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"}},"required":[],"additionalProperties":false},"originalOperationId":{"type":"string","minLength":1,"maxLength":256},"action":{"enum":["submit","modify","cancel","protect"]}},"required":["binding","operationId","intent"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"ok":{"type":["boolean","null"]},"check_action":{"enum":["submit","modify","cancel","protect"]},"check_basis":{"enum":["native","venue_rules","unavailable"]},"required_margin":{"anyOf":[{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},{"type":"null"}]},"notional":{"anyOf":[{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},{"type":"null"}]},"currency":{"type":["string","null"]},"submission_attempted":{"const":false}},"required":["ok","check_action","check_basis","required_margin","notional","currency","submission_attempted"],"additionalProperties":true}
+      - id: qmt_execution_v2_submit
+        usage: {"purpose":"Read or execute the bound broker submit operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker submit for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["external-trading","plugin.state.write"]
+        binding: {"type":"native","name":"qmt_execution_v2_submit"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"intent":{"type":"object","properties":{"symbol":{"type":"string","minLength":1,"maxLength":256},"side":{"enum":["buy","sell"]},"order_type":{"enum":["limit","stop_limit","close"]},"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"price_limit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"position_id":{"type":"string","minLength":1,"maxLength":256},"tif":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"reduceOnly":{"type":"boolean"}},"required":["symbol","side","order_type","quantity"],"additionalProperties":false},"plan_id":{"type":"string","minLength":1,"maxLength":256},"authorization_id":{"type":"string","minLength":1,"maxLength":256},"scope_digest":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"observation":{"type":"object","additionalProperties":true},"orderRef":{"type":"string","minLength":1,"maxLength":256},"expectedVersion":{"type":"string","minLength":1,"maxLength":256},"patch":{"type":"object","properties":{"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"}},"required":[],"additionalProperties":false}},"required":["binding","operationId","intent","plan_id","authorization_id","scope_digest"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"state":{"enum":["rejected","working","partially_filled","filled","cancelled","unknown","modified","protected","expired"]},"operationId":{"type":"string","minLength":1,"maxLength":256},"submission_attempted":{"type":["boolean","null"]},"broker_accepted":{"type":["boolean","null"]},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}}},"required":["state","operationId","submission_attempted","broker_accepted","fills"],"additionalProperties":true}
+      - id: qmt_execution_v2_modify
+        usage: {"purpose":"Read or execute the bound broker modify operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker modify for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["external-trading","plugin.state.write"]
+        binding: {"type":"native","name":"qmt_execution_v2_modify"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"intent":{"type":"object","properties":{"symbol":{"type":"string","minLength":1,"maxLength":256},"side":{"enum":["buy","sell"]},"order_type":{"enum":["limit","stop_limit","close"]},"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"price_limit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"position_id":{"type":"string","minLength":1,"maxLength":256},"tif":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"reduceOnly":{"type":"boolean"}},"required":["symbol","side","order_type","quantity"],"additionalProperties":false},"plan_id":{"type":"string","minLength":1,"maxLength":256},"authorization_id":{"type":"string","minLength":1,"maxLength":256},"scope_digest":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"observation":{"type":"object","additionalProperties":true},"orderRef":{"type":"string","minLength":1,"maxLength":256},"expectedVersion":{"type":"string","minLength":1,"maxLength":256},"patch":{"type":"object","properties":{"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"}},"required":[],"additionalProperties":false},"originalOperationId":{"type":"string","minLength":1,"maxLength":256}},"required":["binding","operationId","intent","plan_id","authorization_id","scope_digest","orderRef","expectedVersion","patch"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"state":{"enum":["rejected","working","partially_filled","filled","cancelled","unknown","modified","protected","expired"]},"operationId":{"type":"string","minLength":1,"maxLength":256},"submission_attempted":{"type":["boolean","null"]},"broker_accepted":{"type":["boolean","null"]},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}}},"required":["state","operationId","submission_attempted","broker_accepted","fills"],"additionalProperties":true}
+      - id: qmt_execution_v2_cancel
+        usage: {"purpose":"Read or execute the bound broker cancel operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker cancel for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["external-trading","plugin.state.write"]
+        binding: {"type":"native","name":"qmt_execution_v2_cancel"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"intent":{"type":"object","properties":{"symbol":{"type":"string","minLength":1,"maxLength":256},"side":{"enum":["buy","sell"]},"order_type":{"enum":["limit","stop_limit","close"]},"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"price_limit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"position_id":{"type":"string","minLength":1,"maxLength":256},"tif":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"reduceOnly":{"type":"boolean"}},"required":["symbol","side","order_type","quantity"],"additionalProperties":false},"plan_id":{"type":"string","minLength":1,"maxLength":256},"authorization_id":{"type":"string","minLength":1,"maxLength":256},"scope_digest":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"observation":{"type":"object","additionalProperties":true},"orderRef":{"type":"string","minLength":1,"maxLength":256},"expectedVersion":{"type":"string","minLength":1,"maxLength":256},"patch":{"type":"object","properties":{"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"}},"required":[],"additionalProperties":false},"originalOperationId":{"type":"string","minLength":1,"maxLength":256}},"required":["binding","operationId","intent","plan_id","authorization_id","scope_digest","orderRef","expectedVersion"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"state":{"enum":["rejected","working","partially_filled","filled","cancelled","unknown","modified","protected","expired"]},"operationId":{"type":"string","minLength":1,"maxLength":256},"submission_attempted":{"type":["boolean","null"]},"broker_accepted":{"type":["boolean","null"]},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}}},"required":["state","operationId","submission_attempted","broker_accepted","fills"],"additionalProperties":true}
+      - id: qmt_execution_v2_recover
+        usage: {"purpose":"Read or execute the bound broker recover operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker recover for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["state.read","plugin.state.write"]
+        binding: {"type":"native","name":"qmt_execution_v2_recover"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"symbol":{"type":"string","minLength":1,"maxLength":256}},"required":["binding","operationId"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"state":{"enum":["rejected","working","partially_filled","filled","cancelled","unknown","modified","protected","expired"]},"operationId":{"type":"string","minLength":1,"maxLength":256},"submission_attempted":{"type":["boolean","null"]},"broker_accepted":{"type":["boolean","null"]},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}}},"required":["state","operationId","submission_attempted","broker_accepted","fills"],"additionalProperties":true}
+      - id: qmt_execution_v2_protect
+        usage: {"purpose":"Read or execute the bound broker protect operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker protect for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        effects: ["external-trading","plugin.state.write"]
+        binding: {"type":"native","name":"qmt_execution_v2_protect"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"operationId":{"type":"string","minLength":1,"maxLength":256},"intent":{"type":"object","properties":{"symbol":{"type":"string","minLength":1,"maxLength":256},"side":{"enum":["buy","sell"]},"order_type":{"enum":["limit","stop_limit","close"]},"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"price_limit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"position_id":{"type":"string","minLength":1,"maxLength":256},"tif":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"reduceOnly":{"type":"boolean"}},"required":["symbol","side","order_type","quantity"],"additionalProperties":false},"plan_id":{"type":"string","minLength":1,"maxLength":256},"authorization_id":{"type":"string","minLength":1,"maxLength":256},"scope_digest":{"type":"string","minLength":1,"maxLength":256},"reduce_only":{"type":"boolean"},"observation":{"type":"object","additionalProperties":true},"orderRef":{"type":"string","minLength":1,"maxLength":256},"expectedVersion":{"type":"string","minLength":1,"maxLength":256},"patch":{"type":"object","properties":{"quantity":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"limit_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_price":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"stop_loss":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"},"take_profit":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,15})?$"}},"required":[],"additionalProperties":false}},"required":["binding","operationId","intent","plan_id","authorization_id","scope_digest"],"additionalProperties":false}
+        outputSchema: {"type":"object","properties":{"state":{"enum":["rejected","working","partially_filled","filled","cancelled","unknown","modified","protected","expired"]},"operationId":{"type":"string","minLength":1,"maxLength":256},"submission_attempted":{"type":["boolean","null"]},"broker_accepted":{"type":["boolean","null"]},"fills":{"type":"array","items":{"type":"object","additionalProperties":true}}},"required":["state","operationId","submission_attempted","broker_accepted","fills"],"additionalProperties":true}
+      - id: qmt_execution_v2_subscribeQuotes
+        usage: {"purpose":"Read or execute the bound broker subscribeQuotes operation.","inputs":"Supply the native binding and operation-specific fields in the input schema.","outputs":"Native evidence and explicit unknown or unavailable outcomes.","prerequisites":["An available and configured broker connection."],"limitations":["Trading writes require an exact host-verified grant and an original operation ID."]}
+        description: "Bound native broker subscribeQuotes for the unified trading service."
+        kind: "function"
+        consumers: ["host"]
+        execution: "immediate"
+        transport: "subscription"
+        effects: ["state.read"]
+        binding: {"type":"native","name":"qmt_execution_v2_subscribeQuotes"}
+        inputSchema: {"type":"object","properties":{"binding":{"type":"object","properties":{"account":{"type":"object","properties":{"revision":{"type":"string","minLength":1,"maxLength":256},"accountId":{"type":"string","minLength":1,"maxLength":256},"server":{"type":"string","minLength":1,"maxLength":256},"connectionId":{"type":"string","minLength":1,"maxLength":256}},"required":["revision"],"additionalProperties":true},"environment":{"enum":["demo","testnet","live","paper","unknown"]},"revision":{"type":"string","minLength":1,"maxLength":256},"backend":{"enum":["mt5","qmt","binance"]}},"required":["account","environment","revision"],"additionalProperties":false},"query":{"type":"object","additionalProperties":true}},"required":["binding","query"],"additionalProperties":false}
+        outputSchema: {"type":"object","additionalProperties":true}
       - tool/qmt_execution_identity
       - tool/qmt_execution_snapshot
       - tool/qmt_execution_prepare
-      - tool/qmt_execution_submit
       - tool/qmt_execution_recover
       - tool/qmt_execution_command
-      - tool/qmt_execution_cancel
     sources:
       - id: market
         contract: sesame.market/1
@@ -1545,22 +1403,12 @@ x-sesame:
           listAccounts: account_listAccounts
           snapshot: account_snapshot
           queryPositions: account_queryPositions
+          queryOrders: account_queryOrders
+          queryFills: account_queryFills
     views: []
     services:
-      - id: positions
-        contract: sesame.positions/1
-        consumer: host
-        sourceId: account
-        configSchema:
-          type: object
-          properties: {}
-          required: []
-          additionalProperties: false
-        operations:
-          close: positions_close
-          readReceipt: positions_read_receipt
-      - id: execution
-        contract: sesame.execution-adapter/1
+      - id: execution-v2
+        contract: sesame.execution-adapter/2
         consumer: host
         configSchema:
           type: object
@@ -1568,13 +1416,15 @@ x-sesame:
           required: []
           additionalProperties: false
         operations:
-          identity: qmt_execution_identity
-          snapshot: qmt_execution_snapshot
-          prepare: qmt_execution_prepare
-          submit: qmt_execution_submit
-          recover: qmt_execution_recover
-          command: qmt_execution_command
-          cancel: qmt_execution_cancel
+          identity: qmt_execution_v2_identity
+          snapshot: qmt_execution_v2_snapshot
+          check: qmt_execution_v2_check
+          submit: qmt_execution_v2_submit
+          modify: qmt_execution_v2_modify
+          cancel: qmt_execution_v2_cancel
+          recover: qmt_execution_v2_recover
+          protect: qmt_execution_v2_protect
+          subscribeQuotes: qmt_execution_v2_subscribeQuotes
     knowledge:
       - id: documentation-0
         path: instructions.md
@@ -1615,7 +1465,14 @@ x-sesame:
           additionalProperties: false
         operations:
           handle: qmt_dispose
-    stateCollections: []
+    stateCollections:
+      - name: execution-v2-operations
+        schemaVersion: "1"
+        mode: document
+        access: private
+        schema:
+          type: object
+          additionalProperties: true
     artifactSchemas: []
     configuration:
       title: QMT 行情与股票账户

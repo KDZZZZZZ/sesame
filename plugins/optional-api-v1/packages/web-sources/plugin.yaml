@@ -1,12 +1,12 @@
 formatVersion: 1
 protocolVersion: 2026-07-28
 id: sesame/web-sources
-title: 网页搜索与取证
-description: 搜索与来源：免Key关键词搜索、站点筛选，抓取选定HTTP/HTTPS原文并保存固定引用；与RSS、正文解析和金融来源独立协作。
-version: 3.1.1
+title: 按需搜索与来源取证
+description: 按需发现候选网页、冻结公开原文、离线提取 HTML 和汇率文档，查询 SEC/FMP 并复读固定证据。
+version: 4.0.0
 license: MIT
 engines:
-  sesame: ">=0.2.3"
+  sesame: ">=0.3.0-dev.1 <0.4.0"
 entry: index.js
 x-sesame:
   catalog:
@@ -14,14 +14,14 @@ x-sesame:
     functionalCategory: "search"
     implementationKinds: ["adapter"]
     title:
-      en: "Web search and evidence"
-      zh: "网页搜索与取证"
+      en: "On-demand search and evidence"
+      zh: "按需搜索与来源取证"
     summary:
-      en: "Discover candidate links with keyless search, then fetch selected web evidence into fixed datasets with source metadata."
-      zh: "无需来源Key搜索候选链接，并将选定网页原始证据与来源信息保存为固定数据。"
+      en: "Search for links, freeze public pages, extract HTML and FX documents, and query or reopen structured evidence."
+      zh: "免 Key 搜索、网页冻结、HTML/汇率文档离线提取、SEC/FMP 按需查询与历史快照复读。"
     dependencies:
-      en: "Network access to the selected source; parsing is provided by separate optional tools."
-      zh: "需访问所选来源；解析由独立可选工具提供。"
+      en: "Online queries need network access. SEC requires an identifying User-Agent and FMP an API key. Frozen evidence can be read and parsed offline."
+      zh: "联网取证依来源配置 SEC 联系标识或 FMP Key。读取固定快照与离线提取均无需凭据。"
   default_state: discoverable
   prompts:
     - instructions.md
@@ -33,8 +33,11 @@ x-sesame:
       required: []
       additionalProperties: false
     capabilities:
+      - tool/sources_channels
       - tool/sources_search
       - tool/sources_fetch
+      - tool/sources_extract
+      - tool/sources_query
       - id: http_query
         kind: function
         consumers:
@@ -162,6 +165,136 @@ x-sesame:
         binding:
           type: native
           name: http_query
+      - id: sources_evidence_query
+        kind: function
+        consumers:
+          - host
+        description: Read already frozen financial research evidence; never fetches again.
+        inputSchema:
+          type: object
+          properties:
+            binding:
+              type: object
+              properties: {}
+              required: []
+              additionalProperties: false
+            query:
+              type: object
+              properties:
+                dataset_id:
+                  type: string
+                  minLength: 1
+              required:
+                - dataset_id
+              additionalProperties: false
+            page:
+              type: object
+              properties:
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000
+                cursor:
+                  type: string
+                  minLength: 1
+              required:
+                - limit
+              additionalProperties: false
+          required:
+            - binding
+            - query
+            - page
+          additionalProperties: false
+        outputSchema:
+          type: object
+          properties:
+            items:
+              type: array
+            nextCursor:
+              type: string
+              minLength: 1
+            metadata:
+              type: object
+              properties:
+                id:
+                  type: string
+                producer_plugin_id:
+                  type: string
+                ref:
+                  type: object
+                provenance:
+                  type: object
+                input_ids:
+                  type: array
+                  items:
+                    type: string
+                inputs:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      datasetId:
+                        type: string
+                      query:
+                        type: object
+                    required:
+                      - datasetId
+                      - query
+                    additionalProperties: false
+              required:
+                - id
+                - producer_plugin_id
+                - ref
+                - provenance
+                - inputs
+              additionalProperties: true
+          required:
+            - items
+            - metadata
+          additionalProperties: false
+        execution: immediate
+        effects: []
+        usage:
+          purpose: 为宿主提供完整已保存金融研究数据及同源祖先。
+          inputs: 宿主 {query:{dataset_id:<原数据集 ID>},page:{limit:100,cursor?}}。limit 为 1–1000，cursor 使用上一页返回的十进制 offset。
+          outputs: "{items:<未截断固定行>,nextCursor?,metadata:{id,title,ref,provenance,producer_plugin_id,input_ids?,inputs:[{datasetId,query}],...}}。"
+          prerequisites:
+            - 宿主 data.query 对 sesame/web-sources#evidence 调用；Agent使用 sources_query(action=read) 或 data_query({source,input:query}) 的精确来源。
+          limitations:
+            - 不重新抓取；分页结束不改变原始coverage/as_of限制。
+        binding:
+          type: native
+          name: sources_evidence_query
+      - id: sources_dispose
+        kind: function
+        consumers:
+          - host
+        description: Close private plugin storage and owned resources.
+        inputSchema:
+          type: object
+          additionalProperties: true
+        outputSchema:
+          type: object
+          properties:
+            closed:
+              const: true
+          required:
+            - closed
+          additionalProperties: false
+        execution: immediate
+        effects:
+          - plugin.session.close
+        usage:
+          purpose: 关闭插件自有资源。
+          inputs: 宿主生命周期输入 {}。
+          outputs: "{closed:true}。"
+          prerequisites:
+            - 仅宿主卸载/关闭时调用。
+          limitations:
+            - 关闭本包持有的 SQLite 连接。历史证据文件和宿主产物继续可读。
+        binding:
+          type: native
+          name: sources_dispose
     sources:
       - id: http
         contract: sesame.rows/1
@@ -173,6 +306,16 @@ x-sesame:
           additionalProperties: false
         operations:
           query: http_query
+      - id: evidence
+        contract: sesame.rows/1
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          required: []
+          additionalProperties: false
+        operations:
+          query: sources_evidence_query
     views: []
     services: []
     knowledge:
@@ -194,7 +337,18 @@ x-sesame:
           - agent
           - host
         description: 搜索与来源插件分工、官方免费入口、固定证据交接与历史可知性边界。
-    hooks: []
+    hooks:
+      - id: dispose
+        event: lifecycle.dispose
+        contract: sesame.lifecycle/1
+        consumer: host
+        configSchema:
+          type: object
+          properties: {}
+          required: []
+          additionalProperties: false
+        operations:
+          handle: sources_dispose
     stateCollections: []
     artifactSchemas:
       - id: data
@@ -223,3 +377,26 @@ x-sesame:
             - columns
             - provenance
           additionalProperties: true
+    configuration:
+      title: 按需信息渠道
+      fields:
+        - id: fmp_api_key
+          title: FMP API Key
+          description: FMP 来源配置；沿用已有环境变量映射，保存后由请求验证远端权限。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding: {type: environment, name: SESAME_FINANCIAL_FMP_API_KEY}
+        - id: sec_user_agent
+          title: SEC User-Agent
+          description: SEC 来源配置；沿用已有环境变量映射，保存后由请求验证远端权限。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 8192
+            pattern: ^[^\r\n\u0000]+$
+            writeOnly: true
+          binding: {type: environment, name: SESAME_FINANCIAL_SEC_USER_AGENT}

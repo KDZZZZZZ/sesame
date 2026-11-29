@@ -62,6 +62,156 @@ expect:
                 class_name:
                   type: string
                   pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+                program_inputs:
+                  description: Fixed side-input tables indexed by declared input name for development.
+                  type: object
+                  maxProperties: 64
+                  additionalProperties:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        minLength: 1
+                      revision:
+                        type: string
+                        minLength: 1
+                      digest:
+                        type: string
+                        pattern: ^sha256:[a-f0-9]{64}$
+                      kind:
+                        const: data
+                      schemaVersion:
+                        const: 1.0.0
+                    required:
+                      - id
+                      - revision
+                      - digest
+                      - kind
+                      - schemaVersion
+                    additionalProperties: false
+                model_timeline:
+                  description: Recorded model decisions available at their recorded times.
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                    revision:
+                      type: string
+                      minLength: 1
+                    digest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    kind:
+                      const: data
+                    schemaVersion:
+                      const: 1.0.0
+                  required:
+                    - id
+                    - revision
+                    - digest
+                    - kind
+                    - schemaVersion
+                  additionalProperties: false
+                event_stream:
+                  description: Recorded model decisions available at their recorded times.
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                    revision:
+                      type: string
+                      minLength: 1
+                    digest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    kind:
+                      const: data
+                    schemaVersion:
+                      const: 1.0.0
+                  required:
+                    - id
+                    - revision
+                    - digest
+                    - kind
+                    - schemaVersion
+                  additionalProperties: false
+                holdout_program_inputs:
+                  description: Declare independent side tables before selecting parameters. Omit to reuse the fixed full-period inputs.
+                  type: object
+                  maxProperties: 64
+                  additionalProperties:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        minLength: 1
+                      revision:
+                        type: string
+                        minLength: 1
+                      digest:
+                        type: string
+                        pattern: ^sha256:[a-f0-9]{64}$
+                      kind:
+                        const: data
+                      schemaVersion:
+                        const: 1.0.0
+                    required:
+                      - id
+                      - revision
+                      - digest
+                      - kind
+                      - schemaVersion
+                    additionalProperties: false
+                holdout_model_timeline:
+                  description: Declare the separate immutable holdout timeline before selecting parameters. Omit to reuse the same fixed timeline.
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                    revision:
+                      type: string
+                      minLength: 1
+                    digest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    kind:
+                      const: data
+                    schemaVersion:
+                      const: 1.0.0
+                  required:
+                    - id
+                    - revision
+                    - digest
+                    - kind
+                    - schemaVersion
+                  additionalProperties: false
+                holdout_event_stream:
+                  description: Declare the separate immutable holdout timeline before selecting parameters. Omit to reuse the same fixed timeline.
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      minLength: 1
+                    revision:
+                      type: string
+                      minLength: 1
+                    digest:
+                      type: string
+                      pattern: ^sha256:[a-f0-9]{64}$
+                    kind:
+                      const: data
+                    schemaVersion:
+                      const: 1.0.0
+                  required:
+                    - id
+                    - revision
+                    - digest
+                    - kind
+                    - schemaVersion
+                  additionalProperties: false
                 development:
                   type: object
                   properties:

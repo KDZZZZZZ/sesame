@@ -1,0 +1,21 @@
+id: ultra-universe-screening-anti-idle
+environment:
+  mode: replay
+steps:
+  - operation: server/discover
+expect:
+  - step: 0
+    pointer: /instructions
+    contains: 休市品种
+  - step: 0
+    pointer: /instructions
+    contains: 防单标的空转
+  - step: 0
+    pointer: /instructions
+    contains: sesame/orchestration
+  - step: 0
+    pointer: /instructions
+    contains: sesame/active-trading
+  - step: 0
+    pointer: /instructions
+    contains: sesame/news-stream

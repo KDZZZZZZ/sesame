@@ -1,11 +1,11 @@
 {
   "formatVersion": 1,
   "elements": {
-    "sesame/investment-research:instructions#preamble": "9540aee2608d03ddd518b2ce41240afd3dae3b44d8d788ed256429199a8d6b3d",
-    "sesame/investment-research:instructions#从指定进度重跑": "f82c3acf9ceec3837e6ff7cb9a909a0da00f790f49710e3a6c06615607662907",
+    "sesame/investment-research:instructions#preamble": "05d1a2889f1c25283abcd9adf750c4b9e8ce2f57f70ac567d89891a4046ed4e0",
+    "sesame/investment-research:instructions#从指定进度重跑": "c74b9459525d7908e6eafeba9458fa3b720349b68ad6ccfa4d8fb6e0c895819c",
     "sesame/investment-research:plugin.description": "93fc6bca707ccc451e49791d82204be8babfb056f007f614a08ab94818a8c6ee",
     "sesame/investment-research:resource/HISTORY.md": "c5c9ac9f4bcde07c7ab4dcd3a454208aa76811f89c23bcbf3bf1088fc892e9d1",
-    "sesame/investment-research:resource/README.md": "249bb10198a9490f62a910bbac1d2a9e64649a8fd8e90ee03674f2abe2f901ce",
+    "sesame/investment-research:resource/README.md": "17aadfe26242b595a92d4f3a4edee53041d6b3743024ee135ea5858fdd734980",
     "sesame/investment-research:resource/WORKFLOW.md": "e23752a1f136f586db24fa2e668fb79d659d39b293f67421f6e79f7266e1ffe5",
     "sesame/investment-research:tool/investment_research_analyze.description": "7a9529b7ad213ecc89ec906748fccb86a9c6168dc7c72739a1a361931a357aa8",
     "sesame/investment-research:tool/investment_research_analyze.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
@@ -28,5 +28,5 @@
     "sesame/investment-research:tool/investment_research_start.input": "8fa73e0c1765aab40e8e23d65cbe621888893d2589ffa05c4e45115737dd27c6",
     "sesame/investment-research:tool/investment_research_start.output": "75fe5ed0090df07cba7566c4f5384a0c11e20c9d8a8bdf04e0b4e93d5fae853e"
   },
-  "digest": "8628c3b907ead9fade35ebb747f5c7757a733e94db8bff98d565fa4209318255"
+  "digest": "7b21f7fbd5a2d53332dd0c0e67f17d79eb0a311a11d042a16396806ca8b45011"
 }

@@ -1,0 +1,73 @@
+{
+  "name": "trade_account",
+  "title": "交易账户快照",
+  "description": "Inspect broker balances, positions, orders, quotes, native units and local reservations for the bound account.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "binding_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "symbols": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "maxItems": 20
+      },
+      "max_age_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 86400000
+      }
+    },
+    "required": [
+      "binding_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": true
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Trading operation failed.",
+      "recovery": "Inspect the original durable status and its evidence with trade_status."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read",
+      "state.read"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "trade_account"
+    },
+    "usage": {
+      "purpose": "Inspect broker balances, positions, orders, quotes, native units and local reservations for the bound account.",
+      "inputs": "Use declared fields and exact IDs/revisions returned by trade_bind, trade_account, or trade_plan. All active order prices must be explicit decimal strings; market orders are forbidden.",
+      "outputs": "Returns fresh account snapshot, native step/unit rules, reservations and auto_trading state.",
+      "prerequisites": [
+        "An enabled broker adapter, the owning main conversation, and confirmed account IPS risk rules for risk-increasing execution."
+      ],
+      "limitations": [
+        "Market orders are forbidden. Turning off the conversation auto-trading switch immediately blocks new entries while keeping protection, cancellations and limit exits available."
+      ]
+    }
+  }
+}

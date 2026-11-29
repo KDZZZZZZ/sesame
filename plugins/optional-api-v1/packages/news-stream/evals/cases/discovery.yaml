@@ -1,0 +1,15 @@
+id: news-stream-discovery
+environment: { mode: replay }
+steps:
+  - operation: server/discover
+  - operation: tools/list
+  - operation: resources/read
+    params: { uri: "sesame://plugins/sesame/news-stream/README.md" }
+expect:
+  - { step: 0, pointer: /serverInfo/name, equals: sesame/news-stream }
+  - { step: 1, pointer: /tools/0/name, equals: news_channels }
+  - { step: 1, pointer: /tools/1/name, equals: news_collect }
+  - { step: 1, pointer: /tools/2/name, equals: news_fetch }
+  - { step: 1, pointer: /tools/3/name, equals: news_inbox }
+  - { step: 1, pointer: /tools/4/name, equals: news_parse_feed }
+  - { step: 1, pointer: /tools/5/name, equals: news_query }

@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "elements": {
-    "sesame/orchestration:instructions#preamble": "4f92ad4d90b039557644cb07d348f2bdbaa9297a4929cd455c376236d2658277",
+    "sesame/orchestration:instructions#preamble": "594280789ffacea2519bbcc34b0d9c88a7f5e4aad21fc326215f4fd71b322a82",
+    "sesame/orchestration:instructions#单次任务的投资委托书（与账户长期 IPS 分工）": "c9de5c0967d8e68e8e0cef8b953ae0dc1d85d541677a52ac1280c6fa30174108",
     "sesame/orchestration:instructions#可发现插件": "a85bd5990ee017dac43ade3f40bb0e3d9baf09267990882e5398c59d49ceae3e",
-    "sesame/orchestration:instructions#投研前的投资委托书": "788bde9041e2177109db53b68f21ab9f40814402a065bf823850fec82cd08bd6",
-    "sesame/orchestration:instructions#流程导航（仅主 Agent）": "b3362ca2f07c21ede1346b446ad5c15dcadfd4eebadce0ba7a18fc8a727d1d01",
+    "sesame/orchestration:instructions#流程导航（仅主 Agent）": "d507f53d66ed470c7f88fff1d268c491856208a8281eacf8a0a20bdfc7c55941",
     "sesame/orchestration:message/attention.adhoc-workflows": "b42c237eb824075d7cb093499db507769f724f16462df409ff6d4192915b86c6",
     "sesame/orchestration:message/attention.already-running": "3d25de982a8ada1fbd19ece2e1881b26a5e65eda797401f6f20ec4af8b2678eb",
     "sesame/orchestration:message/attention.capability-missing": "fc15b40930c7d584cb46817553e90758272e6e4b3bd256c210e26b5fd30d08d7",
@@ -130,11 +130,11 @@
     "sesame/orchestration:message/waiting.wait": "69cee089de2b4c63032974bff030a0d4a1a9a816b81811d06c225baca9770651",
     "sesame/orchestration:message/waiting.wait-unarranged": "984ebf9cd46a6366257a93ee28da74e41d46ce35454feb20ca6c5ce4a9c3a8f0",
     "sesame/orchestration:plugin.description": "904ab5f6d48a75ad51423a9509c3223ac14f87b232f9072901031c5f346043e6",
-    "sesame/orchestration:resource/references/agent-runs.md": "bb5fa8a942c4aa5c0505e2660d57a6a27eebae08a60b85a31aba916962c58320",
-    "sesame/orchestration:resource/references/investment-mandate.md": "c15b726a3ce45e142da3064e8ea46427a138eb1fc00f6483f0127868ad53cc51",
+    "sesame/orchestration:resource/references/agent-runs.md": "a8844123237c081c7f257d5f42cb4637d7318ae16239fae06900d2f9b8af4b4b",
+    "sesame/orchestration:resource/references/investment-mandate.md": "fcde7c66828166f8ea43c938d4f62b9a048854566ccb48dd8767c25bddef26fe",
     "sesame/orchestration:resource/references/workflow-navigation.md": "594bedd7c924cb545483af85c4a9234d596f35d03aff67b383f783d8e50b7f16",
-    "sesame/orchestration:resource/references/workflow-plans.md": "bc656cddc8e0d49a4c4b536be0b2de058ab87c81e0d80eb019853de78af467da",
-    "sesame/orchestration:skill/coordinate-research.body": "d5fe2971087352f633b92d28730b453039bd671bae9faa654afabd514ff2313e",
+    "sesame/orchestration:resource/references/workflow-plans.md": "3afce3544c732743bb49c90c938287ec369240874917ad1b4eb498b1ff4352ad",
+    "sesame/orchestration:skill/coordinate-research.body": "734a10a21d651db7a89b9de9c0d37ed752fc2b2323472fffe96d1295888a04a3",
     "sesame/orchestration:skill/coordinate-research.description": "710a0d86c8d0b0703f4211982c475d485785ccb601a2b20284d45f6318a81dd3",
     "sesame/orchestration:tool/workflow_plan.description": "347e9b72c50ff3dce5ec94a1a7ca3a7f9b9b1e18d5ea812e99b88b569ccd77e8",
     "sesame/orchestration:tool/workflow_plan.error/internal_error": "5311e608c818e0759cc46237f5afea9dc2a22d537ece4a13fed6e843ac1cace4",
@@ -149,5 +149,5 @@
     "sesame/orchestration:tool/workflow_step.input": "f08275e1a14cc7d56418d7e598c1ed5d10336a25753b23a2426254f5a3b14c48",
     "sesame/orchestration:tool/workflow_step.output": "3f7418b579fb7b75dc5a0dd6b85f046a8d61d5de8a685ddcd75a9c2aae2a8842"
   },
-  "digest": "e37bf42ad6b8d60e4b582d0c9c3d9492d02bbdf6a0180118db7722711ffdd13b"
+  "digest": "7ccbfa3cfdf1bf1be95113859e46fdf760d237ca9886c3ca5872fd24c9dca691"
 }

@@ -25,11 +25,19 @@ test('report brief describes the actual task without imposing a report template'
   }
 });
 test('reviewed source parsing/cache functions retain their bounded effects without allowing a generic process or credential writer', () => {
-  assert.equal(readOnly({id:'sesame/rss-collect#parse_feed',kind:'function',effects:['resources.read','process','filesystem','resources.publish']}),true);
+  assert.equal(readOnly({id:'sesame/news-stream#news_parse_feed',kind:'function',effects:['resources.read','resources.publish']}),true);
+  for(const [name,effects] of [['news_fetch',['plugin.state.write','backend.read']],['news_query',['backend.read','resources.write']]]) assert.equal(readOnly({id:'sesame/news-stream#'+name,kind:'function',effects}),true);
+  assert.equal(readOnly({id:'sesame/news-stream#news_collect',kind:'workflow',effects:['plugin.state.write','backend.read']}),false);
   assert.equal(readOnly({id:'custom/source#run',kind:'function',effects:['process','filesystem']}),false);
-  assert.equal(readOnly({id:'sesame/rss-collect#parse_feed',kind:'function',effects:['resources.read','process','filesystem','resources.publish','application-configuration']}),false);
-  assert.equal(readOnly({id:'sesame/financial-research#financial_research_query',kind:'function',effects:['network','resources.publish','plugin.state.write']}),true);
-  assert.equal(readOnly({id:'sesame/financial-research#financial_research_configure',kind:'function',effects:['application-configuration','plugin.state.write']}),false);
+  assert.equal(readOnly({id:'sesame/news-stream#news_parse_feed',kind:'function',effects:['resources.read','resources.publish','application-configuration']}),false);
+  const { capabilities } = readPackageDirectory(new URL('../packages/web-sources/', import.meta.url));
+  const research = capabilities.capabilities.filter(cap => cap.consumers.includes('agent'));
+  assert.deepEqual(research.map(cap => cap.id).sort(), ['sources_channels','sources_extract','sources_fetch','sources_query','sources_search']);
+  for (const cap of research) {
+    const id = 'sesame/web-sources#' + cap.id;
+    assert.equal(readOnly({ ...cap, id }), true, id);
+    assert.equal(readOnly({ ...cap, id, effects: [...cap.effects, 'application-configuration'] }), false);
+  }
   const fixedHistory = {id:'sesame/historical-evidence#historical_evidence_from_ref',kind:'function',effects:['resources.read','resources.create','resources.publish']};
   assert.equal(readOnly(fixedHistory),true);
   assert.equal(readOnly({...fixedHistory,effects:[...fixedHistory.effects,'process']}),false);
@@ -600,15 +608,15 @@ test('Research start executes report-driven stages with separate actual permissi
   f.workflow.capabilityId='sesame/investment-research#investment_research_start';
   f.addPlugin('custom/source',[{id:'query',effects:['network','resources.publish']}]);
   f.addPlugin('custom/method',[{id:'calculate',effects:['resources.read','resources.publish']}]);
-  f.addPlugin('sesame/rss-collect',[{id:'parse_feed',effects:['resources.read','process','filesystem','resources.publish']}]);
+  f.addPlugin('sesame/news-stream',[{id:'news_parse_feed',effects:['resources.read','resources.publish']}]);
   const report_brief={questions:['Which published events are scheduled?'],delivery:'Only factual schedule; no directional prediction.'};
-  const input=f.input({report_brief,research:{plugins:['custom/source','custom/method','sesame/rss-collect']}});
+  const input=f.input({report_brief,research:{plugins:['custom/source','custom/method','sesame/news-stream']}});
   const result=await f.run(input,'start');
   assert.deepEqual(f.requests.map(job=>job.role),['scope','evidence','analysis','synthesis']);
   const calls=role=>f.requests.find(job=>job.role===role).request.allowedCalls.map(call=>`${call.pluginId}#${call.capabilityId}`);
   assert.deepEqual(calls('scope'),['sesame/plugin-manager#plugin_read','sesame/research#research_methods','sesame/research#research_read']);
   assert.ok(calls('evidence').includes('custom/source#query'));
-  assert.ok(calls('evidence').includes('sesame/rss-collect#parse_feed'));
+  assert.ok(calls('evidence').includes('sesame/news-stream#news_parse_feed'));
   assert.ok(calls('analysis').includes('custom/method#calculate'));
   assert.ok(calls('analysis').includes('custom/source#query'), 'An authorized source can resolve a concrete analytical gap');
   assert.ok(calls('evidence').includes('sesame/research#research_read'));

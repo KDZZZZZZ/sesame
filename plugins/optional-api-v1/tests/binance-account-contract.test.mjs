@@ -32,18 +32,19 @@ test('account presentation retains the actual read window, not the requested his
   }
 });
 
-test('all 28 native bindings and standard services match the package declaration', async () => {
+test('all native bindings and the grant-bound execution service match the package declaration', async () => {
   const manifest = readPackageDirectory(new URL('../packages/binance/', import.meta.url)).capabilities;
   assert.deepEqual(createCapabilities({ context: { storageRoot: 'unused' } }).map(row => row.name).sort(), manifest.capabilities.map(row => row.binding.name).sort());
-  assert.equal(manifest.capabilities.length, 28);
+  assert.equal(manifest.capabilities.some(c=>c.id==='binance_order'),false);
   assert.equal(manifest.sources[0].contract, 'sesame.market/1'); assert.equal(manifest.sources[1].contract, 'sesame.account/1');
   assert.equal(manifest.sources[1].operations.queryPositions, undefined);
-  assert.equal(manifest.services[0].contract, 'sesame.execution-adapter/1');
+  assert.equal(manifest.services.some(s=>s.contract==='sesame.execution-adapter/1'),false);
+  assert.equal(manifest.services.find(s=>s.id==='execution-v2').contract, 'sesame.execution-adapter/2');
   for (const cap of manifest.capabilities) {
     assert.equal(cap.inputSchema.type, 'object'); assert.equal(cap.outputSchema.type, 'object');
     assert.ok(cap.usage.purpose && cap.usage.inputs && cap.usage.outputs);
     if (cap.id.startsWith('market_')) assert.equal(cap.configurationRequirements?.some(row => row.field === 'api_key' || row.field === 'api_secret') ?? false, false);
-    if (cap.id.startsWith('binance_execution_') || cap.id === 'binance_account') assert.deepEqual(cap.configurationRequirements.filter(row => !row.optional).map(row => row.field), ['api_key', 'api_secret']);
+    if (cap.id.startsWith('binance_execution_') && !cap.id.startsWith('binance_execution_v2_') || cap.id === 'binance_account') assert.deepEqual(cap.configurationRequirements.filter(row => !row.optional).map(row => row.field), ['api_key', 'api_secret']);
   }
   assert.deepEqual(manifest.configuration.fields.filter(row => row.schema.writeOnly).map(row => row.id), ['api_key', 'api_secret']);
 });

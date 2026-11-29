@@ -1,0 +1,164 @@
+formatVersion: 1
+protocolVersion: 2026-07-28
+id: sesame/abu-risk-eval
+title: ABU 风险与评估
+description: 计算仓位与退出规则，评估权益绩效、订单与成交质量，以及开发选型和留出期表现。 每项计算独立接受固定输入，保存原始证据与研究基线。
+version: 1.0.0
+license: GPL-3.0-only
+engines:
+  sesame: ">=0.2.3"
+author:
+  name: Sesame contributors; ABU reference by bbfamily / 阿布
+entry: index.js
+x-sesame:
+  catalog:
+    category: research
+    functionalCategory: analysis
+    implementationKinds:
+      - function
+    title:
+      en: ABU risk and evaluation
+      zh: ABU 风险与评估
+    summary:
+      en: Calculate position sizes and exits, measure performance, audit supplied orders and fills, and verify frozen parameter selections.
+      zh: 计算仓位与退出规则，评估权益绩效、订单与成交质量，以及开发选型和留出期表现。
+    dependencies:
+      en: Node.js and explicit fixed, time-labelled inputs. Research output is not a native backtest or executable order.
+      zh: 需要 Node.js 与明确来源、截止时点的固定输入。研究结果不等同于原生回测或可执行订单。
+  default_state: discoverable
+  agent_scope: all
+  prompts:
+    - instructions.md
+  skills:
+    - skills
+  resources:
+    - LICENSE
+    - PROVENANCE.md
+    - README.md
+    - scripts/runtime.mjs
+    - scripts/position-sizing.mjs
+    - examples/position-sizing.json
+    - skills/abu-risk-eval/references/position-sizing-method.md
+    - scripts/exit-rules.mjs
+    - examples/exit-rules.json
+    - skills/abu-risk-eval/references/exit-rules-method.md
+    - scripts/trade-metrics.mjs
+    - examples/trade-metrics.json
+    - skills/abu-risk-eval/references/trade-metrics-method.md
+    - scripts/audit.mjs
+    - examples/audit.json
+    - skills/abu-risk-eval/references/audit-method.md
+    - scripts/parameter-search.mjs
+    - examples/parameter-search.json
+    - skills/abu-risk-eval/references/parameter-search-method.md
+    - examples/development.json
+    - AUDIT-PROVENANCE.md
+  provides: {}
+  contributions:
+    capabilities:
+      - tool/abu_position_sizing_analyze
+      - tool/abu_exit_rules_analyze
+      - tool/abu_trade_metrics_analyze
+      - tool/abu_trade_results_audit
+      - tool/abu_parameter_search_analyze
+    sources: []
+    views: []
+    services: []
+    knowledge:
+      - id: instructions
+        path: instructions.md
+        kind: prompt
+        description: 计算仓位与退出规则，评估权益绩效、订单与成交质量，以及开发选型和留出期表现。
+      - id: skill
+        path: skills/abu-risk-eval/SKILL.md
+        kind: skill
+        description: ABU 风险与评估的方法选择、输入与交接。
+      - id: readme
+        path: README.md
+        kind: reference
+        description: 工具、合成示例与 CLI 入口对照。
+      - id: provenance
+        path: PROVENANCE.md
+        kind: reference
+        description: 各算法的上游来源、固定提交与许可。
+      - id: position-sizing-input
+        path: examples/position-sizing.json
+        kind: reference
+        description: 仓位计算基线的固定合成输入。
+      - id: position-sizing-method
+        path: skills/abu-risk-eval/references/position-sizing-method.md
+        kind: reference
+        description: abu_position_sizing_analyze 的公式、验证、数据口径与局限。
+      - id: exit-rules-input
+        path: examples/exit-rules.json
+        kind: reference
+        description: 退出规则基线的固定合成输入。
+      - id: exit-rules-method
+        path: skills/abu-risk-eval/references/exit-rules-method.md
+        kind: reference
+        description: abu_exit_rules_analyze 的公式、验证、数据口径与局限。
+      - id: trade-metrics-input
+        path: examples/trade-metrics.json
+        kind: reference
+        description: 交易绩效的固定合成输入。
+      - id: trade-metrics-method
+        path: skills/abu-risk-eval/references/trade-metrics-method.md
+        kind: reference
+        description: abu_trade_metrics_analyze 的公式、验证、数据口径与局限。
+      - id: audit-input
+        path: examples/audit.json
+        kind: reference
+        description: 逐笔订单与成交审计的固定合成输入。
+      - id: audit-method
+        path: skills/abu-risk-eval/references/audit-method.md
+        kind: reference
+        description: abu_trade_results_audit 的公式、验证、数据口径与局限。
+      - id: parameter-search-input
+        path: examples/parameter-search.json
+        kind: reference
+        description: 参数实验基线的固定合成输入。
+      - id: parameter-search-method
+        path: skills/abu-risk-eval/references/parameter-search-method.md
+        kind: reference
+        description: abu_parameter_search_analyze 的公式、验证、数据口径与局限。
+      - id: development-input
+        path: examples/development.json
+        kind: reference
+        description: 参数开发阶段的合成试验，用来冻结选型。
+      - id: audit-provenance
+        path: AUDIT-PROVENANCE.md
+        kind: reference
+        description: 逐笔审计方法的原始来源与许可。
+    hooks: []
+    stateCollections: []
+    artifactSchemas:
+      - id: data
+        kind: data
+        schemaVersion: 1.0.0
+        schema:
+          type: object
+          properties:
+            format:
+              const: json-rows
+            path:
+              type: string
+              minLength: 1
+            rowCount:
+              type: integer
+              minimum: 0
+            columns:
+              type: array
+            provenance:
+              type: object
+              additionalProperties: true
+          required:
+            - format
+            - path
+            - rowCount
+            - columns
+            - provenance
+          additionalProperties: true
+    configSchema:
+      type: object
+      properties: {}
+      additionalProperties: false

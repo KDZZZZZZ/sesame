@@ -154,7 +154,7 @@ export async function researchWorkflow(host, input, signal, execution, mode) {
     execution.emit('artifact', { ref: result.result_ref, label: mode === 'report' ? '原固定研究成果' : input.title });
     return result;
   } catch (error) {
-    if (signal?.aborted || error.code === 'RUN_INTERRUPTED') throw error;
+    if (signal?.aborted) throw error;
     await saving;
     return execution.interrupt({ reason: error.message, state, requirements: [{ id: error.code ?? 'RESEARCH_UNAVAILABLE', available: false, reason: error.message }] });
   }

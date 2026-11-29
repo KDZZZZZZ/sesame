@@ -44,9 +44,9 @@ function selected(rows, args) {
 function validate(input, now) {
   const args = { ...input, limit: input.limit ?? 20 };
   fail(KINDS.includes(args.kind), 'Unsupported research kind.');
+  fail(Object.keys(input).every(key=>['kind','provider','symbol','cik','statement','period','metric','start','end','as_of','limit'].includes(key)),'Unexpected query field for the selected capability.');
   args.provider = selectProvider(args);
   fail(SOURCE_KINDS[args.provider]?.includes(args.kind), 'The provider does not support this research kind.');
-  if (args.market_code !== undefined) fail(args.provider === 'cftc' && typeof args.market_code === 'string' && /^[A-Za-z0-9]{6}$/.test(args.market_code), 'market_code is a six-character CFTC contract market code and applies only to cot.');
   if (args.period !== undefined) fail(args.provider === 'fmp' && args.kind === 'fundamentals' && ['annual', 'quarter'].includes(args.period), 'period is annual or quarter and applies only to FMP fundamentals.');
   fail(Number.isInteger(args.limit) && args.limit >= 1 && args.limit <= 100, 'limit must be 1..100.');
   for (const key of ['start', 'end']) if (args[key] !== undefined) fail(dateOnly(args[key]), `${key} must be a real YYYY-MM-DD date.`);
@@ -65,20 +65,11 @@ function validate(input, now) {
     fail(args.cik || args.symbol, 'SEC queries require cik or symbol.');
     fail(!args.statement || args.statement === 'companyfacts', 'SEC fundamentals use statement=companyfacts; choose FMP for normalized statements.');
     if (args.metric) fail(/^[A-Za-z][A-Za-z0-9:_-]{0,149}$/.test(args.metric), 'Invalid SEC concept.');
-  } else if (args.provider === 'fred') {
-    fail(typeof args.series_id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(args.series_id), 'macro requires series_id.');
-  } else if (args.provider === 'cftc') {
-    fail(args.market_code, 'cot requires market_code, e.g. 088691 for COMEX gold.');
-    args.market_code = args.market_code.toUpperCase();
   } else fail(args.symbol, 'This source requires symbol.');
   if (args.provider === 'fmp' && args.kind === 'fundamentals') {
     args.statement ??= 'income';
     args.period ??= 'annual';
     fail(['income', 'balance', 'cashflow'].includes(args.statement), 'FMP fundamentals require income, balance or cashflow.');
-  }
-  if (args.provider === 'reddit') {
-    args.subreddit ??= 'stocks';
-    fail(['stocks', 'investing', 'wallstreetbets'].includes(args.subreddit), 'Unsupported research subreddit.');
   }
   return args;
 }
@@ -132,8 +123,10 @@ export function createEvidence(host, { now = Date.now, transport }) {
     },
     async query(input, signal) {
       signal?.throwIfAborted();
+      if (['news','filings','macro','sentiment','cot'].includes(input.kind))
+        return {...unavailable(input,'SOURCE_MOVED'),warnings:['Use sesame/news-stream news_channels, news_fetch and news_query. Existing frozen IDs remain readable with financial_research_read.']};
       const args = validate(input, now());
-      if (args.as_of && ['fmp', 'reddit', 'cftc'].includes(args.provider)) {
+      if (args.as_of && args.provider === 'fmp') {
         const record = snapshots().find(row => identity(row.query) === identity(args) && Date.parse(row.retrieved_at) <= Date.parse(args.as_of));
         if (!record) return unavailable(args, 'HISTORICAL_SNAPSHOT_UNAVAILABLE');
         const dataset = records(host).get('datasets',record.id), rows = selected(dataset.rows, args);
@@ -154,7 +147,7 @@ export function createEvidence(host, { now = Date.now, transport }) {
       const coverage = { requested_limit: args.limit, returned: rows.length, source_candidates: result.candidates.length, excluded_by_cutoff: excludedByCutoff, limited: result.limited || rows.length < result.candidates.length, as_of: args.as_of ?? null };
       const provenance = { kind: 'observed', source_kind: 'external', as_of: retrievedAt, provider: args.provider, sources, query: args, retrieved_at: retrievedAt, coverage, ...metadata, untrusted_source_text: true, precision: 'Source numbers and decimal strings are retained as received; JSON numbers retain JSON numeric precision.' };
       await saveDataset({ id: rawId, title: `${args.kind} raw source evidence`, rows: rows.map((row, index) => ({ index, source_url: row.source_url, retrieved_at: row.retrieved_at, available_at: row.available_at, content_available_at: row.content_available_at, availability: row.availability, raw: row.data })), provenance: { ...provenance, retention: 'Selected eligible source records; secrets redacted. Full response hashes identify the fetched payloads; excluded future records are not retained in this dataset.' } });
-      await saveDataset({ id, title: `${args.kind} ${args.symbol ?? args.cik ?? args.series_id ?? args.market_code}`, rows, input_ids: [rawId], provenance });
+      await saveDataset({ id, title: `${args.kind} ${args.symbol ?? args.cik}`, rows, input_ids: [rawId], provenance });
       records(host).put('research_snapshots', { id, raw_dataset_id: rawId, query: args, retrieved_at: retrievedAt, row_count: rows.length, sources, coverage, warnings });
       return recordAccess(args, { status: !rows.length || coverage.limited ? 'partial' : 'ok', provider: args.provider, kind: args.kind, dataset_id: id, raw_dataset_id: rawId, evidence: evidenceRef(id), raw_evidence: evidenceRef(rawId), ref: records(host).get('datasets',id).ref, raw_ref: records(host).get('datasets',rawId).ref, ...page(rows, 0, args.limit), retrieved_at: retrievedAt, sources, coverage, ...metadata, warnings });
     },

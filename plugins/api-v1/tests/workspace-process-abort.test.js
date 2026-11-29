@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-const workspaceTools = new URL('../packages/workspace/tools.js', import.meta.url).href;
+const workspaceTools = new URL('../packages/workspace/index.js', import.meta.url).href;
 
 for (const mode of ['synchronous', 'asynchronous']) {
   test(`process cancellation contains ${mode} rejection from the revoked Host port`, async () => {
@@ -14,10 +14,11 @@ for (const mode of ['synchronous', 'asynchronous']) {
       import assert from 'node:assert/strict';
       import { tmpdir } from 'node:os';
       import { setImmediate as turn } from 'node:timers/promises';
-      import { executeProcess } from ${JSON.stringify(workspaceTools)};
+      import { createCapabilities } from ${JSON.stringify(workspaceTools)};
       const controller = new AbortController(), entered = Promise.withResolvers();
       let cancellations = 0;
       const host = {
+        context: { kind: 'main', workspaceRoot: tmpdir(), filePolicy: { protectedRoots: [], readRoots: [], writeRoots: [] } },
         capabilities: { invoke: async () => ({ type: 'run', run: { id: 'process-fixture' } }) },
         runs: {
           cancel: ${mode === 'asynchronous' ? 'async ' : ''}() => {
@@ -30,7 +31,8 @@ for (const mode of ['synchronous', 'asynchronous']) {
           }),
         },
       };
-      const pending = executeProcess(host, { assertPath: async path => path }, { cwd: tmpdir(), argv: ['fixture'] }, controller.signal);
+      const bash = createCapabilities(host).find(tool => tool.name === 'bash');
+      const pending = bash.execute({ argv: ['fixture'] }, controller.signal);
       const rejected = assert.rejects(pending, error => error === controller.signal.reason && error.name === 'AbortError');
       await entered.promise;
       controller.abort();

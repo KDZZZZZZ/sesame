@@ -1,4 +1,4 @@
-goal: 从投资委托提出可检验的交易假设，研究入场后能否捕捉到行情，构建可替换的 SVL 策略，通过原生回测、逐笔诊断和对照实验选择参数与改法。按需复用已有因子。提供产物依赖工作流 strategy.development。
+goal: 从投资委托构建可执行的策略模块或 SVL 图。用固定数据和模型决策做原生回测、独立确认、逐笔诊断与订单接口测试。
 acceptance:
   discovery:
     case: strategy-development-discovery

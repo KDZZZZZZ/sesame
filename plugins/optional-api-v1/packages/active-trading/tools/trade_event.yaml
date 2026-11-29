@@ -1,0 +1,215 @@
+{
+  "name": "trade_event",
+  "title": "策略事件与人工限价退出",
+  "description": "Submit a verified external observation to an active trading plan, or an explicit manual reduce-only limit exit to the owning authorized plan (including after expiry, pause, or stop while its position remains open).",
+  "inputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "kind": {
+            "const": "semantic_event"
+          },
+          "source_ref": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "schemaVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "id",
+              "revision",
+              "digest",
+              "kind",
+              "schemaVersion"
+            ],
+            "additionalProperties": false
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "plan_id",
+          "expected_revision",
+          "operation_id",
+          "event_id",
+          "source_ref",
+          "occurred_at",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "kind": {
+            "const": "manual_exit"
+          },
+          "limit_price": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                "maxLength": 40
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,12}$"
+              }
+            },
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "quantity": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                "maxLength": 40
+              },
+              "unit": {
+                "enum": [
+                  "lot",
+                  "share",
+                  "base_asset"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "position_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "plan_id",
+          "expected_revision",
+          "operation_id",
+          "event_id",
+          "kind",
+          "limit_price"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "annotations": {
+    "readOnlyHint": false
+  },
+  "errors": {
+    "internal_error": {
+      "message": "Trading operation failed.",
+      "recovery": "Inspect the original durable status and its evidence with trade_status."
+    }
+  },
+  "x-sesame": {
+    "kind": "function",
+    "consumers": [
+      "agent",
+      "host"
+    ],
+    "execution": "immediate",
+    "effects": [
+      "backend.read",
+      "plugin.state.write",
+      "external-trading"
+    ],
+    "binding": {
+      "type": "native",
+      "name": "trade_event"
+    },
+    "usage": {
+      "purpose": "Submit a verified external observation or an explicit manual reduce-only limit exit to an active trading plan.",
+      "inputs": "Use declared fields and exact IDs/revisions returned by trade_bind, trade_account, or trade_plan. All active order prices must be explicit decimal strings; market orders are forbidden.",
+      "outputs": "Returns durable event receipt and processing state.",
+      "prerequisites": [
+        "An enabled broker adapter, the owning main conversation, and confirmed account IPS risk rules for risk-increasing execution."
+      ],
+      "limitations": [
+        "Market orders are forbidden. Turning off the conversation auto-trading switch immediately blocks new entries while keeping protection, cancellations and limit exits available."
+      ]
+    }
+  }
+}

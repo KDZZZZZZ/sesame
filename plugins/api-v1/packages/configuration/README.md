@@ -18,6 +18,6 @@
 
 模型配置可以直接接收新的认证。自定义兼容接口使用新的 `provider` ID，并同时给出 `base_url` 和 `api`；支持 `openai-completions`、`openai-responses`、`anthropic-messages`、`google-generative-ai`。`context_window` 为 1024–10000000 token；省略时保留已存窗口，尚未配置时默认 256000，仅在用户要求调整时提交。已有供应商省略 `api_key` 时复用其认证。只有供应商要求 OAuth 交互时才需要登录界面。
 
-插件可以提供更明确的配置入口，例如 `financial_research_configure({credentials:{fmp_api_key:<用户提供的值>}})`；它仍调用同一宿主配置能力。平台连接由对应后端插件管理，已有配置的导入是可选便利方式。只询问当前任务缺少的必要字段，不要求用户配置无关来源。
+按需渠道的 FMP API Key 和 SEC 联系标识由 `sesame/web-sources` 声明。用 `configuration_integration_catalog({plugin_id:"sesame/web-sources"})` 查看字段与绑定，使用 `configuration_integration_apply` 提交 `fmp_api_key` 或 `sec_user_agent`。`sources_channels` 可查看渠道的配置状态。平台连接由对应后端插件管理，已有配置的导入是可选便利方式。只询问当前任务缺少的必要字段，不要求用户配置无关来源。
 
 保存成功不证明远端认证、套餐权限或网络连接成功，应按对应能力实际返回的状态判断。凭据不能扩展数据源覆盖；例如 FMP 股票新闻和 FRED 宏观观测不提供 BLS 未来事件日历。`configuration_open({dialog:"settings"})` 用于用户主动查看设置或完成必须交互的登录。
