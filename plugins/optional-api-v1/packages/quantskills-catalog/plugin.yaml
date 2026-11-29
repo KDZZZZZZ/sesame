@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/quantskills-catalog
 title: QuantSkills 目录
 description: 查询固定 QuantSkills 元数据；综合投资研究推荐 Research，因子与策略研究推荐 Strategy，具体方法与后端独立选择，安装可用性另行核验。
-version: 4.2.1
+version: 4.2.2
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 author:
   name: Sesame
 x-sesame:

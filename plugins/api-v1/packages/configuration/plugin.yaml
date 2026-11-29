@@ -3,10 +3,10 @@ protocolVersion: 2026-07-28
 id: sesame/configuration
 title: 配置助手
 description: 主 Agent 直接保存模型认证、兼容接口、插件环境凭据和应用偏好；私有持久保存并返回脱敏状态，无需手工导入。
-version: 3.1.6
+version: 3.1.7
 license: MIT
 engines:
-  sesame: ">=0.3.0-dev.1 <0.4.0"
+  sesame: ">=0.4.0 <0.5.0"
 entry: index.js
 x-sesame:
   catalog:

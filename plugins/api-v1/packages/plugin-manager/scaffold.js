@@ -10,7 +10,7 @@ const reserved = value => /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(v
 const slug = value => typeof value === 'string' && /^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(value) && !reserved(value);
 const semver = value => typeof value === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/.test(value);
 const json = value => JSON.stringify(value, null, 2) + '\n';
-export const DEFAULT_MIN_HOST = '0.3.0-dev.1';
+export const DEFAULT_MIN_HOST = '0.4.0';
 export const TEMPLATES = ['native', 'skill', 'knowledge', 'function', 'adapter', 'workflow', 'service'];
 export const TEMPLATE_DETAILS = Object.freeze({
   native: { implementation: 'function', aliasFor: 'function', note: 'Legacy native alias: preserves the original echo input/output; function starts with a sum example instead.' },
@@ -90,7 +90,7 @@ export function scaffold(options) {
     execution: template === 'workflow' ? 'run' : 'immediate', effects: [], usage, binding: { type: 'native', name: tool } }];
   const declaration = { schemaVersion: 1, apiVersion: '2', configSchema: { type: 'object', properties: {}, additionalProperties: false }, capabilities, sources: [], views: [], services: [], hooks: [], stateCollections: [], artifactSchemas: [],
     knowledge: ['instructions.md', `skills/${name}/SKILL.md`, 'README.md'].map((path, index) => ({ id: `resource.${index + 1}`, path, kind: index === 0 ? 'prompt' : index === 1 ? 'skill' : 'reference', description: `Plugin resource ${path}` })) };
-  const manifest = { id, apiVersion: '2', version, title: name, description, default_state: 'discoverable', agent_scope: 'all', execution: 'native', entry: 'index.js', permissions: { scopes: [], calls: [] }, prompts: ['instructions.md'], skills: ['skills'], resources: ['README.md'], engines: { sesame: min_host === DEFAULT_MIN_HOST ? `>=${min_host} <0.4.0` : `>=${min_host}` } };
+  const manifest = { id, apiVersion: '2', version, title: name, description, default_state: 'discoverable', agent_scope: 'all', execution: 'native', entry: 'index.js', permissions: { scopes: [], calls: [] }, prompts: ['instructions.md'], skills: ['skills'], resources: ['README.md'], engines: { sesame: min_host === DEFAULT_MIN_HOST ? `>=${min_host} <0.5.0` : `>=${min_host}` } };
   const moduleName = ({ function: 'analyze', adapter: 'source', workflow: 'runtime', service: 'service' })[template];
   const entry = template === 'native'
     ? `export function createCapabilities() {\n  return [{ name: ${JSON.stringify(tool)}, execute(input, signal) {\n    signal?.throwIfAborted();\n    return { text: input.text };\n  } }];\n}\n`
