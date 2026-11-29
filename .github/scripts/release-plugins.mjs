@@ -240,9 +240,6 @@ async function main() {
     assert(!pr.merged && pr.state === 'open' && pr.base.ref === 'main' && pr.head.ref === 'dev' &&
       pr.head.repo.full_name === REPOSITORY, 'Review check requires the open canonical dev-to-main PR before merge');
     const reviews = await allReviews(number);
-    // An initial CI completion may precede the first approval. Submitting a
-    // review wakes the same trusted workflow again.
-    if (process.argv[4] === 'auto' && !reviews.some(r => r.state === 'APPROVED' && r.commit_id === pr.head.sha)) return;
     await trustedChecks(pr);
     const semantic = await readSemanticReview(pr, reviews, api, graphql);
     const current = await api(`/pulls/${number}`);

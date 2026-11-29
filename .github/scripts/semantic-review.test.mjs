@@ -3,21 +3,29 @@ import assert from 'node:assert/strict';
 import { semanticReviewEvidence, readSemanticReview, validateGateSnapshot } from './semantic-review.mjs';
 
 const sha = 'a'.repeat(40), merge = '2026-10-09T16:00:00Z';
-const pr = () => ({ number: 10, merged: true, merged_at: merge, head: { sha }, user: { id: 1 } });
+const pr = (extra = {}) => ({ number: 10, merged: true, merged_at: merge, head: { sha }, user: { id: 1, login: 'contributor', type: 'User' }, merged_by: { id: 1, login: 'contributor', type: 'User' }, ...extra });
 const review = () => ({ id: 42, state: 'APPROVED', commit_id: sha, submitted_at: '2026-10-09T15:30:00Z',
   user: { login: 'maintainer', type: 'User', id: 9 }, html_url: 'https://github.com/example/review/42' });
-const check = (reviews = [review()], role = 'maintain', threads = []) =>
-  semanticReviewEvidence(pr(), reviews, threads, new Map([['maintainer', role]]));
-test('a native independent maintainer approval is bound to the current commit and pre-merge time', () => {
+const check = (reviews = [review()], role = 'maintain', threads = [], prOverrides = {}) =>
+  semanticReviewEvidence(pr(prOverrides), reviews, threads, new Map([['maintainer', role]]));
+test('a native independent maintainer approval or direct admin/maintain merge is bound to the current commit', () => {
   assert.equal(check().kind, 'github-review');
   assert.equal(check().humanApproval, true);
+  // Direct owner/maintainer merge stays identical pre-merge and post-merge so pre-merge snapshots never drift.
+  const preMerge = semanticReviewEvidence(pr({ merged: false, merged_at: null, user: { id: 9, login: 'maintainer', type: 'User' }, merged_by: null }), [], [], new Map([['maintainer', 'admin']]), '2026-10-09T15:46:30Z');
+  const ownerMerge = semanticReviewEvidence(pr({ user: { id: 9, login: 'maintainer', type: 'User' }, merged_by: { id: 9, login: 'maintainer', type: 'User' } }), [], [], new Map([['maintainer', 'admin']]));
+  assert.deepEqual(preMerge, ownerMerge);
+  assert.equal(ownerMerge.kind, 'maintainer-merge');
+  assert.equal(ownerMerge.role, 'admin');
+  assert.equal(ownerMerge.humanApproval, true);
   for (const patch of [{ state: 'DISMISSED' }, { commit_id: 'c'.repeat(40) }, { state: 'COMMENTED' },
     { submitted_at: '2026-10-09T16:01:00Z' }, { user: {...review().user, id:1} }, { user: {...review().user,type:'Bot'} }]) {
-    assert.throws(() => check([{...review(),...patch}]), /native Approve/);
+    assert.throws(() => check([{...review(),...patch}]), /repository maintainer/);
   }
-  assert.throws(() => check([review()], 'write'), /native Approve/);
+  assert.throws(() => check([review()], 'write'), /repository maintainer/);
   assert.throws(() => check([review(), {...review(), id:43, state:'CHANGES_REQUESTED'}]), /changes-requested/);
   assert.throws(() => check([review()], 'admin', [{isResolved:false}]), /Unresolved/);
+  assert.throws(() => semanticReviewEvidence(pr({ merged_by: { id: 9, login: 'maintainer', type: 'User' } }), [], [{isResolved:false}], new Map([['maintainer', 'admin']])), /Unresolved/);
 });
 test('review collection verifies thread pages and authenticated recorder role, without running PR code', async () => {
   const paths = [], cursors = [];

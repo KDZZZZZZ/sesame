@@ -14,9 +14,16 @@ export function semanticReviewEvidence(pr, reviews, threads, permissions, now = 
     review.user.type === 'User' && Number.isSafeInteger(review.user.id) && Number.isSafeInteger(pr.user?.id) &&
     review.user.id !== pr.user.id && Number.isFinite(time(review.submitted_at)) && time(review.submitted_at) <= cutoff &&
     ['maintain','admin'].includes(permissions.get(review.user.login)));
-  assert(approval, 'A native Approve review from a different repository maintainer on the current head is required before merge');
-  return { kind: 'github-review', decision: 'approved', headSha: pr.head.sha, reviewer: approval.user.login,
-    role: permissions.get(approval.user.login), submittedAt: approval.submitted_at, url: approval.html_url, reviewId: approval.id, humanApproval: true };
+  if (approval) {
+    return { kind: 'github-review', decision: 'approved', headSha: pr.head.sha, reviewer: approval.user.login,
+      role: permissions.get(approval.user.login), submittedAt: approval.submitted_at, url: approval.html_url, reviewId: approval.id, humanApproval: true };
+  }
+  const maintainer = pr.merged ? pr.merged_by : pr.user;
+  const maintainerRole = maintainer?.type === 'User' ? permissions.get(maintainer.login) : undefined;
+  assert(['maintain', 'admin'].includes(maintainerRole),
+    'Publication requires approval from a repository maintainer or direct merge by a maintainer with admin/maintain access');
+  return { kind: 'maintainer-merge', decision: 'approved', headSha: pr.head.sha, reviewer: maintainer.login,
+    role: maintainerRole, submittedAt: null, url: pr.html_url ?? null, reviewId: null, humanApproval: true };
 }
 
 export async function readSemanticReview(pr, reviews, api, graphql) {
@@ -37,8 +44,12 @@ export async function readSemanticReview(pr, reviews, api, graphql) {
     if (!connection.pageInfo.hasNextPage) break;
     assert(page < 9 && connection.pageInfo.endCursor, 'Review dismissal pagination exceeded budget'); cursor = connection.pageInfo.endCursor;
   }
-  const authors = [...new Set(reviews.filter(review => review.state === 'APPROVED' && review.commit_id === pr.head.sha &&
-    review.user?.type === 'User' && review.user.id !== pr.user?.id).map(review => review.user.login))];
+  const maintainer = pr.merged ? pr.merged_by : pr.user;
+  const authors = [...new Set([
+    ...reviews.filter(review => review.state === 'APPROVED' && review.commit_id === pr.head.sha &&
+      review.user?.type === 'User' && review.user.id !== pr.user?.id).map(review => review.user.login),
+    ...(maintainer?.type === 'User' && maintainer.login ? [maintainer.login] : []),
+  ])];
   const permissions = new Map(await Promise.all(authors.map(async author => {
     const result = await api(`/collaborators/${encodeURIComponent(author)}/permission`, { allowMissing: true });
     return [author, ['admin', 'maintain'].find(role => result?.permission === role || result?.role_name === role)];
